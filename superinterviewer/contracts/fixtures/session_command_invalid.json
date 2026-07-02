@@ -1,0 +1,23 @@
+{
+  "cases": [
+    {
+      "name": "rejects_next_state_field",
+      "data": {
+        "raw_text": "/done",
+        "raw_intent": "done",
+        "command_role": "finish_intent",
+        "next_state": "completed"
+      },
+      "expected_error": "next_state"
+    },
+    {
+      "name": "rejects_mismatched_command_role",
+      "data": {
+        "raw_text": "/menu",
+        "raw_intent": "menu",
+        "command_role": "create_session_candidate"
+      },
+      "expected_error": "command_role"
+    }
+  ]
+}

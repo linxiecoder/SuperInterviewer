@@ -1,0 +1,75 @@
+{
+  "cases": [
+    {
+      "name": "rejects_unknown_source_type",
+      "data": {
+        "source_ref": {
+          "source_type": "comment",
+          "source_id": "comment-001",
+          "path": "comments/comment-001.md",
+          "span": {
+            "start": 0,
+            "end": 8
+          },
+          "summary": "Unsupported source type."
+        },
+        "privacy_class": "public",
+        "confidence": "medium"
+      },
+      "expected_error": "source_type"
+    },
+    {
+      "name": "rejects_missing_summary",
+      "data": {
+        "source_ref": {
+          "source_type": "resume",
+          "source_id": "resume-001",
+          "path": "resumes/resume-001.md",
+          "span": {
+            "start": 0,
+            "end": 120
+          }
+        },
+        "privacy_class": "private",
+        "confidence": "high"
+      },
+      "expected_error": "summary"
+    },
+    {
+      "name": "rejects_unknown_privacy_class",
+      "data": {
+        "source_ref": {
+          "source_type": "job",
+          "source_id": "job-001",
+          "path": "jobs/job-001.md",
+          "span": {
+            "start": 10,
+            "end": 80
+          },
+          "summary": "Backend role description."
+        },
+        "privacy_class": "internal",
+        "confidence": "medium"
+      },
+      "expected_error": "privacy_class"
+    },
+    {
+      "name": "rejects_unknown_confidence",
+      "data": {
+        "source_ref": {
+          "source_type": "feedback",
+          "source_id": "feedback-001",
+          "path": "sessions/session-001/feedback.md",
+          "span": {
+            "start": 3,
+            "end": 42
+          },
+          "summary": "Feedback snippet."
+        },
+        "privacy_class": "sensitive",
+        "confidence": "very_high"
+      },
+      "expected_error": "confidence"
+    }
+  ]
+}

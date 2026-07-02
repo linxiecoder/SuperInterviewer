@@ -1,0 +1,21 @@
+{
+  "cases": [
+    {
+      "name": "rejects_unknown_intent",
+      "data": {
+        "raw_text": "do something else",
+        "intent": "unknown_intent"
+      },
+      "expected_error": "intent"
+    },
+    {
+      "name": "rejects_event_type_field",
+      "data": {
+        "raw_text": "/done",
+        "intent": "done",
+        "event_type": "session_completed"
+      },
+      "expected_error": "event_type"
+    }
+  ]
+}

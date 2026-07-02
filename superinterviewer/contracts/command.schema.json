@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superinterviewer.local/contracts/command.schema.json",
+  "title": "SuperInterviewer Command Contract",
+  "x-validator-stub": {
+    "entrypoint": "validate_contract_payload",
+    "input": "dict payload plus contract name",
+    "output": "valid boolean plus field-level error reasons",
+    "dependency_policy": "Python standard library first; jsonschema only if already available",
+    "scope_boundary": "contract validation only; no Runtime state or flow decision"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "raw_command",
+    "session_command"
+  ],
+  "properties": {
+    "raw_command": {
+      "$ref": "#/$defs/RawCommand"
+    },
+    "session_command": {
+      "$ref": "#/$defs/SessionCommand"
+    }
+  },
+  "x-raw-intent-to-command-role": {
+    "create_session": "create_session_candidate",
+    "submit_answer": "submit_answer_candidate",
+    "menu": "read_only_menu",
+    "done": "finish_intent",
+    "exit": "exit_or_resume_display",
+    "resolve_conflict": "conflict_resolution_candidate",
+    "generate_report": "report_request_candidate"
+  },
+  "$defs": {
+    "RawCommand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "raw_text",
+        "intent"
+      ],
+      "properties": {
+        "raw_text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "intent": {
+          "type": "string",
+          "enum": [
+            "create_session",
+            "submit_answer",
+            "menu",
+            "done",
+            "exit",
+            "resolve_conflict",
+            "generate_report"
+          ]
+        },
+        "payload": {
+          "type": "object"
+        }
+      }
+    },
+    "SessionCommand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "raw_text",
+        "raw_intent",
+        "command_role"
+      ],
+      "properties": {
+        "raw_text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "raw_intent": {
+          "type": "string",
+          "enum": [
+            "create_session",
+            "submit_answer",
+            "menu",
+            "done",
+            "exit",
+            "resolve_conflict",
+            "generate_report"
+          ]
+        },
+        "command_role": {
+          "type": "string",
+          "enum": [
+            "create_session_candidate",
+            "submit_answer_candidate",
+            "read_only_menu",
+            "finish_intent",
+            "exit_or_resume_display",
+            "conflict_resolution_candidate",
+            "report_request_candidate"
+          ]
+        },
+        "normalized_payload": {
+          "type": "object"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "raw_intent": {
+                "const": "create_session"
+              }
+            },
+            "required": [
+              "raw_intent"
+            ]
+          },
+          "then": {
+            "properties": {
+              "command_role": {
+                "const": "create_session_candidate"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "raw_intent": {
+                "const": "submit_answer"
+              }
+            },
+            "required": [
+              "raw_intent"
+            ]
+          },
+          "then": {
+            "properties": {
+              "command_role": {
+                "const": "submit_answer_candidate"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "raw_intent": {
+                "const": "menu"
+              }
+            },
+            "required": [
+              "raw_intent"
+            ]
+          },
+          "then": {
+            "properties": {
+              "command_role": {
+                "const": "read_only_menu"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "raw_intent": {
+                "const": "done"
+              }
+            },
+            "required": [
+              "raw_intent"
+            ]
+          },
+          "then": {
+            "properties": {
+              "command_role": {
+                "const": "finish_intent"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "raw_intent": {
+                "const": "exit"
+              }
+            },
+            "required": [
+              "raw_intent"
+            ]
+          },
+          "then": {
+            "properties": {
+              "command_role": {
+                "const": "exit_or_resume_display"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "raw_intent": {
+                "const": "resolve_conflict"
+              }
+            },
+            "required": [
+              "raw_intent"
+            ]
+          },
+          "then": {
+            "properties": {
+              "command_role": {
+                "const": "conflict_resolution_candidate"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "raw_intent": {
+                "const": "generate_report"
+              }
+            },
+            "required": [
+              "raw_intent"
+            ]
+          },
+          "then": {
+            "properties": {
+              "command_role": {
+                "const": "report_request_candidate"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

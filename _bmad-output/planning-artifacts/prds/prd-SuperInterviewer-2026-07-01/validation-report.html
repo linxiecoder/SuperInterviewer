@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>PRD Validation: SuperInterviewer 模拟面试工作台</title>
+<style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --border: #e7e5e4;
+    --text: #1c1917;
+    --muted: #78716c;
+    --verdict-strong: #16a34a;
+    --verdict-adequate: #65a30d;
+    --verdict-thin: #d97706;
+    --sev-low: #64748b;
+    --sev-medium: #ca8a04;
+    --sev-high: #ea580c;
+    --grade-fair: #d97706;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
+  header.report-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  h1 { margin: 0; font-size: 22px; font-weight: 600; }
+  h2 { margin: 0; font-size: 16px; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .grade { padding: 10px 18px; border-radius: 8px; font-weight: 600; color: white; white-space: nowrap; }
+  .grade-fair { background: var(--grade-fair); }
+  .synthesis, .mechanical, section details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .synthesis { border-left: 3px solid var(--muted); padding: 18px 22px; margin-bottom: 24px; }
+  .dimension-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .dim-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .dim-name { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .dim-verdict { font-weight: 600; }
+  section.dimension { margin-bottom: 14px; }
+  summary { padding: 14px 20px; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+  .verdict-pill { font-size: 11px; padding: 3px 10px; border-radius: 999px; font-weight: 600; color: white; text-transform: uppercase; }
+  .verdict-adequate { background: var(--verdict-adequate); }
+  .verdict-thin { background: var(--verdict-thin); }
+  .dim-body { padding: 4px 20px 18px; }
+  article.finding { padding: 14px 20px; border-top: 1px solid var(--border); }
+  .badge { font-size: 10.5px; padding: 3px 8px; border-radius: 4px; font-weight: 600; text-transform: uppercase; }
+  .badge-sev-high { background: rgba(234, 88, 12, 0.14); color: var(--sev-high); }
+  .badge-sev-medium { background: rgba(202, 138, 4, 0.14); color: var(--sev-medium); }
+  .badge-sev-low { background: rgba(100, 116, 139, 0.12); color: var(--sev-low); }
+  .finding-title { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+  .finding-location { color: var(--muted); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; }
+  .mechanical { padding: 16px 20px; margin-top: 24px; }
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="report-header">
+    <div>
+      <h1>SuperInterviewer 模拟面试工作台 PRD — Validation Report</h1>
+      <div class="subtitle">_bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/prd.md</div>
+    </div>
+    <div class="grade grade-fair">Fair</div>
+  </header>
+
+  <div class="synthesis">
+    <p>这份 PRD 有清晰产品赌点、完整用户旅程、连续 FR（功能需求）编号和较强的可验证结果，已经能作为 UX（用户体验）、Architecture（架构设计）和 Story（开发故事）拆分的输入。</p>
+    <p>主要风险不是“缺章节”，而是三个会直接影响实现边界的未锁定点：v1 到底服务哪些岗位类型、冲突处理如何落入会话状态机、以及简历/回答进入模型与本地持久化时的隐私边界。</p>
+  </div>
+
+  <div class="dimension-summary">
+    <div class="dim-card"><div class="dim-name">Decision-readiness（决策就绪度）</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+    <div class="dim-card"><div class="dim-name">Substance over theater（实质性）</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+    <div class="dim-card"><div class="dim-name">Strategic coherence（战略一致性）</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+    <div class="dim-card"><div class="dim-name">Done-ness clarity（完成标准清晰度）</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+    <div class="dim-card"><div class="dim-name">Scope honesty（范围诚实度）</div><div class="dim-verdict" style="color: var(--verdict-thin)">thin</div></div>
+    <div class="dim-card"><div class="dim-name">Downstream usability（下游可用性）</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+    <div class="dim-card"><div class="dim-name">Shape fit（形态匹配度）</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+  </div>
+
+  <section class="dimension">
+    <details open>
+      <summary><h2>High findings</h2><span class="verdict-pill verdict-thin">3</span></summary>
+      <article class="finding">
+        <span class="badge badge-sev-high">high</span>
+        <h3 class="finding-title">岗位类型与评分体系的适用范围没有锁死</h3>
+        <div class="finding-location">§2.3, §4.4 FR-16, §6.1</div>
+        <p>PRD 说支持“多简历、多岗位”，但 FR-16 固定使用偏软件工程岗位的评分维度和 P6/P7/P8 锚点。</p>
+        <p><strong>Fix:</strong> 明确 v1 岗位族，或把评分维度改成按岗位族选择，并把非技术岗位模板列为 out of scope（范围外）。</p>
+      </article>
+      <article class="finding">
+        <span class="badge badge-sev-high">high</span>
+        <h3 class="finding-title">冲突处理模式与三态生命周期模型没有明确关系</h3>
+        <div class="finding-location">§3, §4.2 FR-11, §4.4 FR-21/FR-22, §4.5 FR-26</div>
+        <p>会话状态只有三态，但冲突处理模式会阻塞继续模拟和报告生成，当前无法判断它是第四状态、子状态还是独立 flag（标记）。</p>
+        <p><strong>Fix:</strong> 增加状态模型：生命周期三态不变，冲突处理作为 `blocking_issue=fact_conflict` 的正交标记。</p>
+      </article>
+      <article class="finding">
+        <span class="badge badge-sev-high">high</span>
+        <h3 class="finding-title">隐私与模型边界不足以驱动架构</h3>
+        <div class="finding-location">§4.5 FR-23, §7.1 NFR-1/NFR-2</div>
+        <p>PRD 没有定义模型是否本地、哪些字段会发给外部 LLM（大语言模型）、确认动作是什么、原始回答是否进日志、失败转储是否脱敏。</p>
+        <p><strong>Fix:</strong> 增加“隐私与模型调用契约”。</p>
+      </article>
+    </details>
+  </section>
+
+  <section class="dimension">
+    <details open>
+      <summary><h2>Medium findings</h2><span class="verdict-pill verdict-thin">3</span></summary>
+      <article class="finding"><span class="badge badge-sev-medium">medium</span><h3 class="finding-title">成功指标缺少测量口径和阈值</h3><div class="finding-location">§8</div><p>SM-1 到 SM-5 没有分母、采样方式、MVP 达标阈值或失败定义。</p></article>
+      <article class="finding"><span class="badge badge-sev-medium">medium</span><h3 class="finding-title">CLI 输入契约带有平台假设</h3><div class="finding-location">§4.2 FR-7</div><p>`Enter` 换行、`Ctrl+Enter` 提交在不同终端能力下并不稳定，应把 `/done` 作为硬兜底。</p></article>
+      <article class="finding"><span class="badge badge-sev-medium">medium</span><h3 class="finding-title">故事库自动写入的事实污染缓解还不够硬</h3><div class="finding-location">§4.6 FR-27, §4.6 FR-29, §8 SM-C2, §9 R-3</div><p>自动抽取和直接保存应至少带 `unreviewed`（未核对）状态，避免默认可信视图被污染。</p></article>
+    </details>
+  </section>
+
+  <section class="dimension">
+    <details>
+      <summary><h2>Low findings</h2><span class="verdict-pill verdict-adequate">2</span></summary>
+      <article class="finding"><span class="badge badge-sev-low">low</span><h3 class="finding-title">假设索引不可回溯</h3><div class="finding-location">frontmatter, §11, .memlog.md</div><p>fast-path-with-assumptions（带假设的快速路径）没有对应到 inline assumption（内联假设）或索引表。</p></article>
+      <article class="finding"><span class="badge badge-sev-low">low</span><h3 class="finding-title">“无阻塞开放问题”表述过绝对</h3><div class="finding-location">§10</div><p>建议改成“无阻塞产品方向的问题；以下为 UX/架构必须承接的非阻塞细化项”。</p></article>
+    </details>
+  </section>
+
+  <div class="mechanical">
+    <h2>Mechanical notes（机械性检查）</h2>
+    <ul>
+      <li>FR-1 到 FR-30 编号连续，未发现重复。</li>
+      <li>UJ-1 到 UJ-5 都有命名主角“林同学”。</li>
+      <li>SM-1 到 SM-5 引用的 FR 编号存在；但 SM 没有测量口径。</li>
+      <li>建议把“冲突处理模式”加入术语表。</li>
+    </ul>
+  </div>
+
+  <footer>
+    <div>Rubric: C:\Users\Administrator\.agents\skills\bmad-prd\assets\prd-validation-checklist.md</div>
+    <div>Generated: 2026-07-01T19:50:23.9793282+08:00</div>
+  </footer>
+</div>
+</body>
+</html>

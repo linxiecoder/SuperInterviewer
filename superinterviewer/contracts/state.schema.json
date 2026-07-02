@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superinterviewer.local/contracts/state.schema.json",
+  "title": "SuperInterviewer SessionState Contract",
+  "x-validator-stub": {
+    "entrypoint": "validate_session_state_payload",
+    "input": "dict state（状态字典）",
+    "output": "valid boolean（是否有效）加 field-level error reasons（字段级错误原因）",
+    "dependency_policy": "本 Story 只使用 Python standard library（标准库）",
+    "enum_checks": [
+      "lifecycle_state",
+      "blocking_issue",
+      "coverage[].status"
+    ],
+    "consistency_checks": [
+      "completed_requires_blocking_issue_null",
+      "generated_report_requires_completed",
+      "generated_event_id_is_report_idempotency_marker",
+      "last_sequence_matches_events_jsonl_tail"
+    ],
+    "scope_boundary": "只做 contract validation（契约校验）；不执行 Runtime flow decision（运行时流程决策）、EventStore replay（事件重放）、CLI display（命令行展示）、Agent output（智能体输出）或 Tool execution（工具执行）。"
+  },
+  "x-blocking-issue-rule": "blocking_issue 是正交阻塞标记，只能是 null 或 fact_conflict，不是第四种 lifecycle_state（生命周期状态）。",
+  "x-coverage-status-meanings": {
+    "new": "未开始",
+    "in_progress": "进行中",
+    "covered": "基本达标",
+    "weak": "需加强"
+  },
+  "x-state-consistency-rules": {
+    "completed_requires_blocking_issue_null": "当 lifecycle_state 为 completed 时，blocking_issue 必须为 null。",
+    "generated_report_requires_completed": "当 report.status 为 generated 时，lifecycle_state 必须为 completed。",
+    "generated_event_id_is_report_idempotency_marker": "report.generated_event_id 是 report_generated 事件的幂等标记；该字段非空后，对应会话不得再次出现 report_generated 事件。",
+    "last_sequence_matches_events_jsonl_tail": "last_sequence 必须等于对应 events.jsonl 最后一条事件的 sequence；真实一致性校验由 EventStore 重建 state.json 时执行。"
+  },
+  "x-lifecycle-transition-rule": "lifecycle_state 只允许按 in_progress -> pending_report -> completed 单向迁移，禁止新增第四种会话状态。",
+  "x-blocking-priority-rule": "blocking_issue=fact_conflict 存在时，优先阻塞继续模拟、报告生成和受影响故事卡片保存。",
+  "x-transition-scope-boundary": "本 schema 只声明规则，不实现迁移执行逻辑；真正 StateGuard（状态守卫）与 Runtime（运行时）决策属于后续 EPIC。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "session_id",
+    "lifecycle_state",
+    "blocking_issue",
+    "resume_id",
+    "job_id",
+    "persona_id",
+    "current_question_id",
+    "coverage",
+    "question_order",
+    "answer_status",
+    "next_actions",
+    "report",
+    "story_deposit",
+    "last_event_id",
+    "last_sequence",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "session_state.v1"
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lifecycle_state": {
+      "type": "string",
+      "enum": [
+        "in_progress",
+        "pending_report",
+        "completed"
+      ]
+    },
+    "blocking_issue": {
+      "enum": [
+        null,
+        "fact_conflict"
+      ]
+    },
+    "resume_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "job_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "persona_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "current_question_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "coverage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "coverage_id",
+          "name",
+          "weight",
+          "status",
+          "evidence_refs"
+        ],
+        "properties": {
+          "coverage_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "in_progress",
+              "covered",
+              "weak"
+            ]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "$ref": "common_types.schema.json#/$defs/SourceRef"
+            }
+          }
+        }
+      }
+    },
+    "question_order": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "answer_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "last_answer_id",
+        "pending_feedback_answer_id"
+      ],
+      "properties": {
+        "last_answer_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pending_feedback_answer_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "next_actions": {
+      "type": "array"
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "path",
+        "generated_event_id"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "not_requested",
+            "pending",
+            "generated"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "generated_event_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "story_deposit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_count",
+        "unreviewed_card_count"
+      ],
+      "properties": {
+        "candidate_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unreviewed_card_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "last_event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "last_sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

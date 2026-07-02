@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superinterviewer.local/contracts/common_types.schema.json",
+  "title": "SuperInterviewer Common Types Contract",
+  "x-validator-stub": {
+    "entrypoint": "validate_contract_payload",
+    "input": "dict payload plus contract name",
+    "output": "valid boolean plus field-level error reasons",
+    "dependency_policy": "Python standard library first; jsonschema only if already available",
+    "scope_boundary": "contract validation only; no Runtime state or flow decision"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_ref",
+    "privacy_class",
+    "confidence"
+  ],
+  "properties": {
+    "source_ref": {
+      "$ref": "#/$defs/SourceRef"
+    },
+    "privacy_class": {
+      "$ref": "#/$defs/PrivacyClass"
+    },
+    "confidence": {
+      "$ref": "#/$defs/Confidence"
+    }
+  },
+  "$defs": {
+    "SourceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_type",
+        "source_id",
+        "path",
+        "span",
+        "summary"
+      ],
+      "properties": {
+        "source_type": {
+          "type": "string",
+          "enum": [
+            "resume",
+            "job",
+            "session",
+            "question",
+            "answer",
+            "feedback",
+            "report",
+            "story_card",
+            "tool_result"
+          ]
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "span": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "start",
+            "end"
+          ],
+          "properties": {
+            "start": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "PrivacyClass": {
+      "type": "string",
+      "enum": [
+        "public",
+        "private",
+        "sensitive"
+      ]
+    },
+    "Confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "commands": [
+    {
+      "raw_text": "resume-001 job-001 backend",
+      "raw_intent": "create_session",
+      "command_role": "create_session_candidate",
+      "normalized_payload": {
+        "resume_id": "resume-001",
+        "job_id": "job-001",
+        "persona": "backend"
+      }
+    },
+    {
+      "raw_text": "I would design the queue first.",
+      "raw_intent": "submit_answer",
+      "command_role": "submit_answer_candidate",
+      "normalized_payload": {
+        "answer_text": "I would design the queue first."
+      }
+    },
+    {
+      "raw_text": "/menu",
+      "raw_intent": "menu",
+      "command_role": "read_only_menu"
+    },
+    {
+      "raw_text": "/done",
+      "raw_intent": "done",
+      "command_role": "finish_intent"
+    },
+    {
+      "raw_text": "/exit",
+      "raw_intent": "exit",
+      "command_role": "exit_or_resume_display"
+    },
+    {
+      "raw_text": "use resume fact",
+      "raw_intent": "resolve_conflict",
+      "command_role": "conflict_resolution_candidate",
+      "normalized_payload": {
+        "choice": "use_resume_fact"
+      }
+    },
+    {
+      "raw_text": "generate report",
+      "raw_intent": "generate_report",
+      "command_role": "report_request_candidate"
+    }
+  ]
+}

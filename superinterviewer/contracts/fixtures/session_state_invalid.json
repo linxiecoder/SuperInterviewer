@@ -1,0 +1,176 @@
+{
+  "cases": [
+    {
+      "name": "lifecycle_state_cancelled",
+      "expected_error": "lifecycle_state is not allowed",
+      "data": {
+        "schema_version": "session_state.v1",
+        "session_id": "session_invalid_001",
+        "lifecycle_state": "cancelled",
+        "blocking_issue": null,
+        "resume_id": "resume_backend_001",
+        "job_id": "job_backend_001",
+        "persona_id": "default",
+        "current_question_id": "q_001",
+        "coverage": [
+          {
+            "coverage_id": "cov_001",
+            "name": "分布式系统设计",
+            "weight": 0.25,
+            "status": "in_progress",
+            "evidence_refs": []
+          }
+        ],
+        "question_order": [
+          "q_001"
+        ],
+        "answer_status": {
+          "last_answer_id": null,
+          "pending_feedback_answer_id": null
+        },
+        "next_actions": [],
+        "report": {
+          "status": "not_requested",
+          "path": null,
+          "generated_event_id": null
+        },
+        "story_deposit": {
+          "candidate_count": 0,
+          "unreviewed_card_count": 0
+        },
+        "last_event_id": "evt_invalid_001",
+        "last_sequence": 1,
+        "updated_at": "2026-07-02T19:37:00+08:00"
+      }
+    },
+    {
+      "name": "completed_with_fact_conflict",
+      "expected_error": "completed requires blocking_issue null",
+      "data": {
+        "schema_version": "session_state.v1",
+        "session_id": "session_invalid_002",
+        "lifecycle_state": "completed",
+        "blocking_issue": "fact_conflict",
+        "resume_id": "resume_backend_001",
+        "job_id": "job_backend_001",
+        "persona_id": "default",
+        "current_question_id": null,
+        "coverage": [
+          {
+            "coverage_id": "cov_001",
+            "name": "分布式系统设计",
+            "weight": 0.25,
+            "status": "covered",
+            "evidence_refs": []
+          }
+        ],
+        "question_order": [
+          "q_001"
+        ],
+        "answer_status": {
+          "last_answer_id": "ans_001",
+          "pending_feedback_answer_id": null
+        },
+        "next_actions": [],
+        "report": {
+          "status": "generated",
+          "path": "sessions/session_invalid_002/report.md",
+          "generated_event_id": "evt_invalid_002"
+        },
+        "story_deposit": {
+          "candidate_count": 0,
+          "unreviewed_card_count": 0
+        },
+        "last_event_id": "evt_invalid_002",
+        "last_sequence": 2,
+        "updated_at": "2026-07-02T19:37:00+08:00"
+      }
+    },
+    {
+      "name": "generated_report_without_completed_lifecycle",
+      "expected_error": "report.status generated requires lifecycle_state completed",
+      "data": {
+        "schema_version": "session_state.v1",
+        "session_id": "session_invalid_003",
+        "lifecycle_state": "in_progress",
+        "blocking_issue": null,
+        "resume_id": "resume_backend_001",
+        "job_id": "job_backend_001",
+        "persona_id": "default",
+        "current_question_id": "q_001",
+        "coverage": [
+          {
+            "coverage_id": "cov_001",
+            "name": "分布式系统设计",
+            "weight": 0.25,
+            "status": "weak",
+            "evidence_refs": []
+          }
+        ],
+        "question_order": [
+          "q_001"
+        ],
+        "answer_status": {
+          "last_answer_id": "ans_001",
+          "pending_feedback_answer_id": null
+        },
+        "next_actions": [],
+        "report": {
+          "status": "generated",
+          "path": "sessions/session_invalid_003/report.md",
+          "generated_event_id": "evt_invalid_003"
+        },
+        "story_deposit": {
+          "candidate_count": 0,
+          "unreviewed_card_count": 0
+        },
+        "last_event_id": "evt_invalid_003",
+        "last_sequence": 3,
+        "updated_at": "2026-07-02T19:37:00+08:00"
+      }
+    },
+    {
+      "name": "blocking_issue_pending_review",
+      "expected_error": "blocking_issue is not allowed",
+      "data": {
+        "schema_version": "session_state.v1",
+        "session_id": "session_invalid_004",
+        "lifecycle_state": "in_progress",
+        "blocking_issue": "pending_review",
+        "resume_id": "resume_backend_001",
+        "job_id": "job_backend_001",
+        "persona_id": "default",
+        "current_question_id": "q_001",
+        "coverage": [
+          {
+            "coverage_id": "cov_001",
+            "name": "分布式系统设计",
+            "weight": 0.25,
+            "status": "in_progress",
+            "evidence_refs": []
+          }
+        ],
+        "question_order": [
+          "q_001"
+        ],
+        "answer_status": {
+          "last_answer_id": null,
+          "pending_feedback_answer_id": null
+        },
+        "next_actions": [],
+        "report": {
+          "status": "not_requested",
+          "path": null,
+          "generated_event_id": null
+        },
+        "story_deposit": {
+          "candidate_count": 0,
+          "unreviewed_card_count": 0
+        },
+        "last_event_id": "evt_invalid_004",
+        "last_sequence": 4,
+        "updated_at": "2026-07-02T19:37:00+08:00"
+      }
+    }
+  ]
+}

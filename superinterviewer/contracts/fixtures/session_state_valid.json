@@ -1,0 +1,95 @@
+{
+  "states": [
+    {
+      "schema_version": "session_state.v1",
+      "session_id": "session_20260702_001",
+      "lifecycle_state": "in_progress",
+      "blocking_issue": null,
+      "resume_id": "resume_backend_001",
+      "job_id": "job_backend_001",
+      "persona_id": "default",
+      "current_question_id": "q_001",
+      "coverage": [
+        {
+          "coverage_id": "cov_001",
+          "name": "分布式系统设计",
+          "weight": 0.25,
+          "status": "in_progress",
+          "evidence_refs": []
+        }
+      ],
+      "question_order": [
+        "q_001"
+      ],
+      "answer_status": {
+        "last_answer_id": null,
+        "pending_feedback_answer_id": null
+      },
+      "next_actions": [],
+      "report": {
+        "status": "not_requested",
+        "path": null,
+        "generated_event_id": null
+      },
+      "story_deposit": {
+        "candidate_count": 0,
+        "unreviewed_card_count": 0
+      },
+      "last_event_id": "evt_20260702_000001",
+      "last_sequence": 1,
+      "updated_at": "2026-07-02T19:37:00+08:00"
+    },
+    {
+      "schema_version": "session_state.v1",
+      "session_id": "session_20260702_002",
+      "lifecycle_state": "completed",
+      "blocking_issue": null,
+      "resume_id": "resume_backend_001",
+      "job_id": "job_backend_001",
+      "persona_id": "default",
+      "current_question_id": null,
+      "coverage": [
+        {
+          "coverage_id": "cov_001",
+          "name": "分布式系统设计",
+          "weight": 0.25,
+          "status": "covered",
+          "evidence_refs": [
+            {
+              "source_type": "answer",
+              "source_id": "ans_003",
+              "path": "sessions/session_20260702_002/answers/ans_003.md",
+              "span": {
+                "start": 0,
+                "end": 120
+              },
+              "summary": "候选人已回答分布式系统设计追问。"
+            }
+          ]
+        }
+      ],
+      "question_order": [
+        "q_001",
+        "q_002",
+        "q_003"
+      ],
+      "answer_status": {
+        "last_answer_id": "ans_003",
+        "pending_feedback_answer_id": null
+      },
+      "next_actions": [],
+      "report": {
+        "status": "generated",
+        "path": "sessions/session_20260702_002/report.md",
+        "generated_event_id": "evt_20260702_000012"
+      },
+      "story_deposit": {
+        "candidate_count": 1,
+        "unreviewed_card_count": 1
+      },
+      "last_event_id": "evt_20260702_000012",
+      "last_sequence": 12,
+      "updated_at": "2026-07-02T19:37:00+08:00"
+    }
+  ]
+}

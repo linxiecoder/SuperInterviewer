@@ -1,0 +1,91 @@
+{
+  "events": [
+    {
+      "schema_version": "domain_event.v1",
+      "event_id": "evt_resume_001",
+      "event_type": "resume_registered",
+      "aggregate_type": "session",
+      "aggregate_id": "session_001",
+      "session_id": "session_001",
+      "sequence": 1,
+      "causation_id": "cmd_register_resume_001",
+      "correlation_id": "corr_001",
+      "occurred_at": "2026-07-02T09:30:00Z",
+      "actor": {
+        "type": "user",
+        "id": "user_local"
+      },
+      "payload": {
+        "resume_id": "resume_001",
+        "path": "workspace_inputs/candidate/resumes/default.md",
+        "summary": "Candidate resume registered for the session."
+      },
+      "source_refs": [],
+      "privacy_class": "private",
+      "audit_summary": "Registered resume input."
+    },
+    {
+      "schema_version": "domain_event.v1",
+      "event_id": "evt_question_001",
+      "event_type": "question_created",
+      "aggregate_type": "session",
+      "aggregate_id": "session_001",
+      "session_id": "session_001",
+      "sequence": 2,
+      "causation_id": "cmd_create_question_001",
+      "correlation_id": "corr_001",
+      "occurred_at": "2026-07-02T09:31:00Z",
+      "actor": {
+        "type": "runtime",
+        "id": "runtime_core"
+      },
+      "payload": {
+        "question_id": "question_001",
+        "coverage_id": "coverage_001",
+        "question": "Describe one project where you improved reliability.",
+        "rationale": "Targets reliability experience from the resume.",
+        "draft_id": "draft_question_001",
+        "review_id": "review_question_001"
+      },
+      "source_refs": [
+        {
+          "source_type": "resume",
+          "source_id": "resume_001",
+          "path": "workspace_inputs/candidate/resumes/default.md",
+          "span": {
+            "start": 12,
+            "end": 18
+          },
+          "summary": "Reliability project evidence."
+        }
+      ],
+      "privacy_class": "private",
+      "audit_summary": "Question created from reviewed source references."
+    },
+    {
+      "schema_version": "domain_event.v1",
+      "event_id": "evt_runtime_error_001",
+      "event_type": "runtime_error_recorded",
+      "aggregate_type": "session",
+      "aggregate_id": "session_001",
+      "session_id": "session_001",
+      "sequence": 3,
+      "causation_id": "cmd_runtime_error_001",
+      "correlation_id": "corr_001",
+      "occurred_at": "2026-07-02T09:32:00Z",
+      "actor": {
+        "type": "runtime",
+        "id": "runtime_core"
+      },
+      "payload": {
+        "error_code": "RUNTIME_TIMEOUT",
+        "summary": "Runtime command timed out before completion.",
+        "retryable": true,
+        "correlation_id": "corr_001"
+      },
+      "source_refs": [],
+      "privacy_class": "private",
+      "audit_summary": "Runtime error recorded without a concrete command or task source."
+    }
+  ]
+}

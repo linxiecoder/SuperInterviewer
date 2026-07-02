@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superinterviewer.local/contracts/events.schema.json",
+  "title": "SuperInterviewer DomainEvent Contract",
+  "x-validator-stub": {
+    "entrypoint": "validate_domain_event_payload",
+    "input": "dict event（事件字典）或 events list（事件列表）",
+    "output": "valid boolean（是否有效）加 field-level error reasons（字段级错误原因）",
+    "dependency_policy": "本 Story 只使用 Python standard library（标准库）",
+    "scope_boundary": "只做 contract validation（契约校验）；不执行 EventStore append（事件追加）、Runtime flow decision（运行时流程决策）、Agent output（智能体输出）、Tool execution（工具执行）或 Memory read action（记忆读动作）"
+  },
+  "x-sequence-rule": "sequence 必须是 integer（整数），并且在单会话内严格递增；连续追加的强制执行由后续 EventStore（事件存储）负责。",
+  "x-event-id-rule": "event_id 必须是非空 string（字符串）；全局唯一性由后续 EventStore append（事件追加）负责。",
+  "x-audit-summary-policy": "audit_summary 可以保存可读审计摘要，但不得包含 hidden chain-of-thought（隐藏思维链）。",
+  "x-source-refs-policy": {
+    "optional_for": [
+      "resume_registered",
+      "job_registered"
+    ],
+    "required_non_empty_for": [
+      "session_created",
+      "coverage_plan_generated",
+      "question_created",
+      "answer_submitted",
+      "feedback_generated",
+      "conflict_detected",
+      "conflict_resolved",
+      "next_actions_generated",
+      "session_ended",
+      "report_generated",
+      "story_candidate_added",
+      "story_card_upserted",
+      "story_card_confirmed"
+    ],
+    "recommended_for": [
+      "runtime_error_recorded"
+    ]
+  },
+  "x-payload-required-fields": {
+    "resume_registered": [
+      "resume_id",
+      "path",
+      "summary"
+    ],
+    "job_registered": [
+      "job_id",
+      "path",
+      "summary"
+    ],
+    "session_created": [
+      "session_id",
+      "resume_id",
+      "job_id",
+      "persona_id"
+    ],
+    "coverage_plan_generated": [
+      "coverage",
+      "draft_id",
+      "review_id"
+    ],
+    "question_created": [
+      "question_id",
+      "coverage_id",
+      "question",
+      "rationale",
+      "draft_id",
+      "review_id"
+    ],
+    "answer_submitted": [
+      "answer_id",
+      "question_id",
+      "answer_text"
+    ],
+    "feedback_generated": [
+      "feedback_id",
+      "answer_id",
+      "score",
+      "evidence",
+      "loss_points",
+      "next_actions",
+      "draft_id",
+      "review_id"
+    ],
+    "conflict_detected": [
+      "conflict_id",
+      "evidence",
+      "options",
+      "impact_summary",
+      "draft_id",
+      "review_id"
+    ],
+    "conflict_resolved": [
+      "conflict_id",
+      "resolution",
+      "impact_summary",
+      "review_id"
+    ],
+    "next_actions_generated": [
+      "next_actions",
+      "state_decision"
+    ],
+    "session_ended": [
+      "reason",
+      "requested_by"
+    ],
+    "report_generated": [
+      "report_id",
+      "path",
+      "draft_id",
+      "review_id",
+      "sample_limitations"
+    ],
+    "story_candidate_added": [
+      "candidate_id",
+      "source_session_id",
+      "question_id",
+      "draft_id"
+    ],
+    "story_card_upserted": [
+      "card_id",
+      "candidate_id",
+      "unreviewed",
+      "draft_id",
+      "review_id"
+    ],
+    "story_card_confirmed": [
+      "card_id",
+      "confirmed_by",
+      "confirmed_at"
+    ],
+    "runtime_error_recorded": [
+      "error_code",
+      "summary",
+      "retryable",
+      "correlation_id"
+    ]
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "event_type",
+    "aggregate_type",
+    "aggregate_id",
+    "session_id",
+    "sequence",
+    "causation_id",
+    "correlation_id",
+    "occurred_at",
+    "actor",
+    "payload",
+    "source_refs",
+    "privacy_class",
+    "audit_summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "domain_event.v1"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "resume_registered",
+        "job_registered",
+        "session_created",
+        "coverage_plan_generated",
+        "question_created",
+        "answer_submitted",
+        "feedback_generated",
+        "conflict_detected",
+        "conflict_resolved",
+        "next_actions_generated",
+        "session_ended",
+        "report_generated",
+        "story_candidate_added",
+        "story_card_upserted",
+        "story_card_confirmed",
+        "runtime_error_recorded"
+      ]
+    },
+    "aggregate_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aggregate_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "causation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "user",
+            "runtime",
+            "agent",
+            "tool"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "payload": {
+      "type": "object"
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "common_types.schema.json#/$defs/SourceRef"
+      }
+    },
+    "privacy_class": {
+      "$ref": "common_types.schema.json#/$defs/PrivacyClass"
+    },
+    "audit_summary": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

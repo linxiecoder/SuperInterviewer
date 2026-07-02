@@ -1,0 +1,188 @@
+{
+  "cases": [
+    {
+      "name": "sequence_gap",
+      "expected_error": "sequence is not contiguous",
+      "events": [
+        {
+          "schema_version": "domain_event.v1",
+          "event_id": "evt_resume_001",
+          "event_type": "resume_registered",
+          "aggregate_type": "session",
+          "aggregate_id": "session_001",
+          "session_id": "session_001",
+          "sequence": 1,
+          "causation_id": "cmd_register_resume_001",
+          "correlation_id": "corr_001",
+          "occurred_at": "2026-07-02T09:30:00Z",
+          "actor": {
+            "type": "user",
+            "id": "user_local"
+          },
+          "payload": {
+            "resume_id": "resume_001",
+            "path": "workspace_inputs/candidate/resumes/default.md",
+            "summary": "Candidate resume registered for the session."
+          },
+          "source_refs": [],
+          "privacy_class": "private",
+          "audit_summary": "Registered resume input."
+        },
+        {
+          "schema_version": "domain_event.v1",
+          "event_id": "evt_job_001",
+          "event_type": "job_registered",
+          "aggregate_type": "session",
+          "aggregate_id": "session_001",
+          "session_id": "session_001",
+          "sequence": 3,
+          "causation_id": "cmd_register_job_001",
+          "correlation_id": "corr_001",
+          "occurred_at": "2026-07-02T09:32:00Z",
+          "actor": {
+            "type": "user",
+            "id": "user_local"
+          },
+          "payload": {
+            "job_id": "job_001",
+            "path": "workspace_inputs/jobs/acme-backend/jd.md",
+            "summary": "Backend role registered for the session."
+          },
+          "source_refs": [],
+          "privacy_class": "private",
+          "audit_summary": "Registered job input."
+        }
+      ]
+    },
+    {
+      "name": "event_type_not_allowed",
+      "expected_error": "event_type is not allowed",
+      "events": [
+        {
+          "schema_version": "domain_event.v1",
+          "event_id": "evt_question_deleted_001",
+          "event_type": "question_deleted",
+          "aggregate_type": "session",
+          "aggregate_id": "session_001",
+          "session_id": "session_001",
+          "sequence": 1,
+          "causation_id": "cmd_unknown_001",
+          "correlation_id": "corr_002",
+          "occurred_at": "2026-07-02T09:33:00Z",
+          "actor": {
+            "type": "runtime",
+            "id": "runtime_core"
+          },
+          "payload": {
+            "question_id": "question_001"
+          },
+          "source_refs": [],
+          "privacy_class": "private",
+          "audit_summary": "Invalid event type sample."
+        }
+      ]
+    },
+    {
+      "name": "answer_submitted_missing_answer_text",
+      "expected_error": "payload.answer_text is required",
+      "events": [
+        {
+          "schema_version": "domain_event.v1",
+          "event_id": "evt_answer_001",
+          "event_type": "answer_submitted",
+          "aggregate_type": "session",
+          "aggregate_id": "session_001",
+          "session_id": "session_001",
+          "sequence": 1,
+          "causation_id": "cmd_submit_answer_001",
+          "correlation_id": "corr_003",
+          "occurred_at": "2026-07-02T09:34:00Z",
+          "actor": {
+            "type": "user",
+            "id": "user_local"
+          },
+          "payload": {
+            "answer_id": "answer_001",
+            "question_id": "question_001"
+          },
+          "source_refs": [
+            {
+              "source_type": "question",
+              "source_id": "question_001",
+              "path": "workspace_inputs/sessions/session_001/transcript.md",
+              "span": {
+                "start": 20,
+                "end": 24
+              },
+              "summary": "Question being answered."
+            }
+          ],
+          "privacy_class": "private",
+          "audit_summary": "Answer submitted without required text."
+        }
+      ]
+    },
+    {
+      "name": "missing_session_id",
+      "expected_error": "session_id is required",
+      "events": [
+        {
+          "schema_version": "domain_event.v1",
+          "event_id": "evt_resume_missing_session_001",
+          "event_type": "resume_registered",
+          "aggregate_type": "session",
+          "aggregate_id": "session_001",
+          "sequence": 1,
+          "causation_id": "cmd_register_resume_001",
+          "correlation_id": "corr_004",
+          "occurred_at": "2026-07-02T09:35:00Z",
+          "actor": {
+            "type": "user",
+            "id": "user_local"
+          },
+          "payload": {
+            "resume_id": "resume_001",
+            "path": "workspace_inputs/candidate/resumes/default.md",
+            "summary": "Candidate resume registered for the session."
+          },
+          "source_refs": [],
+          "privacy_class": "private",
+          "audit_summary": "Missing session id sample."
+        }
+      ]
+    },
+    {
+      "name": "source_refs_required_for_generated_content",
+      "expected_error": "source_refs must be non-empty",
+      "events": [
+        {
+          "schema_version": "domain_event.v1",
+          "event_id": "evt_question_without_sources_001",
+          "event_type": "question_created",
+          "aggregate_type": "session",
+          "aggregate_id": "session_001",
+          "session_id": "session_001",
+          "sequence": 1,
+          "causation_id": "cmd_create_question_001",
+          "correlation_id": "corr_005",
+          "occurred_at": "2026-07-02T09:36:00Z",
+          "actor": {
+            "type": "runtime",
+            "id": "runtime_core"
+          },
+          "payload": {
+            "question_id": "question_001",
+            "coverage_id": "coverage_001",
+            "question": "Describe one project where you improved reliability.",
+            "rationale": "Targets reliability experience from the resume.",
+            "draft_id": "draft_question_001",
+            "review_id": "review_question_001"
+          },
+          "source_refs": [],
+          "privacy_class": "private",
+          "audit_summary": "Generated content without source refs."
+        }
+      ]
+    }
+  ]
+}

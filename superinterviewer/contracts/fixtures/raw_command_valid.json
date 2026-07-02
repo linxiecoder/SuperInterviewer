@@ -1,0 +1,43 @@
+{
+  "commands": [
+    {
+      "raw_text": "resume-001 job-001 backend",
+      "intent": "create_session",
+      "payload": {
+        "resume_id": "resume-001",
+        "job_id": "job-001",
+        "persona": "backend"
+      }
+    },
+    {
+      "raw_text": "I would design the queue first.",
+      "intent": "submit_answer",
+      "payload": {
+        "answer_text": "I would design the queue first."
+      }
+    },
+    {
+      "raw_text": "/menu",
+      "intent": "menu"
+    },
+    {
+      "raw_text": "/done",
+      "intent": "done"
+    },
+    {
+      "raw_text": "/exit",
+      "intent": "exit"
+    },
+    {
+      "raw_text": "use resume fact",
+      "intent": "resolve_conflict",
+      "payload": {
+        "choice": "use_resume_fact"
+      }
+    },
+    {
+      "raw_text": "generate report",
+      "intent": "generate_report"
+    }
+  ]
+}

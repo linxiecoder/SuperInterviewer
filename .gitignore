@@ -1,0 +1,13 @@
+.bmad/
+.claude/
+.codegraph/
+.idea/
+.omo/
+.venv/
+.venv1/
+_bmad/
+_bmad
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
