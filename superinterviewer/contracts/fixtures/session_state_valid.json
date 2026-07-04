@@ -41,6 +41,46 @@
     },
     {
       "schema_version": "session_state.v1",
+      "session_id": "session_20260703_fact_conflict",
+      "lifecycle_state": "in_progress",
+      "blocking_issue": "fact_conflict",
+      "resume_id": "resume_backend_001",
+      "job_id": "job_backend_001",
+      "persona_id": "default",
+      "current_question_id": "q_002",
+      "coverage": [
+        {
+          "coverage_id": "cov_002",
+          "name": "事实一致性澄清",
+          "weight": 0.2,
+          "status": "in_progress",
+          "evidence_refs": []
+        }
+      ],
+      "question_order": [
+        "q_001",
+        "q_002"
+      ],
+      "answer_status": {
+        "last_answer_id": "ans_001",
+        "pending_feedback_answer_id": null
+      },
+      "next_actions": [],
+      "report": {
+        "status": "not_requested",
+        "path": null,
+        "generated_event_id": null
+      },
+      "story_deposit": {
+        "candidate_count": 0,
+        "unreviewed_card_count": 0
+      },
+      "last_event_id": "evt_20260703_fact_conflict",
+      "last_sequence": 2,
+      "updated_at": "2026-07-03T16:00:00+08:00"
+    },
+    {
+      "schema_version": "session_state.v1",
       "session_id": "session_20260702_002",
       "lifecycle_state": "completed",
       "blocking_issue": null,

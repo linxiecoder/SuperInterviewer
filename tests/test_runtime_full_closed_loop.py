@@ -1,0 +1,315 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Final
+
+from superinterviewer.agents.fake_harness import FakeAgentHarness, FakeReviewerHarness
+from superinterviewer.contracts.cli_view_model_validate import validate_cli_view_model
+from superinterviewer.runtime.commit import DomainEvent, JsonValue
+from superinterviewer.runtime.runtime import AgentTask, ContextPlan, RuntimeDependencies, SuperInterviewerRuntime
+from superinterviewer.runtime.state_guard import StateDecision
+from superinterviewer.runtime.validation_gate import RuntimeValidationGate
+
+
+@dataclass(frozen=True, slots=True)
+class State:
+    lifecycle_state: str; blocking_issue: str | None
+    last_event_id: str | None = None; last_sequence: int = 0
+
+
+class JsonlStore:
+    def __init__(self, root: Path) -> None:
+        self.root = root; self.events: list[DomainEvent] = []
+        self.state = State(lifecycle_state="in_progress", blocking_issue=None)
+
+    @property
+    def events_path(self) -> Path:
+        return self.root / "events.jsonl"
+
+    def append_event(self, event: DomainEvent) -> None:
+        self.events.append(event)
+        row = {
+            "event_id": event.event_id,
+            "event_type": event.event_type,
+            "session_id": event.session_id,
+            "sequence": event.sequence,
+            "payload": event.payload,
+        }
+        with self.events_path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(row, ensure_ascii=False))
+            handle.write("\n")
+
+    def rebuild_state(self, session_id: str) -> State:
+        event = self.events[-1]
+        lifecycle = "pending_report" if event.event_type == "feedback_generated" else "in_progress"
+        self.state = State(
+            lifecycle_state=lifecycle,
+            blocking_issue=None,
+            last_event_id=event.event_id,
+            last_sequence=event.sequence,
+        )
+        return self.state
+
+
+class MemoryAdapter:
+    def __init__(self, store: JsonlStore, states: list[State] | None = None) -> None:
+        self.store = store; self.states = list(states or [])
+
+    def read_state(self, session_id: str) -> State:
+        if self.states:
+            return self.states.pop(0)
+        return self.store.state
+
+    def read_for_context(self, plan: ContextPlan) -> dict[str, JsonValue]:
+        return {"memory_slice_id": "memory_001"}
+
+
+class ContextBuilder:
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def build(
+        self,
+        plan: ContextPlan,
+        memory: dict[str, JsonValue],
+    ) -> dict[str, JsonValue]:
+        self.calls += 1
+        return {"context_pack_id": "context_001", "memory": memory}
+
+
+class SkillLoader:
+    def load(self, skill_id: str) -> dict[str, JsonValue]:
+        return {"skill_id": skill_id, "version": "skill_contract.v1"}
+
+
+class ReviewerScript:
+    def __init__(self, decisions: list[str]) -> None:
+        self.decisions = decisions
+        self.calls = 0
+
+    def review(
+        self,
+        draft: dict[str, JsonValue],
+        context: dict[str, JsonValue],
+        skill: dict[str, JsonValue],
+    ) -> dict[str, JsonValue]:
+        self.calls += 1
+        decision = self.decisions.pop(0)
+        return review_result(decision, self.calls)
+
+
+class BadAgent:
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def run(
+        self,
+        task: AgentTask,
+        context: dict[str, JsonValue],
+        skill: dict[str, JsonValue],
+    ) -> dict[str, JsonValue]:
+        self.calls += 1
+        draft = FakeAgentHarness().run(task, context, skill)
+        content = draft["content"]
+        if isinstance(content, dict):
+            content["next_state"] = "completed"
+        return draft
+
+
+def review_result(decision: str, index: int) -> dict[str, JsonValue]:
+    return {
+        "schema_version": "review_result.v1",
+        "review_id": f"review_{index:03}",
+        "draft_id": f"draft_{index:03}",
+        "task_id": f"task_{index:03}",
+        "session_id": "session_001",
+        "reviewer_agent_id": "ReviewerAgent",
+        "decision": decision,
+        "issues": [] if decision == "accepted" else ["runtime_issue"],
+        "required_changes": [] if decision == "accepted" else ["retry_or_block"],
+        "policy_checks": {
+            "schema_valid": True,
+            "source_refs_valid": decision != "retryable_error",
+            "privacy_valid": True,
+            "state_valid": True,
+            "domain_scope_valid": decision != "blocking_error",
+            "no_hidden_chain_of_thought": True,
+        },
+        "accepted_draft_hash": "sha256:test" if decision == "accepted" else None,
+        "audit_summary": "review_summary",
+        "created_at": "2026-07-04T01:00:00+08:00",
+    }
+
+
+class RuntimeFullClosedLoopTests(unittest.TestCase):
+    def runtime(
+        self,
+        store: JsonlStore,
+        memory: MemoryAdapter,
+        agent: FakeAgentHarness | BadAgent | None = None,
+        reviewer: FakeReviewerHarness | ReviewerScript | None = None,
+    ) -> SuperInterviewerRuntime:
+        return SuperInterviewerRuntime(
+            RuntimeDependencies(
+                store=store,
+                memory=memory,
+                context_builder=ContextBuilder(),
+                skill_loader=SkillLoader(),
+                agent_harness=agent or FakeAgentHarness(),
+                reviewer_harness=reviewer or FakeReviewerHarness(),
+                validation_gate=RuntimeValidationGate(),
+            )
+        )
+
+    def test_public_methods_delegate_to_upstream_components_when_called_independently(self) -> None:
+        # Given
+        with tempfile.TemporaryDirectory() as tmpdir:
+            store = JsonlStore(Path(tmpdir))
+            runtime = self.runtime(store, MemoryAdapter(store))
+            raw = {"raw_text": "hello", "intent": "submit_answer", "payload": {"session_id": "session_001"}}
+
+            # When
+            command = runtime.route_command(raw)
+            decision = runtime.evaluate_state(command)
+            context = runtime.build_context(command)
+            task = AgentTask(
+                task_id="task_001",
+                session_id="session_001",
+                agent_id="EvaluatorAgent",
+                skill_id="backend_feedback_v1",
+                output_type="feedback",
+                context_pack_id=str(context["context_pack_id"]),
+                retry_count=0,
+            )
+            draft = runtime.run_agent_task(task)
+            review = runtime.review_draft(draft)
+            event = DomainEvent("evt_001", "feedback_generated", "session_001", 1, {"draft_id": "draft_001"})
+            state = runtime.commit_domain_event(event)
+
+            # Then
+            self.assertEqual("submit_answer_candidate", command["command_role"])
+            self.assertEqual(StateDecision.ALLOWED, decision)
+            self.assertEqual("feedback", draft["output_type"])
+            self.assertEqual("accepted", review["decision"])
+            self.assertEqual("evt_001", state.last_event_id)
+            self.assertEqual(state, runtime.rebuild_state("session_001"))
+
+    def test_blocked_and_read_only_commands_short_circuit_before_context_agent_or_commit(self) -> None:
+        # Given
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            store = JsonlStore(root)
+            blocked = State(lifecycle_state="in_progress", blocking_issue="fact_conflict")
+            context_builder = ContextBuilder()
+            runtime = SuperInterviewerRuntime(
+                RuntimeDependencies(
+                    store=store,
+                    memory=MemoryAdapter(store, [blocked]),
+                    context_builder=context_builder,
+                    skill_loader=SkillLoader(),
+                    agent_harness=FakeAgentHarness(),
+                    reviewer_harness=FakeReviewerHarness(),
+                    validation_gate=RuntimeValidationGate(),
+                )
+            )
+
+            # When
+            blocked_view = runtime.handle_raw_command(
+                {"raw_text": "answer", "intent": "submit_answer", "payload": {"session_id": "session_001"}}
+            )
+            read_only_view = runtime.handle_raw_command({"raw_text": "/menu", "intent": "menu"})
+
+            # Then
+            self.assertEqual("Blocked", blocked_view["state_decision"])
+            self.assertEqual("ReadOnly", read_only_view["state_decision"])
+            self.assertEqual(0, context_builder.calls)
+            self.assertEqual([], store.events)
+            self.assertFalse((root / "events.jsonl").exists())
+
+    def test_validation_gate_rejects_forbidden_agent_draft_before_reviewer(self) -> None:
+        # Given
+        with tempfile.TemporaryDirectory() as tmpdir:
+            store = JsonlStore(Path(tmpdir))
+            reviewer = ReviewerScript(["accepted"])
+            runtime = self.runtime(store, MemoryAdapter(store), BadAgent(), reviewer)
+
+            # When
+            view = runtime.handle_raw_command(
+                {"raw_text": "answer", "intent": "submit_answer", "payload": {"session_id": "session_001"}}
+            )
+
+            # Then
+            self.assertEqual("Blocked", view["state_decision"])
+            self.assertEqual(0, reviewer.calls)
+            self.assertEqual([], store.events)
+
+    def test_retryable_and_blocking_reviews_do_not_commit(self) -> None:
+        # Given
+        with tempfile.TemporaryDirectory() as tmpdir:
+            store = JsonlStore(Path(tmpdir))
+            retry_reviewer = ReviewerScript(["retryable_error", "retryable_error"])
+            blocking_reviewer = ReviewerScript(["blocking_error"])
+
+            # When
+            retry_view = self.runtime(store, MemoryAdapter(store), reviewer=retry_reviewer).handle_raw_command(
+                {"raw_text": "answer", "intent": "submit_answer", "payload": {"session_id": "session_001"}}
+            )
+            blocking_view = self.runtime(store, MemoryAdapter(store), reviewer=blocking_reviewer).handle_raw_command(
+                {"raw_text": "answer", "intent": "submit_answer", "payload": {"session_id": "session_001"}}
+            )
+
+            # Then
+            self.assertEqual("Blocked", retry_view["state_decision"])
+            self.assertEqual("Blocked", blocking_view["state_decision"])
+            self.assertEqual(2, retry_reviewer.calls)
+            self.assertEqual(1, blocking_reviewer.calls)
+            self.assertEqual([], store.events)
+
+    def test_accepted_review_commits_and_returns_contract_valid_view_model(self) -> None:
+        # Given
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            store = JsonlStore(root)
+            runtime = self.runtime(store, MemoryAdapter(store))
+
+            # When
+            first_view = runtime.handle_raw_command(
+                {"raw_text": "start", "intent": "create_session", "payload": {"session_id": "session_001"}}
+            )
+            second_view = runtime.handle_raw_command(
+                {"raw_text": "answer", "intent": "submit_answer", "payload": {"session_id": "session_001"}}
+            )
+
+            # Then
+            self.assertEqual("Allowed", first_view["state_decision"])
+            self.assertEqual("Allowed", second_view["state_decision"])
+            self.assertEqual([], validate_cli_view_model(second_view))
+            self.assertEqual(2, len(store.events))
+            self.assertEqual(2, len((root / "events.jsonl").read_text(encoding="utf-8").splitlines()))
+
+    def test_second_state_guard_rejection_is_reported_without_append(self) -> None:
+        # Given
+        with tempfile.TemporaryDirectory() as tmpdir:
+            store = JsonlStore(Path(tmpdir))
+            states = [
+                State(lifecycle_state="in_progress", blocking_issue=None),
+                State(lifecycle_state="in_progress", blocking_issue="fact_conflict"),
+            ]
+            runtime = self.runtime(store, MemoryAdapter(store, states))
+
+            # When
+            view = runtime.handle_raw_command(
+                {"raw_text": "answer", "intent": "submit_answer", "payload": {"session_id": "session_001"}}
+            )
+
+            # Then
+            self.assertEqual("Blocked", view["state_decision"])
+            self.assertEqual([], store.events)
+
+
+if __name__ == "__main__":
+    unittest.main()
