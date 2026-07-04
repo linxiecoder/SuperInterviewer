@@ -1,0 +1,9 @@
+{
+  "output_type": "question",
+  "requires_reviewer": true,
+  "blocking_conditions": [
+    "无考点归属",
+    "无出题理由",
+    "主动引用故事库"
+  ]
+}

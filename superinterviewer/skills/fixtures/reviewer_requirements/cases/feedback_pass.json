@@ -1,0 +1,21 @@
+{
+  "output_type": "feedback",
+  "case_type": "accepted_candidate",
+  "triggered_blocking_condition": null,
+  "review_context": {
+    "validated_draft": {
+      "output_type": "feedback",
+      "content": {
+        "placeholder_text": "占位反馈文本：回答覆盖了缓存一致性，但边界条件可补充。",
+        "score_scope": "backend_role",
+        "source_refs": [
+          {"source_type": "question", "source_id": "placeholder_question", "path": "question", "span": {"start": 0, "end": 10}, "summary": "占位问题"},
+          {"source_type": "answer", "source_id": "placeholder_answer", "path": "answer", "span": {"start": 0, "end": 12}, "summary": "占位回答"}
+        ]
+      }
+    },
+    "context_pack": {"context_pack_id": "context_placeholder_feedback", "facts": ["占位岗位片段：后端工程师。"]},
+    "skill_contract": {"skill_id": "review_contract_v1", "reviewer_requirement_output_type": "feedback"},
+    "policy_checks": {"schema_valid": true, "source_refs_valid": true, "privacy_valid": true, "state_valid": true, "domain_scope_valid": true, "no_hidden_chain_of_thought": true}
+  }
+}

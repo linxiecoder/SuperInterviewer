@@ -1,0 +1,9 @@
+{
+  "output_type": "story_card",
+  "requires_reviewer": true,
+  "blocking_conditions": [
+    "未标记 `unreviewed`",
+    "无来源会话和题号",
+    "事实冲突未处理"
+  ]
+}

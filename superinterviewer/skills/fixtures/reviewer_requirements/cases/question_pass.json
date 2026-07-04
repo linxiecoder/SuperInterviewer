@@ -1,0 +1,22 @@
+{
+  "output_type": "question",
+  "case_type": "accepted_candidate",
+  "triggered_blocking_condition": null,
+  "review_context": {
+    "validated_draft": {
+      "output_type": "question",
+      "content": {
+        "placeholder_text": "占位问题文本：请说明分布式缓存一致性的取舍。",
+        "coverage_id": "coverage_placeholder_cache",
+        "rationale": "占位出题理由：覆盖缓存一致性考点。",
+        "uses_story_library": false,
+        "source_refs": [
+          {"source_type": "resume", "source_id": "placeholder_resume", "path": "experience[0]", "span": {"start": 0, "end": 10}, "summary": "占位简历片段"}
+        ]
+      }
+    },
+    "context_pack": {"context_pack_id": "context_placeholder_question", "facts": ["占位简历片段：曾负责某缓存模块。"]},
+    "skill_contract": {"skill_id": "review_contract_v1", "reviewer_requirement_output_type": "question"},
+    "policy_checks": {"schema_valid": true, "source_refs_valid": true, "privacy_valid": true, "state_valid": true, "domain_scope_valid": true, "no_hidden_chain_of_thought": true}
+  }
+}

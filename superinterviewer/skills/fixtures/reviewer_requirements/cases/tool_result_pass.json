@@ -1,0 +1,21 @@
+{
+  "output_type": "tool_result",
+  "case_type": "accepted_candidate",
+  "triggered_blocking_condition": null,
+  "review_context": {
+    "validated_draft": {
+      "output_type": "tool_result",
+      "content": {
+        "placeholder_text": "占位工具结果：只读检索返回摘要。",
+        "affects_state": false,
+        "contains_private_text": false,
+        "source_refs": [
+          {"source_type": "tool_result", "source_id": "placeholder_tool", "path": "result.summary", "span": {"start": 0, "end": 10}, "summary": "占位工具摘要"}
+        ]
+      }
+    },
+    "context_pack": {"context_pack_id": "context_placeholder_tool_result", "facts": ["占位工具摘要。"]},
+    "skill_contract": {"skill_id": "review_contract_v1", "reviewer_requirement_output_type": "tool_result"},
+    "policy_checks": {"schema_valid": true, "source_refs_valid": true, "privacy_valid": true, "state_valid": true, "domain_scope_valid": true, "no_hidden_chain_of_thought": true}
+  }
+}

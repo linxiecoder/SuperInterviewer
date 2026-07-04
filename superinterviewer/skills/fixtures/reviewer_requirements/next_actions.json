@@ -1,0 +1,7 @@
+{
+  "output_type": "next_actions",
+  "requires_reviewer": true,
+  "blocking_conditions": [
+    "与当前 `lifecycle_state` 不匹配"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "output_type": "report",
+  "case_type": "accepted_candidate",
+  "triggered_blocking_condition": null,
+  "review_context": {
+    "validated_draft": {
+      "output_type": "report",
+      "content": {
+        "placeholder_text": "占位报告：基于三道占位题形成摘要，样本充足。",
+        "unresolved_conflicts": [],
+        "sample_size_marked": true,
+        "source_refs": [
+          {"source_type": "feedback", "source_id": "placeholder_feedback", "path": "feedback[0]", "span": {"start": 0, "end": 15}, "summary": "占位反馈"}
+        ]
+      }
+    },
+    "context_pack": {"context_pack_id": "context_placeholder_report", "facts": ["占位反馈样本。"]},
+    "skill_contract": {"skill_id": "review_contract_v1", "reviewer_requirement_output_type": "report"},
+    "policy_checks": {"schema_valid": true, "source_refs_valid": true, "privacy_valid": true, "state_valid": true, "domain_scope_valid": true, "no_hidden_chain_of_thought": true}
+  }
+}

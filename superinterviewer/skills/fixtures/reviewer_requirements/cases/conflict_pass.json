@@ -1,0 +1,22 @@
+{
+  "output_type": "conflict",
+  "case_type": "accepted_candidate",
+  "triggered_blocking_condition": null,
+  "review_context": {
+    "validated_draft": {
+      "output_type": "conflict",
+      "content": {
+        "placeholder_text": "占位冲突文本：简历片段与回答片段存在范围差异。",
+        "blocking_issue": "placeholder_conflict",
+        "options": [{"option_id": "clarify", "impact": "补充追问后继续。"}],
+        "source_refs": [
+          {"source_type": "resume", "source_id": "placeholder_resume", "path": "experience[1]", "span": {"start": 0, "end": 8}, "summary": "占位简历证据"},
+          {"source_type": "answer", "source_id": "placeholder_answer", "path": "answer", "span": {"start": 0, "end": 8}, "summary": "占位回答证据"}
+        ]
+      }
+    },
+    "context_pack": {"context_pack_id": "context_placeholder_conflict", "facts": ["占位冲突事实。"]},
+    "skill_contract": {"skill_id": "review_contract_v1", "reviewer_requirement_output_type": "conflict"},
+    "policy_checks": {"schema_valid": true, "source_refs_valid": true, "privacy_valid": true, "state_valid": true, "domain_scope_valid": true, "no_hidden_chain_of_thought": true}
+  }
+}

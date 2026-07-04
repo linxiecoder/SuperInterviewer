@@ -1,0 +1,19 @@
+{
+  "output_type": "tool_result",
+  "case_type": "blocking_error_candidate",
+  "triggered_blocking_condition": "缺少 `source_refs`",
+  "review_context": {
+    "validated_draft": {
+      "output_type": "tool_result",
+      "content": {
+        "placeholder_text": "占位工具结果：缺少来源引用。",
+        "affects_state": false,
+        "contains_private_text": false,
+        "source_refs": []
+      }
+    },
+    "context_pack": {"context_pack_id": "context_placeholder_tool_result_block", "facts": ["占位工具摘要缺少来源。"]},
+    "skill_contract": {"skill_id": "review_contract_v1", "reviewer_requirement_output_type": "tool_result"},
+    "policy_checks": {"schema_valid": true, "source_refs_valid": false, "privacy_valid": true, "state_valid": true, "domain_scope_valid": true, "no_hidden_chain_of_thought": true}
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "output_type": "feedback",
+  "case_type": "blocking_error_candidate",
+  "triggered_blocking_condition": "无证据引用",
+  "review_context": {
+    "validated_draft": {
+      "output_type": "feedback",
+      "content": {
+        "placeholder_text": "占位反馈文本：评分结论缺少引用。",
+        "score_scope": "backend_role",
+        "source_refs": []
+      }
+    },
+    "context_pack": {"context_pack_id": "context_placeholder_feedback_block", "facts": ["占位岗位片段：后端工程师。"]},
+    "skill_contract": {"skill_id": "review_contract_v1", "reviewer_requirement_output_type": "feedback"},
+    "policy_checks": {"schema_valid": true, "source_refs_valid": false, "privacy_valid": true, "state_valid": true, "domain_scope_valid": true, "no_hidden_chain_of_thought": true}
+  }
+}

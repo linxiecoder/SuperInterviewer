@@ -1,0 +1,21 @@
+{
+  "output_type": "report",
+  "case_type": "blocking_error_candidate",
+  "triggered_blocking_condition": "存在未解决事实冲突",
+  "review_context": {
+    "validated_draft": {
+      "output_type": "report",
+      "content": {
+        "placeholder_text": "占位报告：仍包含未处理冲突。",
+        "unresolved_conflicts": ["placeholder_conflict"],
+        "sample_size_marked": true,
+        "source_refs": [
+          {"source_type": "feedback", "source_id": "placeholder_feedback", "path": "feedback[0]", "span": {"start": 0, "end": 15}, "summary": "占位反馈"}
+        ]
+      }
+    },
+    "context_pack": {"context_pack_id": "context_placeholder_report_block", "facts": ["占位冲突仍未解决。"]},
+    "skill_contract": {"skill_id": "review_contract_v1", "reviewer_requirement_output_type": "report"},
+    "policy_checks": {"schema_valid": true, "source_refs_valid": true, "privacy_valid": true, "state_valid": false, "domain_scope_valid": true, "no_hidden_chain_of_thought": true}
+  }
+}

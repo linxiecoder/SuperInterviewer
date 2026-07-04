@@ -1,0 +1,9 @@
+{
+  "output_type": "conflict",
+  "requires_reviewer": true,
+  "blocking_conditions": [
+    "无冲突证据",
+    "处理选项无影响说明",
+    "绕过 `blocking_issue`"
+  ]
+}

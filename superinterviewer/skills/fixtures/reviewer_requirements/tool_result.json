@@ -1,0 +1,9 @@
+{
+  "output_type": "tool_result",
+  "requires_reviewer": "条件需要",
+  "blocking_conditions": [
+    "影响 state",
+    "包含隐私正文",
+    "缺少 `source_refs`"
+  ]
+}

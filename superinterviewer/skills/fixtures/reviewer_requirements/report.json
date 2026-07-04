@@ -1,0 +1,9 @@
+{
+  "output_type": "report",
+  "requires_reviewer": true,
+  "blocking_conditions": [
+    "存在未解决事实冲突",
+    "无来源追溯",
+    "样本不足未标记"
+  ]
+}

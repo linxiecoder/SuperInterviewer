@@ -1,0 +1,9 @@
+{
+  "output_type": "feedback",
+  "requires_reviewer": true,
+  "blocking_conditions": [
+    "无证据引用",
+    "岗位范围外评分",
+    "保存隐藏思维链"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "output_type": "next_actions",
+  "case_type": "accepted_candidate",
+  "triggered_blocking_condition": null,
+  "review_context": {
+    "validated_draft": {
+      "output_type": "next_actions",
+      "content": {
+        "placeholder_text": "占位动作：继续提交答案。",
+        "lifecycle_state": "in_progress",
+        "allowed_actions": ["submit_answer_candidate"],
+        "source_refs": [
+          {"source_type": "session", "source_id": "placeholder_session", "path": "state.lifecycle_state", "span": {"start": 0, "end": 11}, "summary": "占位状态"}
+        ]
+      }
+    },
+    "context_pack": {"context_pack_id": "context_placeholder_next_actions", "facts": ["占位会话状态：in_progress。"]},
+    "skill_contract": {"skill_id": "review_contract_v1", "reviewer_requirement_output_type": "next_actions"},
+    "policy_checks": {"schema_valid": true, "source_refs_valid": true, "privacy_valid": true, "state_valid": true, "domain_scope_valid": true, "no_hidden_chain_of_thought": true}
+  }
+}

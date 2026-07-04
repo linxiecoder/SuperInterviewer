@@ -1,0 +1,22 @@
+{
+  "output_type": "story_card",
+  "case_type": "blocking_error_candidate",
+  "triggered_blocking_condition": "未标记 `unreviewed`",
+  "review_context": {
+    "validated_draft": {
+      "output_type": "story_card",
+      "content": {
+        "placeholder_text": "占位故事卡：缺少未审查标记。",
+        "review_status": "ready",
+        "session_id": "placeholder_session",
+        "question_id": "placeholder_question",
+        "source_refs": [
+          {"source_type": "session", "source_id": "placeholder_session", "path": "questions[0]", "span": {"start": 0, "end": 8}, "summary": "占位会话题号"}
+        ]
+      }
+    },
+    "context_pack": {"context_pack_id": "context_placeholder_story_card_block", "facts": ["占位会话题号。"]},
+    "skill_contract": {"skill_id": "review_contract_v1", "reviewer_requirement_output_type": "story_card"},
+    "policy_checks": {"schema_valid": false, "source_refs_valid": true, "privacy_valid": true, "state_valid": true, "domain_scope_valid": true, "no_hidden_chain_of_thought": true}
+  }
+}
