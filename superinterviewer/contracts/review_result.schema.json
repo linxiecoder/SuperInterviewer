@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superinterviewer.local/contracts/review_result.schema.json",
+  "title": "SuperInterviewer ReviewResult Contract",
+  "description": "ReviewResult（审查结果）契约只声明 ReviewerAgent 返回给 Runtime 的审查结果结构；不执行提交、不写状态、不决定流程。",
+  "x-runtime-behavior": {
+    "accepted": "Runtime 二次 StateGuard（状态守卫）通过后生成并提交 DomainEvent。",
+    "retryable_error": "Runtime 最多触发 1 次有限重试，不写事件。",
+    "blocking_error": "Runtime 返回阻塞原因，不写事件。"
+  },
+  "x-validator-stub": {
+    "entrypoint": "validate_review_result_fixtures",
+    "input": "ReviewResult fixture（样例数据）",
+    "output": "accepted/rejected result（通过/拒绝结果）加 field-level error reasons（字段级错误原因）",
+    "dependency_policy": "本 Story 只使用 Python standard library（标准库）",
+    "scope_boundary": "Contract Layer only; no Runtime state write, flow decision, ReviewerAgent execution, or EventStore access"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "review_id",
+    "draft_id",
+    "task_id",
+    "session_id",
+    "reviewer_agent_id",
+    "decision",
+    "issues",
+    "required_changes",
+    "policy_checks",
+    "accepted_draft_hash",
+    "audit_summary",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "review_result.v1"
+    },
+    "review_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "draft_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewer_agent_id": {
+      "type": "string",
+      "minLength": 1,
+      "examples": [
+        "ReviewerAgent"
+      ]
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "accepted",
+        "retryable_error",
+        "blocking_error"
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "required_changes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "policy_checks": {
+      "$ref": "#/$defs/ReviewPolicyChecks"
+    },
+    "accepted_draft_hash": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "audit_summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "审查摘要，不得包含隐藏思维链。"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "accepted"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "then": {
+        "properties": {
+          "accepted_draft_hash": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "ReviewPolicyChecks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_valid",
+        "source_refs_valid",
+        "privacy_valid",
+        "state_valid",
+        "domain_scope_valid",
+        "no_hidden_chain_of_thought"
+      ],
+      "properties": {
+        "schema_valid": {
+          "type": "boolean"
+        },
+        "source_refs_valid": {
+          "type": "boolean"
+        },
+        "privacy_valid": {
+          "type": "boolean"
+        },
+        "state_valid": {
+          "type": "boolean"
+        },
+        "domain_scope_valid": {
+          "type": "boolean"
+        },
+        "no_hidden_chain_of_thought": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

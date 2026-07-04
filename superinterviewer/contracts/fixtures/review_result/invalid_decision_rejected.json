@@ -1,0 +1,26 @@
+{
+  "name": "invalid_decision_rejected",
+  "data": {
+    "schema_version": "review_result.v1",
+    "review_id": "review_20260701_000004",
+    "draft_id": "draft_20260701_000004",
+    "task_id": "task_20260701_000004",
+    "session_id": "session_20260701_001",
+    "reviewer_agent_id": "ReviewerAgent",
+    "decision": "rejected",
+    "issues": [],
+    "required_changes": [],
+    "policy_checks": {
+      "schema_valid": true,
+      "source_refs_valid": true,
+      "privacy_valid": true,
+      "state_valid": true,
+      "domain_scope_valid": true,
+      "no_hidden_chain_of_thought": true
+    },
+    "accepted_draft_hash": null,
+    "audit_summary": "非法 decision 样例。",
+    "created_at": "2026-07-01T20:03:00+08:00"
+  },
+  "expected_error": "decision is not allowed"
+}

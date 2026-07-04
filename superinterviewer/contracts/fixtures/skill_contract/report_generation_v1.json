@@ -1,0 +1,68 @@
+{
+  "skill_id": "report_generation_v1",
+  "version": "skill_contract.v1",
+  "task_type": "report",
+  "input_schema": {
+    "agent_task": {},
+    "context_pack": {},
+    "required_source_refs": [],
+    "privacy_scope": "private"
+  },
+  "output_schema": {
+    "output_type": "report",
+    "content_schema": {
+      "type": "object",
+      "x-placeholder": "具体 report payload 由后续 Skill 内容 Story 定义。"
+    }
+  },
+  "prompt_template": "PLACEHOLDER_ONLY: report_generation_v1 prompt content deferred to Story 6-8",
+  "allowed_agents": [
+    "ReportAgent"
+  ],
+  "tool_policy": {
+    "state_guard_required": true,
+    "allow_write_operations": false,
+    "read_write_separation": true,
+    "source_refs_required": true,
+    "redact_sensitive_logs": true,
+    "remote_mcp_enabled": false,
+    "treat_tool_output_as_untrusted": true
+  },
+  "privacy_policy": {
+    "store_hidden_chain_of_thought": false,
+    "redact_sensitive_text": true,
+    "audit_summary_allowed_fields": [
+      "error_code",
+      "ids",
+      "source_refs",
+      "duration_ms"
+    ],
+    "remote_mcp_enabled": false
+  },
+  "reviewer_requirement": [
+    {"output_type": "question", "requires_reviewer": true, "blocking_conditions": []},
+    {"output_type": "feedback", "requires_reviewer": true, "blocking_conditions": []},
+    {"output_type": "conflict", "requires_reviewer": true, "blocking_conditions": []},
+    {"output_type": "next_actions", "requires_reviewer": true, "blocking_conditions": []},
+    {"output_type": "report", "requires_reviewer": true, "blocking_conditions": []},
+    {"output_type": "story_card", "requires_reviewer": true, "blocking_conditions": []},
+    {"output_type": "tool_result", "requires_reviewer": "条件需要", "blocking_conditions": []}
+  ],
+  "source_ref_policy": {
+    "agent_generated_content_requires_source_refs": true,
+    "raw_input_events_exempt": [
+      "resume_registered",
+      "job_registered"
+    ],
+    "requirements_by_output_type": {
+      "question": "可引用简历/岗位片段。",
+      "feedback": "必须引用问题和回答。",
+      "conflict": "必须引用冲突证据和影响说明来源。",
+      "next_actions": "必须匹配当前生命周期状态来源。",
+      "report": "必须有来源追溯和样本不足标记。",
+      "story_card": "必须引用来源会话和题号。",
+      "tool_result": "有效结果必须带 source_refs。"
+    }
+  },
+  "blocking_conditions": []
+}

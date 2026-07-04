@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superinterviewer.local/contracts/tool.schema.json",
+  "title": "SuperInterviewer Tool Request and Result Contract",
+  "x-validator-stub": {
+    "entrypoint": "validate_tool_fixtures",
+    "input": "ToolRequest 或 ToolResult fixture（样例数据）",
+    "output": "accepted/rejected result（通过/拒绝结果）加 field-level error reasons（字段级错误原因）",
+    "dependency_policy": "本 Story 只使用 Python standard library（标准库）",
+    "scope_boundary": "Contract Layer only; no Runtime state write, flow decision, ToolRouter execution, or EventStore access"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tool_request",
+    "tool_result"
+  ],
+  "properties": {
+    "tool_request": {
+      "$ref": "#/$defs/ToolRequest"
+    },
+    "tool_result": {
+      "$ref": "#/$defs/ToolResult"
+    }
+  },
+  "$defs": {
+    "ToolRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "request_id",
+        "task_id",
+        "caller",
+        "tool_name",
+        "operation",
+        "scope",
+        "privacy_class",
+        "arguments",
+        "source_refs_required",
+        "created_at"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "tool_request.v1"
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "caller": {
+          "const": "runtime"
+        },
+        "tool_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "read",
+            "write"
+          ]
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope_type",
+            "session_id",
+            "resource_ids"
+          ],
+          "properties": {
+            "scope_type": {
+              "type": "string",
+              "minLength": 1
+            },
+            "session_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "resource_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "privacy_class": {
+          "$ref": "common_types.schema.json#/$defs/PrivacyClass"
+        },
+        "arguments": {
+          "type": "object"
+        },
+        "source_refs_required": {
+          "type": "boolean"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "ToolResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "result_id",
+        "request_id",
+        "tool_name",
+        "status",
+        "data",
+        "source_refs",
+        "warnings",
+        "error",
+        "privacy_summary",
+        "created_at"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "tool_result.v1"
+        },
+        "result_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tool_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "denied",
+            "error"
+          ]
+        },
+        "data": {
+          "type": "object"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "common_types.schema.json#/$defs/SourceRef"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "error": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "privacy_summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "x-forbidden-fields": [
+        "event_type",
+        "state_change",
+        "DomainEvent"
+      ],
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "event_type"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "state_change"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "DomainEvent"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

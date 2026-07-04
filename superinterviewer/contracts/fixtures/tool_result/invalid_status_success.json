@@ -1,0 +1,17 @@
+{
+  "name": "invalid_status_success",
+  "expected_error": "status is not allowed",
+  "data": {
+    "schema_version": "tool_result.v1",
+    "result_id": "toolres_20260701_000002",
+    "request_id": "toolreq_20260701_000001",
+    "tool_name": "read_session_events",
+    "status": "success",
+    "data": {},
+    "source_refs": [],
+    "warnings": [],
+    "error": null,
+    "privacy_summary": "No full resume or answer body returned.",
+    "created_at": "2026-07-01T20:01:00+08:00"
+  }
+}

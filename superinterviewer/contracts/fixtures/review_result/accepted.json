@@ -1,0 +1,22 @@
+{
+  "schema_version": "review_result.v1",
+  "review_id": "review_20260701_000001",
+  "draft_id": "draft_20260701_000001",
+  "task_id": "task_20260701_000001",
+  "session_id": "session_20260701_001",
+  "reviewer_agent_id": "ReviewerAgent",
+  "decision": "accepted",
+  "issues": [],
+  "required_changes": [],
+  "policy_checks": {
+    "schema_valid": true,
+    "source_refs_valid": true,
+    "privacy_valid": true,
+    "state_valid": true,
+    "domain_scope_valid": true,
+    "no_hidden_chain_of_thought": true
+  },
+  "accepted_draft_hash": "sha256:accepted-draft-sample",
+  "audit_summary": "审查通过，摘要不包含隐藏思维链。",
+  "created_at": "2026-07-01T20:00:00+08:00"
+}

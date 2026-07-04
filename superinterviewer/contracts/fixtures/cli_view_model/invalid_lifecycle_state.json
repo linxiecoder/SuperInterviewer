@@ -1,0 +1,29 @@
+{
+  "name": "invalid_lifecycle_state",
+  "expected_error": "lifecycle_state is not allowed",
+  "data": {
+    "schema_version": "cli_view_model.v1",
+    "session_id": "session_20260703_005",
+    "lifecycle_state": "archived",
+    "blocking_issue": null,
+    "state_decision": "Allowed",
+    "allowed_actions": [],
+    "current_question": null,
+    "feedback_summary": {
+      "has_feedback": false,
+      "score": null,
+      "reference_answer_available": false,
+      "source_refs": []
+    },
+    "next_actions": [],
+    "report_path": null,
+    "story_deposit_summary": {
+      "candidate_count": 0,
+      "unreviewed_card_count": 0,
+      "card_paths": []
+    },
+    "message": null,
+    "source_refs": [],
+    "privacy_summary": "未返回完整简历、完整回答正文或完整故事卡片正文"
+  }
+}

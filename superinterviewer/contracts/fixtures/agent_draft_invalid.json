@@ -1,0 +1,143 @@
+{
+  "cases": [
+    {
+      "name": "content_contains_forbidden_next_state",
+      "expected_error": "next_state is forbidden",
+      "validation_layer": "contract_forbidden_field",
+      "data": {
+        "schema_version": "agent_draft.v1",
+        "draft_id": "draft_invalid_001",
+        "task_id": "task_20260702_000001",
+        "session_id": "session_20260702_001",
+        "agent_id": "EvaluatorAgent",
+        "skill_id": "backend_feedback_v1",
+        "output_type": "feedback",
+        "content": {
+          "feedback_summary": "试图夹带下一状态。",
+          "next_state": "completed"
+        },
+        "source_refs": [
+          {
+            "source_type": "answer",
+            "source_id": "answer_20260702_001",
+            "path": "sessions/session_20260702_001/answers/1",
+            "span": {
+              "start": 0,
+              "end": 1
+            },
+            "summary": "候选人回答。"
+          }
+        ],
+        "confidence": "high",
+        "warnings": [],
+        "audit_summary": "违规样例：content 内出现 next_state。",
+        "created_at": "2026-07-02T21:31:00+08:00"
+      }
+    },
+    {
+      "name": "top_level_contains_forbidden_event_type",
+      "expected_error": "event_type is forbidden",
+      "validation_layer": "contract_forbidden_field",
+      "data": {
+        "schema_version": "agent_draft.v1",
+        "draft_id": "draft_invalid_002",
+        "task_id": "task_20260702_000002",
+        "session_id": "session_20260702_001",
+        "agent_id": "PlannerAgent",
+        "skill_id": "coverage_plan_v1",
+        "output_type": "coverage_plan",
+        "content": {
+          "coverage_focus": [
+            "事务边界"
+          ]
+        },
+        "source_refs": [
+          {
+            "source_type": "job",
+            "source_id": "job_backend_001",
+            "path": "workspace/job/backend.md",
+            "span": {
+              "start": 0,
+              "end": 1
+            },
+            "summary": "后端岗位需求。"
+          }
+        ],
+        "confidence": "medium",
+        "warnings": [],
+        "audit_summary": "违规样例：顶层出现 event_type。",
+        "created_at": "2026-07-02T21:31:00+08:00",
+        "event_type": "agent_draft_created"
+      }
+    },
+    {
+      "name": "agent_id_outside_enum",
+      "expected_error": "agent_id is not allowed",
+      "validation_layer": "schema_enum",
+      "data": {
+        "schema_version": "agent_draft.v1",
+        "draft_id": "draft_invalid_003",
+        "task_id": "task_20260702_000003",
+        "session_id": "session_20260702_001",
+        "agent_id": "AdminAgent",
+        "skill_id": "coverage_plan_v1",
+        "output_type": "coverage_plan",
+        "content": {
+          "coverage_focus": [
+            "权限边界"
+          ]
+        },
+        "source_refs": [
+          {
+            "source_type": "job",
+            "source_id": "job_backend_001",
+            "path": "workspace/job/backend.md",
+            "span": {
+              "start": 0,
+              "end": 1
+            },
+            "summary": "后端岗位需求。"
+          }
+        ],
+        "confidence": "low",
+        "warnings": [],
+        "audit_summary": "违规样例：agent_id 不在七值枚举内。",
+        "created_at": "2026-07-02T21:31:00+08:00"
+      }
+    },
+    {
+      "name": "planner_agent_report_output_type_mismatch",
+      "expected_error": "output_type does not match agent_id",
+      "validation_layer": "semantic_recommendation",
+      "note": "该失败样例用于提示后续 EPIC 3/EPIC 6 需要做 agent_id 到 output_type 的语义映射校验；这不是纯 schema 结构校验。",
+      "data": {
+        "schema_version": "agent_draft.v1",
+        "draft_id": "draft_invalid_004",
+        "task_id": "task_20260702_000004",
+        "session_id": "session_20260702_001",
+        "agent_id": "PlannerAgent",
+        "skill_id": "report_generation_v1",
+        "output_type": "report",
+        "content": {
+          "report_summary": "PlannerAgent 不应产出报告。"
+        },
+        "source_refs": [
+          {
+            "source_type": "session",
+            "source_id": "session_20260702_001",
+            "path": "sessions/session_20260702_001",
+            "span": {
+              "start": 0,
+              "end": 1
+            },
+            "summary": "模拟面试会话摘要。"
+          }
+        ],
+        "confidence": "medium",
+        "warnings": [],
+        "audit_summary": "语义建议校验样例：PlannerAgent 与 report 不匹配。",
+        "created_at": "2026-07-02T21:31:00+08:00"
+      }
+    }
+  ]
+}

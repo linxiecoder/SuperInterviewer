@@ -1,0 +1,27 @@
+{
+  "name": "missing_tool_name",
+  "expected_error": "tool_name is required",
+  "data": {
+    "version": "v1",
+    "operations": [
+      "read"
+    ],
+    "input_schema": {
+      "type": "object"
+    },
+    "output_schema": {
+      "$ref": "tool.schema.json#/$defs/ToolResult"
+    },
+    "allowed_callers": [
+      "runtime"
+    ],
+    "allowed_scopes": [
+      "current_session"
+    ],
+    "privacy_class": "private",
+    "source_refs_required": true,
+    "is_remote": false,
+    "enabled": true,
+    "write_capability": false
+  }
+}

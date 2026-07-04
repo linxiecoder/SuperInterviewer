@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superinterviewer.local/contracts/skill_contract.schema.json",
+  "title": "SuperInterviewer SkillContract Contract",
+  "description": "SkillContract（技能契约）属于 Contract Layer（契约层），只声明 Runtime（运行时）与 Agent Execution Layer（智能体执行层）之间的任务协议结构。",
+  "x-control-boundary": "SkillContract 不执行、不存储、不控制流程；Runtime 仍是唯一 CONTROL_PLANE、STATE OWNER 与 FLOW OWNER。",
+  "x-content-boundary": "本 schema 只交付结构框架；7 个内置 Skill 的真实 prompt template（提示模板）与 output payload（输出载荷）内容由后续 Story 补齐。",
+  "x-built-in-skill-contracts": [
+    "coverage_plan_v1",
+    "question_generation_v1",
+    "backend_feedback_v1",
+    "fact_conflict_v1",
+    "report_generation_v1",
+    "story_card_v1",
+    "review_contract_v1"
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "skill_id",
+    "version",
+    "task_type",
+    "input_schema",
+    "output_schema",
+    "prompt_template",
+    "allowed_agents",
+    "tool_policy",
+    "privacy_policy",
+    "reviewer_requirement",
+    "source_ref_policy",
+    "blocking_conditions"
+  ],
+  "properties": {
+    "skill_id": {
+      "type": "string",
+      "enum": [
+        "coverage_plan_v1",
+        "question_generation_v1",
+        "backend_feedback_v1",
+        "fact_conflict_v1",
+        "report_generation_v1",
+        "story_card_v1",
+        "review_contract_v1"
+      ]
+    },
+    "version": {
+      "const": "skill_contract.v1"
+    },
+    "task_type": {
+      "type": "string",
+      "enum": [
+        "coverage_plan",
+        "question",
+        "feedback",
+        "conflict",
+        "next_actions",
+        "report",
+        "story_card",
+        "tool_result",
+        "review"
+      ]
+    },
+    "input_schema": {
+      "$ref": "#/$defs/SkillInputSchema"
+    },
+    "output_schema": {
+      "$ref": "#/$defs/SkillOutputSchema"
+    },
+    "prompt_template": {
+      "type": "string",
+      "minLength": 1,
+      "x-boundary": "允许占位符；不得在本 Story 中填充可直接驱动模型调用的真实提示词。"
+    },
+    "allowed_agents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": [
+          "PlannerAgent",
+          "WriterAgent",
+          "EvaluatorAgent",
+          "ConflictAgent",
+          "ReportAgent",
+          "StoryAgent",
+          "ReviewerAgent"
+        ]
+      }
+    },
+    "tool_policy": {
+      "$ref": "#/$defs/ToolPolicy"
+    },
+    "privacy_policy": {
+      "$ref": "#/$defs/PrivacyPolicy"
+    },
+    "reviewer_requirement": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/ReviewerRequirement"
+      }
+    },
+    "source_ref_policy": {
+      "$ref": "#/$defs/SourceRefPolicy"
+    },
+    "blocking_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "SkillInputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_task",
+        "context_pack",
+        "required_source_refs",
+        "privacy_scope"
+      ],
+      "properties": {
+        "agent_task": {
+          "type": "object",
+          "x-contracts": "AgentTask envelope（任务信封）占位；字段细节由 EPIC 3/6 消费侧实现。"
+        },
+        "context_pack": {
+          "type": "object",
+          "x-contracts": "ContextPack（上下文包）占位；Memory 只提供读模型，不返回流程动作。"
+        },
+        "required_source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "common_types.schema.json#/$defs/SourceRef"
+          }
+        },
+        "privacy_scope": {
+          "$ref": "common_types.schema.json#/$defs/PrivacyClass"
+        }
+      }
+    },
+    "SkillOutputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "output_type",
+        "content_schema"
+      ],
+      "properties": {
+        "output_type": {
+          "type": "string",
+          "enum": [
+            "coverage_plan",
+            "question",
+            "feedback",
+            "conflict",
+            "next_actions",
+            "report",
+            "story_card",
+            "tool_result",
+            "review_result"
+          ]
+        },
+        "content_schema": {
+          "type": "object",
+          "x-contracts": "agent_draft.schema.json#/properties/content",
+          "x-boundary": "只声明 AgentDraft.content（智能体草稿内容）结构入口；具体 payload 内容由后续 Skill 内容 Story 定义。"
+        }
+      }
+    },
+    "ReviewerRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "output_type",
+        "requires_reviewer",
+        "blocking_conditions"
+      ],
+      "properties": {
+        "output_type": {
+          "type": "string",
+          "enum": [
+            "question",
+            "feedback",
+            "conflict",
+            "next_actions",
+            "report",
+            "story_card",
+            "tool_result"
+          ]
+        },
+        "requires_reviewer": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "是",
+                "条件需要"
+              ]
+            }
+          ]
+        },
+        "blocking_conditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ToolPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state_guard_required",
+        "allow_write_operations",
+        "read_write_separation",
+        "source_refs_required",
+        "redact_sensitive_logs",
+        "remote_mcp_enabled",
+        "treat_tool_output_as_untrusted"
+      ],
+      "properties": {
+        "state_guard_required": {
+          "type": "boolean"
+        },
+        "allow_write_operations": {
+          "type": "boolean"
+        },
+        "read_write_separation": {
+          "type": "boolean"
+        },
+        "source_refs_required": {
+          "type": "boolean"
+        },
+        "redact_sensitive_logs": {
+          "type": "boolean"
+        },
+        "remote_mcp_enabled": {
+          "type": "boolean"
+        },
+        "treat_tool_output_as_untrusted": {
+          "type": "boolean"
+        }
+      }
+    },
+    "PrivacyPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "store_hidden_chain_of_thought",
+        "redact_sensitive_text",
+        "audit_summary_allowed_fields",
+        "remote_mcp_enabled"
+      ],
+      "properties": {
+        "store_hidden_chain_of_thought": {
+          "type": "boolean"
+        },
+        "redact_sensitive_text": {
+          "type": "boolean"
+        },
+        "audit_summary_allowed_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "remote_mcp_enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "SourceRefPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_generated_content_requires_source_refs",
+        "raw_input_events_exempt",
+        "requirements_by_output_type"
+      ],
+      "properties": {
+        "agent_generated_content_requires_source_refs": {
+          "type": "boolean"
+        },
+        "raw_input_events_exempt": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "resume_registered",
+              "job_registered"
+            ]
+          }
+        },
+        "requirements_by_output_type": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "required": [
+            "question",
+            "feedback",
+            "conflict",
+            "report",
+            "story_card",
+            "tool_result"
+          ],
+          "properties": {
+            "question": {
+              "type": "string"
+            },
+            "feedback": {
+              "type": "string"
+            },
+            "conflict": {
+              "type": "string"
+            },
+            "next_actions": {
+              "type": "string"
+            },
+            "report": {
+              "type": "string"
+            },
+            "story_card": {
+              "type": "string"
+            },
+            "tool_result": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

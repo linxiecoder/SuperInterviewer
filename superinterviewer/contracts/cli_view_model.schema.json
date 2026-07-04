@@ -1,0 +1,405 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superinterviewer.local/contracts/cli_view_model.schema.json",
+  "title": "SuperInterviewer CliViewModel Contract",
+  "description": "CliViewModel（命令行视图模型）是 Runtime 返回给 CLI（Command Line Interface，命令行界面）的唯一用户可见输出模型；只表达可渲染状态，不携带事件提交或流程控制意图。",
+  "x-state-aware-allowed-actions": "allowed_actions 是状态感知字段：Runtime StateGuard（状态守卫）根据 lifecycle_state、blocking_issue、state_decision 动态过滤后生成当前允许动作子集。本 schema 只允许表达该子集，不实现 StateGuard 判定逻辑。",
+  "x-privacy-semantic-strategy": "内容语义类禁止项采用策略 (a)：schema 描述中强制声明不得返回完整简历正文、完整回答正文、完整故事卡片正文；实际正文语义审查由 ReviewResult.policy_checks.privacy_valid 承担。",
+  "x-forbidden-fields": [
+    "event_type",
+    "state_change",
+    "DomainEvent",
+    "hidden_chain_of_thought",
+    "完整简历正文",
+    "完整回答正文",
+    "完整故事卡片正文"
+  ],
+  "x-validator-stub": {
+    "entrypoint": "validate_cli_view_model_fixtures",
+    "input": "CliViewModel fixture（样例数据）",
+    "output": "accepted/rejected result（通过/拒绝结果）加 field-level error reasons（字段级错误原因）",
+    "dependency_policy": "本 Story 只使用 Python standard library（标准库）",
+    "scope_boundary": "Contract Layer only; no Runtime state write, flow decision, StateGuard filtering, CLI renderer, or EventStore access"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "session_id",
+    "lifecycle_state",
+    "blocking_issue",
+    "state_decision",
+    "allowed_actions",
+    "current_question",
+    "feedback_summary",
+    "next_actions",
+    "report_path",
+    "story_deposit_summary",
+    "message",
+    "source_refs",
+    "privacy_summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "cli_view_model.v1"
+    },
+    "session_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "lifecycle_state": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "in_progress",
+        "pending_report",
+        "completed",
+        null
+      ],
+      "description": "投影自 SessionState.lifecycle_state；本契约只声明枚举集合，不重新定义业务语义。"
+    },
+    "blocking_issue": {
+      "enum": [
+        null,
+        "fact_conflict"
+      ],
+      "description": "正交阻塞标记；不是第四种 lifecycle_state。"
+    },
+    "state_decision": {
+      "type": "string",
+      "enum": [
+        "Allowed",
+        "Blocked",
+        "ReadOnly"
+      ]
+    },
+    "allowed_actions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AllowedAction"
+      }
+    },
+    "current_question": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/CurrentQuestion"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "feedback_summary": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/FeedbackSummary"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "next_actions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/NextAction"
+      }
+    },
+    "report_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "story_deposit_summary": {
+      "$ref": "#/$defs/StoryDepositSummary"
+    },
+    "message": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "错误、阻塞或只读提示；不得包含隐藏思维链。"
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "common_types.schema.json#/$defs/SourceRef"
+      }
+    },
+    "privacy_summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "脱敏摘要；不得返回完整简历正文、完整回答正文或完整故事卡片正文。"
+    }
+  },
+  "allOf": [
+    {
+      "not": {
+        "required": [
+          "event_type"
+        ]
+      }
+    },
+    {
+      "not": {
+        "required": [
+          "state_change"
+        ]
+      }
+    },
+    {
+      "not": {
+        "required": [
+          "DomainEvent"
+        ]
+      }
+    },
+    {
+      "not": {
+        "required": [
+          "hidden_chain_of_thought"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "AllowedAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "label",
+        "reason"
+      ],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "answer",
+            "follow_up",
+            "repeat_answer",
+            "select_coverage",
+            "end_session",
+            "generate_report",
+            "deposit_story",
+            "handle_conflict",
+            "view_evidence",
+            "view_report",
+            "view_story_library",
+            "view_history",
+            "exit"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "CurrentQuestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question_id",
+        "question_text",
+        "coverage_id",
+        "coverage_name",
+        "rationale",
+        "source_refs"
+      ],
+      "properties": {
+        "question_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "question_text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coverage_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coverage_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "common_types.schema.json#/$defs/SourceRef"
+          }
+        }
+      }
+    },
+    "FeedbackSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "has_feedback",
+        "reference_answer_available",
+        "source_refs"
+      ],
+      "properties": {
+        "has_feedback": {
+          "type": "boolean"
+        },
+        "score": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/FeedbackScore"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reference_answer_available": {
+          "type": "boolean"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "common_types.schema.json#/$defs/SourceRef"
+          }
+        }
+      }
+    },
+    "FeedbackScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "weighted_total",
+        "dimensions",
+        "training_disclaimer"
+      ],
+      "properties": {
+        "weighted_total": {
+          "type": "number"
+        },
+        "dimensions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FeedbackDimension"
+          }
+        },
+        "training_disclaimer": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "训练",
+          "description": "FR-16 强制训练用途边界声明；必须包含训练用途边界声明。"
+        }
+      }
+    },
+    "FeedbackDimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "weight",
+        "score",
+        "rationale",
+        "gains",
+        "losses",
+        "improvements"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weight": {
+          "type": "number"
+        },
+        "score": {
+          "type": "number"
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "losses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "improvements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "NextAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "reason"
+      ],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "follow_up",
+            "repeat_answer",
+            "select_coverage",
+            "end_session"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "StoryDepositSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_count",
+        "unreviewed_card_count",
+        "card_paths"
+      ],
+      "properties": {
+        "candidate_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unreviewed_card_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "card_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

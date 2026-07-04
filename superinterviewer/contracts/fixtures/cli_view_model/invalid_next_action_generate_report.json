@@ -1,0 +1,40 @@
+{
+  "name": "invalid_next_action_generate_report",
+  "expected_error": "next_actions[0].action is not allowed",
+  "data": {
+    "schema_version": "cli_view_model.v1",
+    "session_id": "session_20260703_007",
+    "lifecycle_state": "pending_report",
+    "blocking_issue": null,
+    "state_decision": "Allowed",
+    "allowed_actions": [
+      {
+        "action": "generate_report",
+        "label": "生成报告",
+        "reason": "报告已满足生成条件"
+      }
+    ],
+    "current_question": null,
+    "feedback_summary": {
+      "has_feedback": false,
+      "score": null,
+      "reference_answer_available": false,
+      "source_refs": []
+    },
+    "next_actions": [
+      {
+        "action": "generate_report",
+        "reason": "非法复用菜单动作作为 FR-9 下一步动作"
+      }
+    ],
+    "report_path": null,
+    "story_deposit_summary": {
+      "candidate_count": 0,
+      "unreviewed_card_count": 0,
+      "card_paths": []
+    },
+    "message": null,
+    "source_refs": [],
+    "privacy_summary": "未返回完整简历、完整回答正文或完整故事卡片正文"
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superinterviewer.local/contracts/agent_draft.schema.json",
+  "title": "SuperInterviewer AgentDraft Contract",
+  "description": "AgentDraft（智能体草稿）是 Agent Layer（智能体层）输出降级后的契约对象；本 schema 只声明契约层结构，不拥有 STATE（状态）、FLOW（流程）或 EXECUTION（执行）。",
+  "x-forbidden-fields": [
+    "next_state",
+    "state_change",
+    "transition",
+    "commit_intent",
+    "event_type"
+  ],
+  "x-forbidden-field-runtime-rule": "AgentDraft 一旦出现任一禁用字段，RuntimeValidationGate（运行时校验门）必须直接判定为 blocking_error，且不写事件；本 Story 只声明规则和 fixture，不实现 Runtime 分支。",
+  "x-forbidden-field-scope": "top_level_and_content_recursive",
+  "x-source-refs-rule": "AgentDraft.source_refs 必须至少提供 1 条 SourceRef（来源引用）；只有当对应 SkillContract（技能契约）明确允许用 warnings（警告）替代来源时，后续 EPIC 6/EPIC 1 集成校验才可按 Skill 差异化处理。",
+  "x-audit-summary-privacy-rule": "audit_summary（审计摘要）只能保存依据摘要，不得包含 hidden chain-of-thought（隐藏思维链）。",
+  "x-content-contract-rule": "content（内容）字段在本 schema 中仅声明为 object（对象）占位；具体结构必须由对应 SkillContract.output_schema（技能输出结构定义）决定，本 Story 不定义任何具体 Skill 的 content 内部结构。",
+  "x-validator-stub": {
+    "entrypoint": "validate_agent_draft_payload",
+    "input": "dict agent_draft（智能体草稿字典）",
+    "output": "valid boolean（是否有效）加 field-level error reasons（字段级错误原因）",
+    "dependency_policy": "本 Story 只使用 Python standard library（标准库）",
+    "enum_checks": [
+      "agent_id",
+      "output_type"
+    ],
+    "forbidden_field_checks": [
+      "next_state",
+      "state_change",
+      "transition",
+      "commit_intent",
+      "event_type"
+    ],
+    "semantic_recommendation_checks": [
+      "agent_id_to_output_type"
+    ],
+    "scope_boundary": "只做 Contract Layer（契约层）字段、枚举、禁用字段和语义建议校验说明；不执行 Runtime flow decision（运行时流程决策），不写事件。"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "next_state"
+            ]
+          },
+          {
+            "required": [
+              "state_change"
+            ]
+          },
+          {
+            "required": [
+              "transition"
+            ]
+          },
+          {
+            "required": [
+              "commit_intent"
+            ]
+          },
+          {
+            "required": [
+              "event_type"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "required": [
+    "schema_version",
+    "draft_id",
+    "task_id",
+    "session_id",
+    "agent_id",
+    "skill_id",
+    "output_type",
+    "content",
+    "source_refs",
+    "confidence",
+    "warnings",
+    "audit_summary",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "agent_draft.v1"
+    },
+    "draft_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "agent_id": {
+      "type": "string",
+      "enum": [
+        "PlannerAgent",
+        "WriterAgent",
+        "EvaluatorAgent",
+        "ConflictAgent",
+        "ReportAgent",
+        "StoryAgent",
+        "ReviewerAgent"
+      ]
+    },
+    "skill_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "output_type": {
+      "type": "string",
+      "enum": [
+        "coverage_plan",
+        "question",
+        "feedback",
+        "conflict",
+        "next_actions",
+        "report",
+        "story_card"
+      ]
+    },
+    "content": {
+      "type": "object"
+    },
+    "source_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common_types.schema.json#/$defs/SourceRef"
+      }
+    },
+    "confidence": {
+      "$ref": "common_types.schema.json#/$defs/Confidence"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "audit_summary": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

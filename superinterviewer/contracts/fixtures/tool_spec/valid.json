@@ -1,0 +1,24 @@
+{
+  "tool_name": "read_session_events",
+  "version": "v1",
+  "operations": [
+    "read"
+  ],
+  "input_schema": {
+    "type": "object"
+  },
+  "output_schema": {
+    "$ref": "tool.schema.json#/$defs/ToolResult"
+  },
+  "allowed_callers": [
+    "runtime"
+  ],
+  "allowed_scopes": [
+    "current_session"
+  ],
+  "privacy_class": "private",
+  "source_refs_required": true,
+  "is_remote": false,
+  "enabled": true,
+  "write_capability": false
+}

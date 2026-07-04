@@ -1,0 +1,26 @@
+{
+  "schema_version": "tool_result.v1",
+  "result_id": "toolres_20260701_000001",
+  "request_id": "toolreq_20260701_000001",
+  "tool_name": "read_session_events",
+  "status": "ok",
+  "data": {
+    "events": []
+  },
+  "source_refs": [
+    {
+      "source_type": "session",
+      "source_id": "session_20260701_001",
+      "path": "sessions/session_20260701_001/events.jsonl",
+      "span": {
+        "start": 0,
+        "end": 0
+      },
+      "summary": "No persisted events were returned for the sample session."
+    }
+  ],
+  "warnings": [],
+  "error": null,
+  "privacy_summary": "No full resume or answer body returned.",
+  "created_at": "2026-07-01T20:00:00+08:00"
+}
