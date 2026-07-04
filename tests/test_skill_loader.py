@@ -94,6 +94,19 @@ class SkillLoaderTests(unittest.TestCase):
         with self.assertRaises(SkillContractIncompleteError):
             loader.load("fixture_skill_v1")
 
+    def test_load_skill_contract_when_skill_id_is_duplicated_raises_config_error(self) -> None:
+        # Given
+        temp = tempfile.TemporaryDirectory()
+        registry_dir = Path(temp.name)
+        _TEMP_REGISTRIES.append(temp)
+        shutil.copy(REGISTRY_DIR / "fixture_skill_v1.json", registry_dir / "a.json")
+        shutil.copy(REGISTRY_DIR / "fixture_skill_v1.json", registry_dir / "b.json")
+        loader = SkillLoader(registry_dir)
+
+        # When / Then
+        with self.assertRaises(SkillContractIncompleteError):
+            loader.load("fixture_skill_v1")
+
 
 class SkillContractEnforcerTests(unittest.TestCase):
     def test_check_allowed_agent_when_agent_is_not_authorized_rejects_task(self) -> None:
@@ -157,7 +170,7 @@ class SkillImportBoundaryTests(unittest.TestCase):
         for path in python_files:
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
             for node in ast.walk(tree):
-                match node:
+                match node:  # noqa: MATCH_OK - AST sweep intentionally ignores unrelated node kinds.
                     case ast.Import(names=names):
                         imported_modules.extend(alias.name for alias in names)
                     case ast.ImportFrom(module=str() as module):

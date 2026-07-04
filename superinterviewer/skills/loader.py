@@ -12,6 +12,7 @@ from superinterviewer.skills.errors import (
 )
 
 
+# 6-1 defaults to the local fake registry; real skill content stories must pass registry_dir explicitly.
 DEFAULT_REGISTRY_DIR: Final = Path(__file__).resolve().parent / "fixtures" / "registry"
 DEFAULT_SKILL_CONTRACT_VERSION: Final = "skill_contract.v1"
 
@@ -26,17 +27,20 @@ class SkillLoader:
         self._expected_version = expected_version
 
     def load(self, skill_id: str) -> JsonObject:
-        for contract in self._contracts():
-            if contract.get("skill_id") != skill_id:
-                continue
-            missing_fields = _missing_fields(contract)
-            if missing_fields:
-                raise SkillContractIncompleteError(skill_id, missing_fields)
-            version = _string(contract.get("version"))
-            if version != self._expected_version:
-                raise SkillVersionMismatchError(skill_id, self._expected_version, version)
-            return contract
-        raise SkillNotFoundError(skill_id)
+        matches = [contract for contract in self._contracts() if contract.get("skill_id") == skill_id]
+        if not matches:
+            raise SkillNotFoundError(skill_id)
+        if len(matches) > 1:
+            raise SkillContractIncompleteError(skill_id, ("duplicate skill_id",))
+
+        contract = matches[0]
+        missing_fields = _missing_fields(contract)
+        if missing_fields:
+            raise SkillContractIncompleteError(skill_id, missing_fields)
+        version = _string(contract.get("version"))
+        if version != self._expected_version:
+            raise SkillVersionMismatchError(skill_id, self._expected_version, version)
+        return contract
 
     def _contracts(self) -> list[JsonObject]:
         contracts: list[JsonObject] = []
@@ -53,7 +57,7 @@ def _load_json(path: Path) -> JsonValue:
 
 
 def _as_object(value: JsonValue) -> JsonObject | None:
-    match value:
+    match value:  # noqa: MATCH_OK - JSON boundary parser intentionally accepts non-object values.
         case dict() as data:
             return data
         case _:
@@ -61,7 +65,7 @@ def _as_object(value: JsonValue) -> JsonObject | None:
 
 
 def _string(value: JsonValue | None) -> str | None:
-    match value:
+    match value:  # noqa: MATCH_OK - JSON boundary parser intentionally accepts non-string values.
         case str() as text:
             return text
         case _:
