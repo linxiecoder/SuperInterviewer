@@ -17,8 +17,10 @@ from superinterviewer.runtime.commit import (
 from superinterviewer.runtime.state_guard import StateDecision, StateGuard
 from superinterviewer.runtime.validation_gate import RuntimeValidationGate, ValidationResult
 
-JsonObject: TypeAlias = dict[str, JsonValue]; CliViewModel: TypeAlias = JsonObject
-AgentDraft: TypeAlias = JsonObject; ReviewResult: TypeAlias = JsonObject
+JsonObject: TypeAlias = dict[str, JsonValue]
+CliViewModel: TypeAlias = JsonObject
+AgentDraft: TypeAlias = JsonObject
+ReviewResult: TypeAlias = JsonObject
 
 
 @unique
@@ -98,7 +100,7 @@ class SuperInterviewerRuntime:
         self._last_command: SessionCommand | None = None
         self._last_state: SessionState | None = None
         self._last_context: JsonObject | None = None
-        self._accepted_review_id: str | None = None
+        self._accepted_review: ReviewResult | None = None
 
     def handle_raw_command(self, raw: RawCommand) -> CliViewModel:
         command = self.route_command(raw)
@@ -135,7 +137,7 @@ class SuperInterviewerRuntime:
             self._dependencies.skill_loader.load(_string(draft, "skill_id", "review_contract_v1")),
         )
         if _decision(review) is ReviewDecision.ACCEPTED:
-            self._accepted_review_id = _string(review, "review_id", "")
+            self._accepted_review = review
         return review
 
     def commit_domain_event(self, event: DomainEvent) -> SessionState:
@@ -145,7 +147,8 @@ class SuperInterviewerRuntime:
             _Command(command["command_role"]),
             self._dependencies.memory.read_state(event.session_id),
             self._dependencies.store,
-            self._accepted_review_id or "",
+            "" if event.event_type in ("session_created", "answer_submitted", "session_ended") else _string(self._accepted_review or {}, "review_id", ""),
+            None if event.event_type in ("session_created", "answer_submitted", "session_ended") else self._accepted_review,
         )
         self._last_state = commit_domain_event(request)
         return self._last_state
@@ -209,7 +212,7 @@ class SuperInterviewerRuntime:
         payload: JsonObject = {
             "draft_id": _string(draft, "draft_id", task.task_id),
             "task_id": task.task_id,
-            "review_id": self._accepted_review_id or "",
+            "review_id": _string(self._accepted_review or {}, "review_id", ""),
             "output_type": output_type,
             "content": _obj(draft, "content"),
             "source_refs": _items(draft, "source_refs"),

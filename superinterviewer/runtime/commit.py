@@ -17,6 +17,7 @@ from superinterviewer.runtime.types import SessionCommand, SessionState
 JsonScalar: TypeAlias = NoneType | bool | int | float | str
 JsonValue: TypeAlias = JsonScalar | list["JsonValue"] | dict[str, "JsonValue"]
 JsonObject: TypeAlias = dict[str, JsonValue]
+ReviewResult: TypeAlias = JsonObject
 
 _FORBIDDEN_PAYLOAD_FIELDS: Final = (
     "next_state",
@@ -25,6 +26,7 @@ _FORBIDDEN_PAYLOAD_FIELDS: Final = (
     "commit_intent",
     "event_type",
 )
+_DIRECT_COMMIT_EVENT_TYPES: Final = ("session_created", "answer_submitted", "session_ended")
 
 
 class _StateGuardCommand:
@@ -68,6 +70,7 @@ class CommitRequest:
     current_state: SessionState
     store: WorkspaceStore
     accepted_review_id: str
+    review: ReviewResult | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,11 +90,30 @@ class CommitRejectedError(Exception):
 
 class _StateCommitAdapter:
     @staticmethod
-    def to_domain_event(event: DomainEvent, accepted_review_id: str) -> DomainEvent:
-        if not accepted_review_id.strip():
+    def to_domain_event(event: DomainEvent, accepted_review_id: str, review: ReviewResult | None) -> DomainEvent:
+        if review is not None and not accepted_review_id.strip():
+            raise CommitRejectedError(
+                field="accepted_review_id",
+                reason="accepted review id is required before commit",
+            )
+        _validate_logical_event(event)
+        if review is None:
+            if event.event_type in _DIRECT_COMMIT_EVENT_TYPES and not accepted_review_id.strip():
+                return event
             raise CommitRejectedError(
                 field="accepted_review_id",
                 reason="accepted review evidence is required before commit",
+            )
+        if review.get("decision") != "accepted":
+            raise CommitRejectedError(
+                field="accepted_review_id",
+                reason="accepted review decision is required before commit",
+            )
+        review_id = review.get("review_id")
+        if not isinstance(review_id, str) or not review_id.strip() or review_id != accepted_review_id:
+            raise CommitRejectedError(
+                field="accepted_review_id",
+                reason="accepted review id does not match review evidence",
             )
         return event
 
@@ -100,6 +122,7 @@ def commit_domain_event(request: CommitRequest) -> SessionState:
     event = _StateCommitAdapter.to_domain_event(
         request.event,
         request.accepted_review_id,
+        request.review,
     )
     decision = StateGuard.evaluate(
         _StateGuardCommand(request.command.command_role),
@@ -161,6 +184,18 @@ def _source_refs(value: JsonValue | None) -> list[JsonValue]:
             return []
         case _ as unreachable:
             assert_never(unreachable)
+
+
+def _validate_logical_event(event: DomainEvent) -> None:
+    for field, value in (
+        ("event_id", event.event_id),
+        ("event_type", event.event_type),
+        ("session_id", event.session_id),
+    ):
+        if not value.strip():
+            raise CommitRejectedError(field=field, reason="DomainEvent logical field is required")
+    if event.sequence < 1:
+        raise CommitRejectedError(field="sequence", reason="DomainEvent sequence must be positive")
 
 
 def _find_forbidden_payload_key(value: JsonValue, path: str) -> str | None:

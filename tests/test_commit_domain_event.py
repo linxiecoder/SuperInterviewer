@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+# noqa: SIZE_OK - commit boundary regression tests are intentionally kept together.
 import json
 import unittest
 from dataclasses import dataclass
@@ -89,11 +90,58 @@ def answer_event(payload_extra: dict[str, commit_module.JsonValue] | None = None
     )
 
 
+def session_created_event() -> DomainEvent:
+    return DomainEvent(
+        event_id="evt_session_001",
+        event_type="session_created",
+        session_id="session_001",
+        sequence=1,
+        payload={
+            "session_id": "session_001",
+            "resume_id": "resume_001",
+            "job_id": "job_001",
+            "persona_id": "backend",
+        },
+    )
+
+
+def feedback_event(payload_extra: dict[str, commit_module.JsonValue] | None = None) -> DomainEvent:
+    payload: dict[str, commit_module.JsonValue] = {
+        "feedback_id": "feedback_001",
+        "answer_id": "answer_001",
+        "score": 4,
+        "evidence": [{"source_id": "context_001"}],
+        "loss_points": [],
+        "next_actions": ["tighten the system-design tradeoff"],
+        "draft_id": "draft_feedback_001",
+        "review_id": "review_feedback_001",
+    }
+    if payload_extra is not None:
+        payload.update(payload_extra)
+    return DomainEvent(
+        event_id="evt_feedback_001",
+        event_type="feedback_generated",
+        session_id="session_001",
+        sequence=5,
+        payload=payload,
+    )
+
+
+def accepted_review(review_id: str = "review_feedback_001") -> commit_module.JsonObject:
+    return {
+        "schema_version": "review_result.v1",
+        "review_id": review_id,
+        "decision": "accepted",
+        "findings": [],
+        "source_refs": [],
+    }
+
+
 class CommitDomainEventTests(unittest.TestCase):
     def test_commit_returns_rebuilt_state_when_guard_allows(self) -> None:
         # Given
         source_refs: list[commit_module.JsonValue] = [{"source_id": "context_001"}]
-        event = answer_event({"source_refs": source_refs})
+        event = feedback_event({"source_refs": source_refs})
         rebuilt_state = State(
             lifecycle_state="in_progress",
             blocking_issue=None,
@@ -106,7 +154,8 @@ class CommitDomainEventTests(unittest.TestCase):
             command=Command(command_role="submit_answer_candidate"),
             current_state=State(lifecycle_state="in_progress", blocking_issue=None),
             store=store,
-            accepted_review_id="review_answer_001",
+            accepted_review_id="review_feedback_001",
+            review=accepted_review(),
         )
 
         # When
@@ -133,7 +182,7 @@ class CommitDomainEventTests(unittest.TestCase):
             command=Command(command_role="submit_answer_candidate"),
             current_state=State(lifecycle_state="in_progress", blocking_issue="fact_conflict"),
             store=store,
-            accepted_review_id="review_answer_001",
+            accepted_review_id="",
         )
 
         # When / Then
@@ -151,7 +200,7 @@ class CommitDomainEventTests(unittest.TestCase):
             command=Command(command_role="read_only_menu"),
             current_state=State(lifecycle_state="in_progress", blocking_issue=None),
             store=store,
-            accepted_review_id="review_answer_001",
+            accepted_review_id="",
         )
 
         # When / Then
@@ -161,11 +210,11 @@ class CommitDomainEventTests(unittest.TestCase):
         self.assertEqual([], store.appended_events)
         self.assertEqual([], store.calls)
 
-    def test_commit_rejects_when_accepted_review_evidence_missing(self) -> None:
+    def test_commit_rejects_when_accepted_review_evidence_missing_for_agent_event(self) -> None:
         # Given
         store = RecordingStore(State(lifecycle_state="in_progress", blocking_issue=None))
         request = CommitRequest(
-            event=answer_event(),
+            event=feedback_event(),
             command=Command(command_role="submit_answer_candidate"),
             current_state=State(lifecycle_state="in_progress", blocking_issue=None),
             store=store,
@@ -187,13 +236,40 @@ class CommitDomainEventTests(unittest.TestCase):
             command=Command(command_role="submit_answer_candidate"),
             current_state=State(lifecycle_state="in_progress", blocking_issue=None),
             store=store,
-            accepted_review_id="review_answer_001",
+            accepted_review_id="review_feedback_001",
+            review=accepted_review(),
         )
 
         # When / Then
         with self.assertRaises(CommitRejectedError) as error:
             commit_domain_event(request)
         self.assertIn("payload.evidence[0].next_state", str(error.exception))
+        self.assertEqual([], store.appended_events)
+        self.assertEqual([], store.calls)
+
+    def test_commit_rejects_malformed_logical_event_without_append(self) -> None:
+        # Given
+        store = RecordingStore(State(lifecycle_state="in_progress", blocking_issue=None))
+        event = DomainEvent(
+            event_id="",
+            event_type="feedback_generated",
+            session_id="session_001",
+            sequence=5,
+            payload={},
+        )
+        request = CommitRequest(
+            event=event,
+            command=Command(command_role="submit_answer_candidate"),
+            current_state=State(lifecycle_state="in_progress", blocking_issue=None),
+            store=store,
+            accepted_review_id="review_feedback_001",
+            review=accepted_review(),
+        )
+
+        # When / Then
+        with self.assertRaises(CommitRejectedError) as error:
+            commit_domain_event(request)
+        self.assertEqual("event_id", error.exception.field)
         self.assertEqual([], store.appended_events)
         self.assertEqual([], store.calls)
 
@@ -205,13 +281,122 @@ class CommitDomainEventTests(unittest.TestCase):
             command=Command(command_role="submit_answer_candidate"),
             current_state=State(lifecycle_state="in_progress", blocking_issue=None),
             store=store,
-            accepted_review_id="review_answer_001",
+            accepted_review_id="",
         )
 
         # When / Then
         with self.assertRaises(AppendFailedError):
             commit_domain_event(request)
         self.assertFalse(store.rebuild_called)
+
+    def test_commit_rejects_without_append_when_accepted_review_id_mismatches_review(self) -> None:
+        # Given
+        store = RecordingStore(State(lifecycle_state="in_progress", blocking_issue=None))
+        request = CommitRequest(
+            event=feedback_event(),
+            command=Command(command_role="submit_answer_candidate"),
+            current_state=State(lifecycle_state="in_progress", blocking_issue=None),
+            store=store,
+            accepted_review_id="review_feedback_001",
+            review=accepted_review("review_other_001"),
+        )
+
+        # When / Then
+        with self.assertRaises(CommitRejectedError) as error:
+            commit_domain_event(request)
+        self.assertEqual("accepted_review_id", error.exception.field)
+        self.assertEqual([], store.appended_events)
+        self.assertEqual([], store.calls)
+
+    def test_commit_rejects_without_append_when_review_and_accepted_review_ids_are_blank(self) -> None:
+        # Given
+        store = RecordingStore(State(lifecycle_state="in_progress", blocking_issue=None))
+        request = CommitRequest(
+            event=feedback_event({"review_id": ""}),
+            command=Command(command_role="submit_answer_candidate"),
+            current_state=State(lifecycle_state="in_progress", blocking_issue=None),
+            store=store,
+            accepted_review_id="",
+            review=accepted_review(""),
+        )
+
+        # When / Then
+        with self.assertRaises(CommitRejectedError) as error:
+            commit_domain_event(request)
+        self.assertEqual("accepted_review_id", error.exception.field)
+        self.assertEqual([], store.appended_events)
+        self.assertEqual([], store.calls)
+
+    def test_commit_rejects_without_append_when_agent_review_has_blank_accepted_review_id(self) -> None:
+        # Given
+        store = RecordingStore(State(lifecycle_state="in_progress", blocking_issue=None))
+        request = CommitRequest(
+            event=feedback_event(),
+            command=Command(command_role="submit_answer_candidate"),
+            current_state=State(lifecycle_state="in_progress", blocking_issue=None),
+            store=store,
+            accepted_review_id="",
+            review=accepted_review(),
+        )
+
+        # When / Then
+        with self.assertRaises(CommitRejectedError) as error:
+            commit_domain_event(request)
+        self.assertEqual("accepted_review_id", error.exception.field)
+        self.assertEqual([], store.appended_events)
+        self.assertEqual([], store.calls)
+
+    def test_commit_rejects_without_append_when_review_decision_is_not_accepted(self) -> None:
+        # Given
+        store = RecordingStore(State(lifecycle_state="in_progress", blocking_issue=None))
+        review = accepted_review()
+        review["decision"] = "retryable_error"
+        request = CommitRequest(
+            event=feedback_event(),
+            command=Command(command_role="submit_answer_candidate"),
+            current_state=State(lifecycle_state="in_progress", blocking_issue=None),
+            store=store,
+            accepted_review_id="review_feedback_001",
+            review=review,
+        )
+
+        # When / Then
+        with self.assertRaises(CommitRejectedError) as error:
+            commit_domain_event(request)
+        self.assertEqual("accepted_review_id", error.exception.field)
+        self.assertEqual([], store.appended_events)
+        self.assertEqual([], store.calls)
+
+    def test_direct_commit_succeeds_without_review_and_appends_enriched_record(self) -> None:
+        # Given
+        event = session_created_event()
+        rebuilt_state = State(
+            lifecycle_state="in_progress",
+            blocking_issue=None,
+            last_event_id=event.event_id,
+            last_sequence=event.sequence,
+        )
+        store = RecordingStore(rebuilt_state)
+        request = CommitRequest(
+            event=event,
+            command=Command(command_role="create_session_candidate"),
+            current_state=State(lifecycle_state="in_progress", blocking_issue=None),
+            store=store,
+            accepted_review_id="",
+            review=None,
+        )
+
+        # When
+        result = commit_domain_event(request)
+
+        # Then
+        self.assertIs(rebuilt_state, result)
+        self.assertEqual(1, len(store.appended_events))
+        record = store.appended_events[0]
+        self.assertEqual(event.event_id, record["event_id"])
+        self.assertIn("occurred_at", record)
+        self.assertIn("actor", record)
+        self.assertEqual(["append", "rebuild:session_001"], store.calls)
 
     def test_forbidden_payload_fields_match_runtime_validation_contract(self) -> None:
         # Given
