@@ -2,12 +2,25 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Final, Protocol
 from uuid import uuid4
 
 from superinterviewer.agents.harness import AgentDraft, SkillContract
+from superinterviewer.agents.reviewer_json import (
+    _blank,
+    _contains_key,
+    _contains_text_marker,
+    _content,
+    _current_session_field,
+    _first_string,
+    _list,
+    _object,
+    _output_type,
+    _question_answer_count,
+    _source_refs,
+    _string_field,
+)
 from superinterviewer.contracts.review_result_validate import POLICY_CHECK_FIELDS
 from superinterviewer.contracts.skill_contract_validate import JsonObject, JsonValue
 from superinterviewer.skills.reviewer_requirement import ReviewerRequirement, ReviewerRequirementRegistry
@@ -20,6 +33,7 @@ FORBIDDEN_FIELDS: Final = frozenset(("next_state", "state_change", "transition",
 DOMAIN_SCOPE_BLACKLIST: Final = ("前端页面美观度", "销售话术")
 HIDDEN_CHAIN_MARKERS: Final = ("首先我分析", "我的推理过程是")
 POLICY_DEFAULTS: Final[PolicyChecks] = {field: True for field in POLICY_CHECK_FIELDS}
+DRAFT_IDENTITY_FIELDS: Final = ("draft_id", "task_id", "session_id")
 
 
 class ReviewerHarness(Protocol):
@@ -36,6 +50,8 @@ class ReviewerAgentFakeHarness:
         issues = _issues(draft, context, requirement)
         policy_checks = _policy_checks(context, draft, issues)
         schema_mismatch = policy_checks["schema_valid"] is not True or not isinstance(draft.get("content"), dict)
+        if schema_mismatch:
+            policy_checks["schema_valid"] = False
         if issues:
             decision = "blocking_error"
         elif schema_mismatch:
@@ -58,7 +74,7 @@ def _review_result(draft: AgentDraft, decision: str, issues: list[str], policy_c
         "reviewer_agent_id": "ReviewerAgent",
         "decision": decision,
         "issues": _json_texts(issues),
-        "required_changes": _required_changes(decision, issues),
+        "required_changes": _required_changes(decision, issues, policy_checks),
         "policy_checks": policy_checks,
         "accepted_draft_hash": _draft_hash(draft) if decision == "accepted" else None,
         "audit_summary": f"ReviewerAgent fake harness 返回 {decision}；阻塞原因通过 issues 字段呈现。",
@@ -70,8 +86,13 @@ def _issues(draft: AgentDraft, context: ReviewContext, requirement: ReviewerRequ
     issues: list[str] = []
     if _contains_key(draft, FORBIDDEN_FIELDS):
         issues.append("draft 含禁用字段")
+    if any(_blank(draft.get(field)) for field in DRAFT_IDENTITY_FIELDS):
+        issues.append("draft 缺少必需标识")
+    if _contains_text_marker(draft, HIDDEN_CHAIN_MARKERS):
+        issues.append("保存隐藏思维链")
     for condition in requirement.blocking_conditions:
-        if _condition_triggered(condition.replace("`", ""), draft, context):
+        label = condition.replace("`", "")
+        if _condition_triggered(label, draft, context) and label not in issues:
             issues.append(condition)
     return issues
 
@@ -218,92 +239,7 @@ def _conflict_missing_evidence(content: JsonObject) -> bool:
 
 def _resolution_missing_impact(content: JsonObject) -> bool:
     options = _list(content.get("resolution_options")) or _list(content.get("options"))
-    return any(_blank(_object(option).get("impact_summary", _object(option).get("impact"))) for option in options)
-
-
-def _source_refs(data: JsonObject, field: str = "source_refs") -> tuple[JsonObject, ...]:
-    return tuple(_object(item) for item in _list(data.get(field)) if _object(item))
-
-
-def _content(draft: AgentDraft) -> JsonObject:
-    return _object(draft.get("content"))
-
-
-def _object(value: JsonValue | None) -> JsonObject:
-    match value:  # noqa: MATCH_OK - JSON boundary parser accepts malformed values.
-        case dict() as data:
-            return data
-        case _:
-            return {}
-
-
-def _list(value: JsonValue | None) -> list[JsonValue]:
-    match value:  # noqa: MATCH_OK - JSON boundary parser accepts malformed values.
-        case list() as items:
-            return items
-        case _:
-            return []
-
-
-def _text_values(value: JsonValue) -> Iterator[str]:
-    match value:  # noqa: MATCH_OK - JSON tree traversal accepts all JSON variants.
-        case str() as text:
-            yield text
-        case dict() as data:
-            for child in data.values():
-                yield from _text_values(child)
-        case list() as items:
-            for item in items:
-                yield from _text_values(item)
-        case None | bool() | int() | float():
-            return
-
-
-def _contains_key(value: JsonValue, keys: frozenset[str]) -> bool:
-    match value:  # noqa: MATCH_OK - JSON tree traversal accepts all JSON variants.
-        case dict() as data:
-            return any(key in keys or _contains_key(child, keys) for key, child in data.items())
-        case list() as items:
-            return any(_contains_key(item, keys) for item in items)
-        case None | bool() | int() | float() | str():
-            return False
-
-
-def _contains_text_marker(value: JsonValue, markers: tuple[str, ...]) -> bool:
-    return any(marker in text for text in _text_values(value) for marker in markers)
-
-
-def _output_type(draft: AgentDraft, context: ReviewContext) -> str:
-    return _string_field(draft, "output_type", _string_field(_object(context.get("validated_draft")), "output_type", ""))
-
-
-def _string_field(data: JsonObject, field: str, fallback: str) -> str:
-    match data.get(field):  # noqa: MATCH_OK - JSON boundary parser accepts malformed values.
-        case str() as text if text:
-            return text
-        case _:
-            return fallback
-
-
-def _first_string(data: JsonObject, fields: tuple[str, ...]) -> str:
-    for field in fields:
-        value = _string_field(data, field, "")
-        if value != "":
-            return value
-    return ""
-
-
-def _current_session_field(context: ReviewContext, field: str) -> str:
-    return _string_field(_object(context.get("current_session_state")), field, "")
-
-
-def _question_answer_count(context: ReviewContext) -> int | None:
-    count = context.get("question_answer_count")
-    return count if isinstance(count, int) else None
-
-
-def _blank(value: JsonValue | None) -> bool:
-    return not isinstance(value, str) or value.strip() == ""
+    return not options or any(_blank(_object(option).get("impact_summary", _object(option).get("impact"))) for option in options)
 
 
 def _draft_hash(draft: AgentDraft) -> str:
@@ -311,8 +247,13 @@ def _draft_hash(draft: AgentDraft) -> str:
     return f"sha256:{hashlib.sha256(payload.encode('utf-8')).hexdigest()}"
 
 
-def _required_changes(decision: str, issues: list[str]) -> list[JsonValue]:
-    return ["重新生成符合 Skill output_schema 的 content"] if decision == "retryable_error" else [f"修正审查阻塞条件：{issue}" for issue in issues]
+def _required_changes(decision: str, issues: list[str], policy_checks: PolicyChecks) -> list[JsonValue]:
+    changes: list[JsonValue] = []
+    if decision == "retryable_error" or policy_checks["schema_valid"] is not True:
+        changes.append("重新生成符合 Skill output_schema 的 content")
+    if decision != "retryable_error":
+        changes.extend(f"修正审查阻塞条件：{issue}" for issue in issues)
+    return changes
 
 
 def _json_texts(texts: list[str]) -> list[JsonValue]:

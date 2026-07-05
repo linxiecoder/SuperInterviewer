@@ -79,12 +79,19 @@ class RuntimeValidationGateAgentDraftTests(unittest.TestCase):
     def test_validate_agent_draft_rejects_forbidden_fields_when_top_level_or_content_contains_them(self) -> None:
         # Given
         cases = require_cases(self, load_json(FIXTURES_DIR / "agent_draft_invalid.json"), "agent_draft_invalid")
+        expected_names = {
+            "content_contains_forbidden_next_state",
+            "top_level_contains_forbidden_event_type",
+            "content_contains_forbidden_state_change",
+            "content_contains_forbidden_transition",
+            "top_level_contains_forbidden_commit_intent",
+        }
         forbidden_cases = [
-            case for case in cases if case["name"] in {"content_contains_forbidden_next_state", "top_level_contains_forbidden_event_type"}
+            case for case in cases if case["name"] in expected_names
         ]
 
         # When / Then
-        self.assertEqual(2, len(forbidden_cases))
+        self.assertEqual(len(expected_names), len(forbidden_cases))
         for case in forbidden_cases:
             data = require_object(self, case["data"], str(case["name"]))
             result = validate_agent_draft(data)
@@ -92,17 +99,25 @@ class RuntimeValidationGateAgentDraftTests(unittest.TestCase):
             self.assertIn("forbidden", result.reason or "")
             self.assertIn(str(case["expected_error"]).split(" ")[0], result.violated_field or "")
 
-    def test_validate_agent_draft_rejects_missing_required_field_when_session_id_is_absent(self) -> None:
+    def test_validate_agent_draft_rejects_every_missing_required_field_when_each_is_absent(self) -> None:
         # Given
-        draft = clone_object(self.valid_draft)
-        del draft["session_id"]
+        schema = require_object(self, load_json(ROOT / "superinterviewer" / "contracts" / "agent_draft.schema.json"), "agent_draft_schema")
+        required_fields = schema["required"]
+        match required_fields:
+            case list() as fields:
+                required_names = [str(field) for field in fields]
+            case unreachable:
+                self.fail(f"agent_draft_schema.required must be a list, got {type(unreachable).__name__}")
 
-        # When
-        result = validate_agent_draft(draft)
+        # When / Then
+        for field in required_names:
+            with self.subTest(field=field):
+                draft = clone_object(self.valid_draft)
+                del draft[field]
+                result = validate_agent_draft(draft)
 
-        # Then
-        self.assertEqual(False, result.valid)
-        self.assertEqual("session_id", result.violated_field)
+                self.assertEqual(False, result.valid)
+                self.assertEqual(field, result.violated_field)
 
     def test_validate_agent_draft_rejects_invalid_enums_when_agent_output_or_confidence_is_unknown(self) -> None:
         for field, bad_value in [
@@ -141,6 +156,8 @@ class RuntimeValidationGateAgentDraftTests(unittest.TestCase):
     def test_validate_agent_draft_rejects_hidden_chain_of_thought_markers_when_text_or_keys_expose_them(self) -> None:
         for configure, expected_field in [
             (lambda draft: draft.update({"audit_summary": "chain-of-thought: private notes"}), "audit_summary"),
+            (lambda draft: draft.update({"audit_summary": "审核摘要包含 chain-of-thought 私有过程"}), "audit_summary"),
+            (lambda draft: draft.update({"audit_summary": "思维链：不应保存"}), "audit_summary"),
             (lambda draft: require_object(self, draft["content"], "content").update({"chain_of_thought": "hidden"}), "content.chain_of_thought"),
         ]:
             # Given

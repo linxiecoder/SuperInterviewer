@@ -262,11 +262,17 @@ def _find_hidden_chain_marker(value: JsonValue, prefix: str) -> str | None:
         case str() as text:
             lowered = text.strip().lower()
             for marker in HIDDEN_CHAIN_TEXT_MARKERS:
-                if lowered == marker or lowered.startswith(f"{marker}:"):
+                if _text_contains_hidden_chain_marker(lowered, marker):
                     return prefix
             return None
         case _:
             return None
+
+
+def _text_contains_hidden_chain_marker(text: str, marker: str) -> bool:
+    if marker in {"思维链", "内部推理"}:
+        return f"{marker}:" in text or f"{marker}：" in text
+    return marker in text
 
 
 def _join_path(prefix: str, key: str) -> str:

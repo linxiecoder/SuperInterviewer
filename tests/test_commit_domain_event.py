@@ -134,6 +134,24 @@ class CommitDomainEventTests(unittest.TestCase):
         self.assertEqual([], store.appended_events)
         self.assertEqual([], store.calls)
 
+    def test_commit_rejects_without_side_effects_when_state_guard_returns_read_only(self) -> None:
+        # Given
+        store = RecordingStore(State(lifecycle_state="in_progress", blocking_issue=None))
+        request = CommitRequest(
+            event=answer_event(),
+            command=Command(command_role="read_only_menu"),
+            current_state=State(lifecycle_state="in_progress", blocking_issue=None),
+            store=store,
+            accepted_review_id="review_answer_001",
+        )
+
+        # When / Then
+        with self.assertRaises(CommitRejectedError) as error:
+            commit_domain_event(request)
+        self.assertIn("ReadOnly", str(error.exception))
+        self.assertEqual([], store.appended_events)
+        self.assertEqual([], store.calls)
+
     def test_commit_rejects_when_accepted_review_evidence_missing(self) -> None:
         # Given
         store = RecordingStore(State(lifecycle_state="in_progress", blocking_issue=None))

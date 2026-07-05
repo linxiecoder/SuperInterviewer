@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import copy
 import json
 import unittest
 from pathlib import Path
@@ -70,6 +71,11 @@ def draft_from_case(case: JsonObject) -> JsonObject:
         "audit_summary": "fixture draft summary",
         "created_at": "2026-07-05T16:49:00+08:00",
     }
+
+
+def clone_object(value: JsonObject) -> JsonObject:
+    result: JsonValue = copy.deepcopy(value)
+    return require_object(result, "clone")
 
 
 class ReviewerAgentFakeHarnessTests(unittest.TestCase):
@@ -198,6 +204,113 @@ class ReviewerAgentFakeHarnessTests(unittest.TestCase):
                             self.fail(f"comment.source_refs must be a list, got {type(unexpected).__name__}")
             case unexpected:
                 self.fail(f"evidence_based_comments must be a list, got {type(unexpected).__name__}")
+
+    def test_report_when_blocking_issue_present_blocks_without_unresolved_conflict_content(self) -> None:
+        # Given
+        from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+
+        case = load_case("report_pass.json")
+        context = clone_object(review_context(case))
+        context["current_session_state"] = {"blocking_issue": "fact_conflict"}
+
+        # When
+        result = ReviewerAgentFakeHarness().review(draft_from_case(case), context, {})
+
+        # Then
+        self.assertEqual("blocking_error", result["decision"])
+        self.assertIn("存在未解决事实冲突", str(result["issues"]))
+        self.assertFalse(require_object(result["policy_checks"], "policy_checks")["state_valid"])
+        self.assertEqual([], validate_review_result(result))
+
+    def test_report_when_question_answer_count_is_bool_does_not_treat_bool_as_sample_count(self) -> None:
+        # Given
+        from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+
+        case = load_case("report_pass.json")
+        context = clone_object(review_context(case))
+        content = require_object(require_object(context["validated_draft"], "validated_draft")["content"], "content")
+        content["sample_size_marked"] = False
+        context["question_answer_count"] = True
+        draft = draft_from_case(case)
+        draft["content"] = content
+
+        # When
+        result = ReviewerAgentFakeHarness().review(draft, context, {})
+
+        # Then
+        self.assertEqual("accepted", result["decision"])
+        self.assertNotIn("样本不足未标记", str(result["issues"]))
+        self.assertEqual([], validate_review_result(result))
+
+    def test_conflict_when_resolution_options_are_empty_blocks_as_missing_impact(self) -> None:
+        # Given
+        from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+
+        case = load_case("conflict_pass.json")
+        context = clone_object(review_context(case))
+        content = require_object(require_object(context["validated_draft"], "validated_draft")["content"], "content")
+        content["resolution_options"] = []
+        draft = draft_from_case(case)
+        draft["content"] = content
+
+        # When
+        result = ReviewerAgentFakeHarness().review(draft, context, {})
+
+        # Then
+        self.assertEqual("blocking_error", result["decision"])
+        self.assertIn("处理选项无影响说明", str(result["issues"]))
+        self.assertEqual([], validate_review_result(result))
+
+    def test_review_when_draft_identity_is_missing_blocks_without_silent_default(self) -> None:
+        # Given
+        from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+
+        case = load_case("question_pass.json")
+        draft = draft_from_case(case)
+        del draft["draft_id"]
+
+        # When
+        result = ReviewerAgentFakeHarness().review(draft, review_context(case), {})
+
+        # Then
+        self.assertEqual("blocking_error", result["decision"])
+        self.assertIn("draft 缺少必需标识", str(result["issues"]))
+        self.assertEqual([], validate_review_result(result))
+
+    def test_blocking_review_with_schema_mismatch_keeps_schema_required_change(self) -> None:
+        # Given
+        from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+
+        case = load_case("question_block_no_coverage.json")
+        context = clone_object(review_context(case))
+        require_object(context["policy_checks"], "policy_checks")["schema_valid"] = False
+
+        # When
+        result = ReviewerAgentFakeHarness().review(draft_from_case(case), context, {})
+
+        # Then
+        required_changes = str(result["required_changes"])
+        self.assertEqual("blocking_error", result["decision"])
+        self.assertIn("重新生成符合 Skill output_schema 的 content", required_changes)
+        self.assertIn("修正审查阻塞条件：无考点归属", required_changes)
+        self.assertEqual([], validate_review_result(result))
+
+    def test_non_feedback_hidden_chain_marker_blocks_with_specific_issue(self) -> None:
+        # Given
+        from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+
+        case = load_case("question_pass.json")
+        draft = draft_from_case(case)
+        draft["audit_summary"] = "我的推理过程是：不应保存"
+
+        # When
+        result = ReviewerAgentFakeHarness().review(draft, review_context(case), {})
+
+        # Then
+        self.assertEqual("blocking_error", result["decision"])
+        self.assertIn("保存隐藏思维链", str(result["issues"]))
+        self.assertFalse(require_object(result["policy_checks"], "policy_checks")["no_hidden_chain_of_thought"])
+        self.assertEqual([], validate_review_result(result))
 
     def test_review_when_forbidden_or_hidden_fields_exist_blocks_without_echoing_hidden_text(self) -> None:
         # Given
