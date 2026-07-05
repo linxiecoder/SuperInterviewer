@@ -81,38 +81,36 @@ def _content_for(output_type: str) -> JsonObject:
             "summary": "fake_answer_source",
         },
     ]
-    match output_type:
-        case "question":
-            return {"question_text": "fake_question", "coverage_id": "coverage_001", "rationale": "fake_rationale", "source_refs": refs[:1]}
-        case "feedback":
-            return {
-                "feedback_summary": "fake_feedback",
-                "score": 82,
-                "evidence": ["fake_evidence"],
-                "loss_points": [],
-                "next_actions": ["follow_up"],
-                "evidence_based_comments": [{"comment": "fake_feedback_comment", "source_refs": refs}],
-                "source_refs": refs,
-            }
-        case "conflict":
-            return {
-                "conflict_id": "conflict_001",
-                "resolution": "resolved",
-                "impact_summary": "fake_conflict_resolution_impact",
-                "conflict_items": [{"conflict_id": "conflict_001", "description": "fake_conflict", "evidence_refs": refs}],
-                "resolution_options": [{"option_id": "clarify", "impact_summary": "fake_conflict_resolution_impact"}],
-                "source_refs": refs,
-            }
-        case "next_actions":
-            return {"next_actions": ["follow_up"], "state_decision": "Allowed", "applicable_lifecycle_state": "in_progress", "source_refs": refs[:1]}
-        case "report":
-            return {"report_summary": "fake_report", "unresolved_conflicts": [], "sample_size_marked": True, "sample_limitations": [], "source_refs": refs[:1]}
-        case "coverage_plan":
-            return {"coverage_focus": ["backend"]}
-        case "story_card":
-            return {"story_card": "fake_story_card"}
-        case _:
-            return {"draft": "fake_generic"}
+    if output_type == "question":
+        return {"question_text": "fake_question", "coverage_id": "coverage_001", "rationale": "fake_rationale", "source_refs": refs[:1]}
+    if output_type == "feedback":
+        return {
+            "feedback_summary": "fake_feedback",
+            "score": 82,
+            "evidence": ["fake_evidence"],
+            "loss_points": [],
+            "next_actions": ["follow_up"],
+            "evidence_based_comments": [{"comment": "fake_feedback_comment", "source_refs": refs}],
+            "source_refs": refs,
+        }
+    if output_type == "conflict":
+        return {
+            "conflict_id": "conflict_001",
+            "resolution": "resolved",
+            "impact_summary": "fake_conflict_resolution_impact",
+            "conflict_items": [{"conflict_id": "conflict_001", "description": "fake_conflict", "evidence_refs": refs}],
+            "resolution_options": [{"option_id": "clarify", "impact_summary": "fake_conflict_resolution_impact"}],
+            "source_refs": refs,
+        }
+    if output_type == "next_actions":
+        return {"next_actions": ["follow_up"], "state_decision": "Allowed", "applicable_lifecycle_state": "in_progress", "source_refs": refs[:1]}
+    if output_type == "report":
+        return {"report_summary": "fake_report", "unresolved_conflicts": [], "sample_size_marked": True, "sample_limitations": [], "source_refs": refs[:1]}
+    if output_type == "coverage_plan":
+        return {"coverage_focus": ["backend"]}
+    if output_type == "story_card":
+        return {"story_card": "fake_story_card"}
+    return {"draft": "fake_generic"}
 
 
 def _source_ref(task: AgentTask) -> JsonObject:
@@ -127,11 +125,9 @@ def _source_ref(task: AgentTask) -> JsonObject:
 
 def _string_field(data: JsonObject, field: str, fallback: str) -> str:
     value = data.get(field)
-    match value:
-        case str() as text if text:
-            return text
-        case _:
-            return fallback
+    if isinstance(value, str) and value:
+        return value
+    return fallback
 
 
 __all__ = ("FakeAgentHarness", "FakeReviewerHarness")

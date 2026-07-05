@@ -199,24 +199,21 @@ def _validate_logical_event(event: DomainEvent) -> None:
 
 
 def _find_forbidden_payload_key(value: JsonValue, path: str) -> str | None:
-    match value:  # noqa: MATCH_OK
-        case dict() as data:
-            for key, child in data.items():
-                child_path = _join_path(path, key)
-                if key in _FORBIDDEN_PAYLOAD_FIELDS:
-                    return child_path
-                found = _find_forbidden_payload_key(child, child_path)
-                if found is not None:
-                    return found
-            return None
-        case list() as items:
-            for index, item in enumerate(items):
-                found = _find_forbidden_payload_key(item, f"{path}[{index}]")
-                if found is not None:
-                    return found
-            return None
-        case _:
-            return None
+    if isinstance(value, dict):
+        for key, child in value.items():
+            child_path = _join_path(path, key)
+            if key in _FORBIDDEN_PAYLOAD_FIELDS:
+                return child_path
+            found = _find_forbidden_payload_key(child, child_path)
+            if found is not None:
+                return found
+        return None
+    if isinstance(value, list):
+        for index, item in enumerate(value):
+            found = _find_forbidden_payload_key(item, f"{path}[{index}]")
+            if found is not None:
+                return found
+    return None
 
 
 def _join_path(prefix: str, key: str) -> str:

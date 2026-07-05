@@ -45,13 +45,11 @@ def require_optional_string(
     value: JsonValue,
     label: str,
 ) -> str | None:
-    match value:  # noqa: MATCH_OK
-        case None:
-            return None
-        case str() as text:
-            return text
-        case _:
-            test_case.fail(f"{label} must be a string or null")
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value
+    test_case.fail(f"{label} must be a string or null")
 
 
 def state_from_fixture(test_case: unittest.TestCase, value: JsonValue) -> State:

@@ -163,11 +163,9 @@ def _load_schema(path: Path) -> JsonObject:
 
 
 def _as_object(value: JsonValue) -> JsonObject | None:
-    match value:
-        case dict() as data:
-            return data
-        case _:
-            return None
+    if isinstance(value, dict):
+        return value
+    return None
 
 
 AGENT_DRAFT_SCHEMA: Final = _load_schema(AGENT_DRAFT_SCHEMA_PATH)
@@ -175,19 +173,15 @@ COMMON_TYPES_SCHEMA: Final = _load_schema(COMMON_TYPES_SCHEMA_PATH)
 
 
 def _as_sequence(value: JsonValue) -> Sequence[JsonValue] | None:
-    match value:
-        case list() as items:
-            return items
-        case _:
-            return None
+    if isinstance(value, list):
+        return value
+    return None
 
 
 def _as_string(value: JsonValue) -> str | None:
-    match value:
-        case str() as text:
-            return text
-        case _:
-            return None
+    if isinstance(value, str):
+        return value
+    return None
 
 
 def _string_set(value: JsonValue) -> frozenset[str]:
@@ -230,51 +224,45 @@ def _validate_required(data: JsonObject, required_fields: Collection[str]) -> Va
 
 
 def _find_forbidden_key(value: JsonValue, forbidden_fields: Collection[str], prefix: str) -> str | None:
-    match value:
-        case dict() as data:
-            for key, child in data.items():
-                path = _join_path(prefix, key)
-                if key in forbidden_fields:
-                    return path
-                found = _find_forbidden_key(child, forbidden_fields, path)
-                if found is not None:
-                    return found
-            return None
-        case list() as items:
-            for index, item in enumerate(items):
-                found = _find_forbidden_key(item, forbidden_fields, f"{prefix}[{index}]")
-                if found is not None:
-                    return found
-            return None
-        case _:
-            return None
+    if isinstance(value, dict):
+        for key, child in value.items():
+            path = _join_path(prefix, key)
+            if key in forbidden_fields:
+                return path
+            found = _find_forbidden_key(child, forbidden_fields, path)
+            if found is not None:
+                return found
+        return None
+    if isinstance(value, list):
+        for index, item in enumerate(value):
+            found = _find_forbidden_key(item, forbidden_fields, f"{prefix}[{index}]")
+            if found is not None:
+                return found
+    return None
 
 
 def _find_hidden_chain_marker(value: JsonValue, prefix: str) -> str | None:
-    match value:
-        case dict() as data:
-            for key, child in data.items():
-                path = _join_path(prefix, key)
-                if key in HIDDEN_CHAIN_KEYS:
-                    return path
-                found = _find_hidden_chain_marker(child, path)
-                if found is not None:
-                    return found
-            return None
-        case list() as items:
-            for index, item in enumerate(items):
-                found = _find_hidden_chain_marker(item, f"{prefix}[{index}]")
-                if found is not None:
-                    return found
-            return None
-        case str() as text:
-            lowered = text.strip().lower()
-            for marker in HIDDEN_CHAIN_TEXT_MARKERS:
-                if _text_contains_hidden_chain_marker(lowered, marker):
-                    return prefix
-            return None
-        case _:
-            return None
+    if isinstance(value, dict):
+        for key, child in value.items():
+            path = _join_path(prefix, key)
+            if key in HIDDEN_CHAIN_KEYS:
+                return path
+            found = _find_hidden_chain_marker(child, path)
+            if found is not None:
+                return found
+        return None
+    if isinstance(value, list):
+        for index, item in enumerate(value):
+            found = _find_hidden_chain_marker(item, f"{prefix}[{index}]")
+            if found is not None:
+                return found
+        return None
+    if isinstance(value, str):
+        lowered = value.strip().lower()
+        for marker in HIDDEN_CHAIN_TEXT_MARKERS:
+            if _text_contains_hidden_chain_marker(lowered, marker):
+                return prefix
+    return None
 
 
 def _text_contains_hidden_chain_marker(text: str, marker: str) -> bool:

@@ -22,36 +22,28 @@ FLOW_DECISION_FIELDS = {"state_decision", "allowed", "next_state", "transition"}
 def load_fixture(name: str) -> JsonObject:
     with (FIXTURES_DIR / name).open("r", encoding="utf-8") as handle:
         fixture = json.load(handle)
-    match fixture:
-        case dict() as fixture_object:
-            return fixture_object
-        case _:
-            raise AssertionError(f"{name} fixture must be an object")
+    if isinstance(fixture, dict):
+        return fixture
+    raise AssertionError(f"{name} fixture must be an object")
 
 
 def require_command_values(name: str) -> list[JsonValue]:
     commands = load_fixture(name).get("commands")
-    match commands:
-        case list() as values:
-            return values
-        case _:
-            raise AssertionError(f"{name}.commands must be a list")
+    if isinstance(commands, list):
+        return commands
+    raise AssertionError(f"{name}.commands must be a list")
 
 
 def require_string(value: JsonValue | None, label: str) -> str:
-    match value:
-        case str() as text:
-            return text
-        case _:
-            raise AssertionError(f"{label} must be a string")
+    if isinstance(value, str):
+        return value
+    raise AssertionError(f"{label} must be a string")
 
 
 def require_json_object(value: JsonValue | None, label: str) -> JsonObject:
-    match value:
-        case dict() as data:
-            return data
-        case _:
-            raise AssertionError(f"{label} must be an object")
+    if isinstance(value, dict):
+        return value
+    raise AssertionError(f"{label} must be an object")
 
 
 def raw_commands_from_fixture(name: str) -> list[RawCommand]:
@@ -134,11 +126,9 @@ class CommandRouterMappingTests(unittest.TestCase):
 
         # Then
         payload = routed.get("normalized_payload")
-        match payload:
-            case dict() as normalized_payload:
-                self.assertEqual(answer_text, normalized_payload["answer_text"])
-            case _:
-                self.fail("normalized_payload must be present")
+        if not isinstance(payload, dict):
+            self.fail("normalized_payload must be present")
+        self.assertEqual(answer_text, payload["answer_text"])
 
     def test_same_command_output_when_routed_twice(self) -> None:
         # Given

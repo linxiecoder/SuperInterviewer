@@ -33,40 +33,33 @@ def load_json(path: Path) -> JsonValue:
 
 
 def require_object(test_case: unittest.TestCase, value: JsonValue, label: str) -> JsonObject:
-    match value:
-        case dict() as data:
-            return data
-        case unreachable:
-            test_case.fail(f"{label} must be an object, got {type(unreachable).__name__}")
+    if isinstance(value, dict):
+        return value
+    test_case.fail(f"{label} must be an object, got {type(value).__name__}")
 
 
 def require_cases(test_case: unittest.TestCase, value: JsonValue, label: str) -> list[JsonObject]:
     data = require_object(test_case, value, label)
-    match data["cases"]:
-        case list() as cases:
-            return [require_object(test_case, item, f"{label}.cases") for item in cases]
-        case unreachable:
-            test_case.fail(f"{label}.cases must be a list, got {type(unreachable).__name__}")
+    cases = data["cases"]
+    if isinstance(cases, list):
+        return [require_object(test_case, item, f"{label}.cases") for item in cases]
+    test_case.fail(f"{label}.cases must be a list, got {type(cases).__name__}")
 
 
 def clone_object(value: JsonObject) -> JsonObject:
     result: JsonValue = copy.deepcopy(value)
-    match result:
-        case dict() as data:
-            return data
-        case unreachable:
-            raise AssertionError(f"deepcopy returned {type(unreachable).__name__}")
+    if isinstance(result, dict):
+        return result
+    raise AssertionError(f"deepcopy returned {type(result).__name__}")
 
 
 class RuntimeValidationGateAgentDraftTests(unittest.TestCase):
     def setUp(self) -> None:
         fixture = require_object(self, load_json(FIXTURES_DIR / "agent_draft_valid.json"), "agent_draft_valid")
         drafts = fixture["drafts"]
-        match drafts:
-            case [dict() as first, *_]:
-                self.valid_draft = first
-            case unreachable:
-                self.fail(f"agent_draft_valid.drafts must contain objects, got {type(unreachable).__name__}")
+        if not isinstance(drafts, list) or not drafts or not isinstance(drafts[0], dict):
+            self.fail(f"agent_draft_valid.drafts must contain objects, got {type(drafts).__name__}")
+        self.valid_draft = drafts[0]
 
     def test_validate_agent_draft_accepts_valid_fixture_when_contract_fields_are_complete(self) -> None:
         # Given
@@ -105,11 +98,9 @@ class RuntimeValidationGateAgentDraftTests(unittest.TestCase):
         # Given
         schema = require_object(self, load_json(ROOT / "superinterviewer" / "contracts" / "agent_draft.schema.json"), "agent_draft_schema")
         required_fields = schema["required"]
-        match required_fields:
-            case list() as fields:
-                required_names = [str(field) for field in fields]
-            case unreachable:
-                self.fail(f"agent_draft_schema.required must be a list, got {type(unreachable).__name__}")
+        if not isinstance(required_fields, list):
+            self.fail(f"agent_draft_schema.required must be a list, got {type(required_fields).__name__}")
+        required_names = [str(field) for field in required_fields]
 
         # When / Then
         for field in required_names:
@@ -309,11 +300,9 @@ class RuntimeValidationGateBoundaryTests(unittest.TestCase):
         # Given
         draft = require_object(self, load_json(FIXTURES_DIR / "agent_draft_valid.json"), "agent_draft_valid")
         drafts = draft["drafts"]
-        match drafts:
-            case [dict() as first, *_]:
-                valid_draft = clone_object(first)
-            case unreachable:
-                self.fail(f"agent_draft_valid.drafts must contain objects, got {type(unreachable).__name__}")
+        if not isinstance(drafts, list) or not drafts or not isinstance(drafts[0], dict):
+            self.fail(f"agent_draft_valid.drafts must contain objects, got {type(drafts).__name__}")
+        valid_draft = clone_object(drafts[0])
         original_open = Path.open
         opened_schema_paths: list[Path] = []
 

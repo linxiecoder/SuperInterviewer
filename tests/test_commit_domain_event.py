@@ -1,25 +1,15 @@
 from __future__ import annotations
 
-# noqa: SIZE_OK - commit boundary regression tests are intentionally kept together.
-import json
-import tempfile
 import unittest
 from dataclasses import dataclass
-from pathlib import Path
-from typing import Final
 
 from superinterviewer.runtime import commit as commit_module
 from superinterviewer.runtime.commit import (
     CommitRejectedError,
     CommitRequest,
     DomainEvent,
-    _FORBIDDEN_PAYLOAD_FIELDS,
     commit_domain_event,
 )
-
-
-ROOT: Final = Path(__file__).resolve().parents[1]
-APPEND_EVENT_SCAN_DIRS: Final = ("agents", "tools", "cli", "context", "runtime", "storage")
 
 
 @dataclass(frozen=True, slots=True)
@@ -139,49 +129,6 @@ def accepted_review(review_id: str = "review_feedback_001") -> commit_module.Jso
     }
 
 
-def _append_event_boundary_offenders(root: Path, checked_dirs: tuple[str, ...] = APPEND_EVENT_SCAN_DIRS) -> list[str]:
-    offenders: list[str] = []
-    for dirname in checked_dirs:
-        base = root / "superinterviewer" / dirname
-        if not base.exists():
-            continue
-        for path in base.rglob("*.py"):
-            text = path.read_text(encoding="utf-8")
-            if _has_forbidden_append_event_reference(path.relative_to(root), text):
-                offenders.append(path.relative_to(root).as_posix())
-    return offenders
-
-
-def _has_forbidden_append_event_reference(relative_path: Path, text: str) -> bool:
-    if "append_event(" not in text and ".append_event" not in text:
-        return False
-    parts = relative_path.parts
-    if len(parts) < 3 or parts[0] != "superinterviewer":
-        return True
-    if parts[1] == "runtime":
-        return parts[2] != "commit.py"
-    if parts[1] == "storage":
-        return _storage_file_has_forbidden_append_event_reference(parts[2], text)
-    return True
-
-
-def _storage_file_has_forbidden_append_event_reference(filename: str, text: str) -> bool:
-    if filename == "workspace_store.py":
-        return any(
-            _append_event_line_is_forbidden(line, {"def append_event(", "self._session_store.append_event"})
-            for line in text.splitlines()
-        )
-    if filename == "session_store.py":
-        return any(_append_event_line_is_forbidden(line, {"def append_event("}) for line in text.splitlines())
-    return True
-
-
-def _append_event_line_is_forbidden(line: str, allowed_fragments: set[str]) -> bool:
-    if "append_event(" not in line and ".append_event" not in line:
-        return False
-    return not any(fragment in line for fragment in allowed_fragments)
-
-
 class CommitDomainEventTests(unittest.TestCase):
     def test_commit_returns_rebuilt_state_when_guard_allows(self) -> None:
         # Given
@@ -255,24 +202,6 @@ class CommitDomainEventTests(unittest.TestCase):
         self.assertEqual([], store.appended_events)
         self.assertEqual([], store.calls)
 
-    def test_commit_rejects_when_accepted_review_evidence_missing_for_agent_event(self) -> None:
-        # Given
-        store = RecordingStore(State(lifecycle_state="in_progress", blocking_issue=None))
-        request = CommitRequest(
-            event=feedback_event(),
-            command=Command(command_role="submit_answer_candidate"),
-            current_state=State(lifecycle_state="in_progress", blocking_issue=None),
-            store=store,
-            accepted_review_id="",
-        )
-
-        # When / Then
-        with self.assertRaises(CommitRejectedError) as error:
-            commit_domain_event(request)
-        self.assertIn("accepted_review_id", str(error.exception))
-        self.assertEqual([], store.appended_events)
-        self.assertEqual([], store.calls)
-
     def test_commit_rejects_when_payload_contains_forbidden_field(self) -> None:
         # Given
         store = RecordingStore(State(lifecycle_state="in_progress", blocking_issue=None))
@@ -334,84 +263,6 @@ class CommitDomainEventTests(unittest.TestCase):
             commit_domain_event(request)
         self.assertFalse(store.rebuild_called)
 
-    def test_commit_rejects_without_append_when_accepted_review_id_mismatches_review(self) -> None:
-        # Given
-        store = RecordingStore(State(lifecycle_state="in_progress", blocking_issue=None))
-        request = CommitRequest(
-            event=feedback_event(),
-            command=Command(command_role="submit_answer_candidate"),
-            current_state=State(lifecycle_state="in_progress", blocking_issue=None),
-            store=store,
-            accepted_review_id="review_feedback_001",
-            review=accepted_review("review_other_001"),
-        )
-
-        # When / Then
-        with self.assertRaises(CommitRejectedError) as error:
-            commit_domain_event(request)
-        self.assertEqual("accepted_review_id", error.exception.field)
-        self.assertEqual([], store.appended_events)
-        self.assertEqual([], store.calls)
-
-    def test_commit_rejects_without_append_when_review_and_accepted_review_ids_are_blank(self) -> None:
-        # Given
-        store = RecordingStore(State(lifecycle_state="in_progress", blocking_issue=None))
-        request = CommitRequest(
-            event=feedback_event({"review_id": ""}),
-            command=Command(command_role="submit_answer_candidate"),
-            current_state=State(lifecycle_state="in_progress", blocking_issue=None),
-            store=store,
-            accepted_review_id="",
-            review=accepted_review(""),
-        )
-
-        # When / Then
-        with self.assertRaises(CommitRejectedError) as error:
-            commit_domain_event(request)
-        self.assertEqual("accepted_review_id", error.exception.field)
-        self.assertEqual([], store.appended_events)
-        self.assertEqual([], store.calls)
-
-    def test_commit_rejects_without_append_when_agent_review_has_blank_accepted_review_id(self) -> None:
-        # Given
-        store = RecordingStore(State(lifecycle_state="in_progress", blocking_issue=None))
-        request = CommitRequest(
-            event=feedback_event(),
-            command=Command(command_role="submit_answer_candidate"),
-            current_state=State(lifecycle_state="in_progress", blocking_issue=None),
-            store=store,
-            accepted_review_id="",
-            review=accepted_review(),
-        )
-
-        # When / Then
-        with self.assertRaises(CommitRejectedError) as error:
-            commit_domain_event(request)
-        self.assertEqual("accepted_review_id", error.exception.field)
-        self.assertEqual([], store.appended_events)
-        self.assertEqual([], store.calls)
-
-    def test_commit_rejects_without_append_when_review_decision_is_not_accepted(self) -> None:
-        # Given
-        store = RecordingStore(State(lifecycle_state="in_progress", blocking_issue=None))
-        review = accepted_review()
-        review["decision"] = "retryable_error"
-        request = CommitRequest(
-            event=feedback_event(),
-            command=Command(command_role="submit_answer_candidate"),
-            current_state=State(lifecycle_state="in_progress", blocking_issue=None),
-            store=store,
-            accepted_review_id="review_feedback_001",
-            review=review,
-        )
-
-        # When / Then
-        with self.assertRaises(CommitRejectedError) as error:
-            commit_domain_event(request)
-        self.assertEqual("accepted_review_id", error.exception.field)
-        self.assertEqual([], store.appended_events)
-        self.assertEqual([], store.calls)
-
     def test_direct_commit_succeeds_without_review_and_appends_enriched_record(self) -> None:
         # Given
         event = session_created_event()
@@ -443,42 +294,17 @@ class CommitDomainEventTests(unittest.TestCase):
         self.assertIn("actor", record)
         self.assertEqual(["append", "rebuild:session_001"], store.calls)
 
-    def test_forbidden_payload_fields_match_runtime_validation_contract(self) -> None:
-        # Given
-        schema_path = ROOT / "superinterviewer" / "contracts" / "agent_draft.schema.json"
+def load_tests(
+    loader: unittest.TestLoader,
+    tests: unittest.TestSuite,
+    pattern: str | None,
+) -> unittest.TestSuite:
+    from tests.commit_domain_event_review_cases import CommitDomainEventReviewEvidenceTests
 
-        # When
-        with schema_path.open("r", encoding="utf-8") as handle:
-            schema = json.load(handle)
-
-        # Then
-        self.assertEqual(tuple(schema["x-forbidden-fields"]), _FORBIDDEN_PAYLOAD_FIELDS)
-
-    def test_commit_module_is_only_append_event_import_boundary(self) -> None:
-        # Given
-        checked_dirs = APPEND_EVENT_SCAN_DIRS
-
-        # When
-        offenders = _append_event_boundary_offenders(ROOT, checked_dirs)
-
-        # Then
-        self.assertEqual([], offenders)
-        self.assertNotIn("StateCommitAdapter", commit_module.__all__)
-
-    def test_append_event_boundary_scan_flags_non_commit_runtime_call(self) -> None:
-        # Given
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            runtime_dir = root / "superinterviewer" / "runtime"
-            runtime_dir.mkdir(parents=True)
-            planted = runtime_dir / "runtime.py"
-            planted.write_text("def bypass(store):\n    store.append_event({})\n", encoding="utf-8")
-
-            # When
-            offenders = _append_event_boundary_offenders(root, ("runtime",))
-
-        # Then
-        self.assertEqual(["superinterviewer/runtime/runtime.py"], offenders)
+    suite = unittest.TestSuite()
+    suite.addTests(tests)
+    suite.addTests(loader.loadTestsFromTestCase(CommitDomainEventReviewEvidenceTests))
+    return suite
 
 
 if __name__ == "__main__":

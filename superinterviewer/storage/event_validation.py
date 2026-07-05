@@ -174,11 +174,9 @@ def last_sequence(events: Sequence[JsonObject]) -> int:
 
 
 def as_object(value: JsonValue) -> JsonObject | None:
-    match value:
-        case dict() as data:
-            return data
-        case _:
-            return None
+    if isinstance(value, dict):
+        return value
+    return None
 
 
 def _validate_actor(event: EventInput) -> None:
@@ -243,11 +241,9 @@ def _schema_sequence(data: JsonObject, field: str) -> Sequence[JsonValue]:
 def _schema_strings(values: Sequence[JsonValue], field: str) -> tuple[str, ...]:
     strings: list[str] = []
     for value in values:
-        match value:
-            case str() as text:
-                strings.append(text)
-            case _:
-                _schema_error(field, "must contain only strings")
+        if not isinstance(value, str):
+            _schema_error(field, "must contain only strings")
+        strings.append(value)
     return tuple(strings)
 
 
@@ -278,19 +274,15 @@ def _reject_path_segments(session_id: str) -> None:
 
 
 def _as_sequence(value: JsonValue | None) -> Sequence[JsonValue] | None:
-    match value:
-        case list() as items:
-            return items
-        case _:
-            return None
+    if isinstance(value, list):
+        return value
+    return None
 
 
 def _as_string(value: JsonValue | None) -> str | None:
-    match value:
-        case str() as text:
-            return text
-        case _:
-            return None
+    if isinstance(value, str):
+        return value
+    return None
 
 
 def _raise(category: EventValidationCategory, field: str | None, reason: str) -> NoReturn:

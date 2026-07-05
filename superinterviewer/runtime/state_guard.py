@@ -45,55 +45,45 @@ class StateGuard:
         lifecycle_state = _parse_lifecycle_state(state.lifecycle_state)
         blocking_issue = _parse_blocking_issue(state.blocking_issue)
 
-        match role:  # noqa: MATCH_OK
-            case "read_only_menu" | "exit_or_resume_display":
-                return StateDecision.READ_ONLY
-            case "create_session_candidate":
-                return StateDecision.ALLOWED
-            case "conflict_resolution_candidate":
-                return StateDecision.ALLOWED
-            case "submit_answer_candidate" | "finish_intent":
-                if _has_fact_conflict(blocking_issue):
-                    return StateDecision.BLOCKED
-                return StateDecision.ALLOWED
-            case "report_request_candidate":
-                if _has_fact_conflict(blocking_issue):
-                    return StateDecision.BLOCKED
-                return _report_decision(lifecycle_state)
-            case _ as unreachable:
-                assert_never(unreachable)
+        if role in ("read_only_menu", "exit_or_resume_display"):
+            return StateDecision.READ_ONLY
+        if role in ("create_session_candidate", "conflict_resolution_candidate"):
+            return StateDecision.ALLOWED
+        if role in ("submit_answer_candidate", "finish_intent"):
+            if _has_fact_conflict(blocking_issue):
+                return StateDecision.BLOCKED
+            return StateDecision.ALLOWED
+        if role == "report_request_candidate":
+            if _has_fact_conflict(blocking_issue):
+                return StateDecision.BLOCKED
+            return _report_decision(lifecycle_state)
+        assert_never(role)
 
 
 def _parse_command_role(value: str) -> CommandRole:
-    match value:  # noqa: MATCH_OK
-        case (
-            "create_session_candidate"
-            | "submit_answer_candidate"
-            | "read_only_menu"
-            | "finish_intent"
-            | "exit_or_resume_display"
-            | "conflict_resolution_candidate"
-            | "report_request_candidate"
-        ):
-            return value
-        case _:
-            raise StateGuardConfigError(field="command_role", value=value)
+    if value in (
+        "create_session_candidate",
+        "submit_answer_candidate",
+        "read_only_menu",
+        "finish_intent",
+        "exit_or_resume_display",
+        "conflict_resolution_candidate",
+        "report_request_candidate",
+    ):
+        return value
+    raise StateGuardConfigError(field="command_role", value=value)
 
 
 def _parse_lifecycle_state(value: str) -> LifecycleState:
-    match value:  # noqa: MATCH_OK
-        case "in_progress" | "pending_report" | "completed":
-            return value
-        case _:
-            raise StateGuardConfigError(field="lifecycle_state", value=value)
+    if value in ("in_progress", "pending_report", "completed"):
+        return value
+    raise StateGuardConfigError(field="lifecycle_state", value=value)
 
 
 def _parse_blocking_issue(value: str | None) -> BlockingIssue:
-    match value:  # noqa: MATCH_OK
-        case None | "fact_conflict":
-            return value
-        case _:
-            raise StateGuardConfigError(field="blocking_issue", value=value)
+    if value is None or value == "fact_conflict":
+        return value
+    raise StateGuardConfigError(field="blocking_issue", value=value)
 
 
 def _has_fact_conflict(blocking_issue: BlockingIssue) -> bool:
