@@ -5,6 +5,7 @@ from enum import StrEnum, unique
 from typing import Protocol, TypeAlias
 from uuid import uuid4
 
+from superinterviewer.contracts.review_result_validate import POLICY_CHECK_FIELDS
 from superinterviewer.runtime.command_router import RawCommand, SessionCommand, route_command
 from superinterviewer.runtime.commit import (
     CommitRejectedError,
@@ -143,9 +144,19 @@ class SuperInterviewerRuntime:
         return self._dependencies.agent_harness.run(task, context, self._dependencies.skill_loader.load(task.skill_id))
 
     def review_draft(self, draft: AgentDraft) -> ReviewResult:
+        context_pack = self._last_context or {"context_pack_id": "context_001"}
+        current_state = self._state()
+        review_context: JsonObject = dict(context_pack)
+        review_context["validated_draft"] = draft
+        review_context["policy_checks"] = {field: True for field in POLICY_CHECK_FIELDS}
+        review_context["current_session_state"] = {
+            "lifecycle_state": current_state.lifecycle_state,
+            "blocking_issue": current_state.blocking_issue,
+        }
+        review_context["context_pack"] = context_pack
         review = self._dependencies.reviewer_harness.review(
             draft,
-            self._last_context or {"context_pack_id": "context_001"},
+            review_context,
             self._dependencies.skill_loader.load(_string(draft, "skill_id", "review_contract_v1")),
         )
         if _decision(review) is ReviewDecision.ACCEPTED:

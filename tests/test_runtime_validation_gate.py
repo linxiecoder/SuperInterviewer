@@ -138,6 +138,19 @@ class RuntimeValidationGateAgentDraftTests(unittest.TestCase):
             self.assertEqual(False, result.valid, msg=field)
             self.assertEqual(field, result.violated_field)
 
+    def test_validate_agent_draft_rejects_tool_result_output_type_at_runtime_boundary(self) -> None:
+        # Given
+        draft = clone_object(self.valid_draft)
+        draft["output_type"] = "tool_result"
+
+        # When
+        result = validate_agent_draft(draft)
+
+        # Then
+        self.assertEqual(False, result.valid)
+        self.assertEqual("output_type", result.violated_field)
+        self.assertIn("tool_result", result.reason or "")
+
     def test_validate_agent_draft_rejects_empty_or_malformed_source_refs_when_runtime_source_check_runs(self) -> None:
         for source_refs, expected_field in [
             ([], "source_refs"),

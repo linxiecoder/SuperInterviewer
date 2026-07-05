@@ -7,7 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from superinterviewer.agents.fake_harness import FakeAgentHarness, FakeReviewerHarness
+from superinterviewer.agents.fake_harness import FakeAgentHarness
+from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
 from superinterviewer.contracts.cli_view_model_validate import validate_cli_view_model
 from superinterviewer.runtime.commit import DomainEvent, JsonObject, JsonValue
 from superinterviewer.runtime.runtime import AgentTask, ContextPlan, RuntimeDependencies, SuperInterviewerRuntime, _event_type
@@ -99,6 +100,23 @@ class ReviewerScript:
         return review_result(decision, self.calls)
 
 
+class CapturingReviewer:
+    def __init__(self) -> None:
+        self.skills: list[dict[str, JsonValue]] = []
+        self.contexts: list[dict[str, JsonValue]] = []
+        self._reviewer = ReviewerAgentFakeHarness()
+
+    def review(
+        self,
+        draft: dict[str, JsonValue],
+        context: dict[str, JsonValue],
+        skill: dict[str, JsonValue],
+    ) -> dict[str, JsonValue]:
+        self.skills.append(skill)
+        self.contexts.append(context)
+        return self._reviewer.review(draft, context, skill)
+
+
 class BadAgent:
     def __init__(self) -> None:
         self.calls = 0
@@ -148,7 +166,7 @@ class RuntimeFullClosedLoopTests(unittest.TestCase):
         store: JsonlStore,
         memory: MemoryAdapter,
         agent: FakeAgentHarness | BadAgent | None = None,
-        reviewer: FakeReviewerHarness | ReviewerScript | None = None,
+        reviewer: ReviewerAgentFakeHarness | ReviewerScript | CapturingReviewer | None = None,
     ) -> SuperInterviewerRuntime:
         return SuperInterviewerRuntime(
             RuntimeDependencies(
@@ -157,7 +175,7 @@ class RuntimeFullClosedLoopTests(unittest.TestCase):
                 context_builder=ContextBuilder(),
                 skill_loader=SkillLoader(),
                 agent_harness=agent or FakeAgentHarness(),
-                reviewer_harness=reviewer or FakeReviewerHarness(),
+                reviewer_harness=reviewer or ReviewerAgentFakeHarness(),
                 validation_gate=RuntimeValidationGate(),
             )
         )
@@ -238,7 +256,7 @@ class RuntimeFullClosedLoopTests(unittest.TestCase):
                     context_builder=context_builder,
                     skill_loader=SkillLoader(),
                     agent_harness=FakeAgentHarness(),
-                    reviewer_harness=FakeReviewerHarness(),
+                    reviewer_harness=ReviewerAgentFakeHarness(),
                     validation_gate=RuntimeValidationGate(),
                 )
             )
@@ -345,6 +363,53 @@ class RuntimeFullClosedLoopTests(unittest.TestCase):
             self.assertEqual(answer_payload["answer_id"], feedback_payload["answer_id"])
             self.assertIn("feedback_id", feedback_payload)
             self.assertEqual(3, len((root / "events.jsonl").read_text(encoding="utf-8").splitlines()))
+
+    def test_real_reviewer_accepts_feedback_and_commits_feedback_generated_event(self) -> None:
+        # Given
+        with tempfile.TemporaryDirectory() as tmpdir:
+            store = JsonlStore(Path(tmpdir))
+            reviewer = CapturingReviewer()
+            runtime = self.runtime(store, MemoryAdapter(store), reviewer=reviewer)
+
+            # When
+            view = runtime.handle_raw_command(
+                {
+                    "raw_text": "answer",
+                    "intent": "submit_answer",
+                    "payload": {
+                        "session_id": "session_001",
+                        "question_id": "question_001",
+                        "answer_text": "answer text",
+                    },
+                }
+            )
+
+            # Then
+            self.assertEqual("Allowed", view["state_decision"])
+            self.assertEqual(["answer_submitted", "feedback_generated"], [event["event_type"] for event in store.events])
+            self.assertEqual(1, len(reviewer.contexts))
+            self.assertEqual("feedback", reviewer.contexts[0]["validated_draft"]["output_type"])
+            self.assertEqual({"lifecycle_state": "in_progress", "blocking_issue": None}, reviewer.contexts[0]["current_session_state"])
+            self.assertTrue(all(reviewer.contexts[0]["policy_checks"].values()))
+            feedback_event = store.events[-1]
+            validate_event_shape(feedback_event)
+            self.assertEqual("feedback_generated", feedback_event["event_type"])
+
+    def test_review_receives_skill_with_non_empty_skill_id(self) -> None:
+        # Given
+        with tempfile.TemporaryDirectory() as tmpdir:
+            store = JsonlStore(Path(tmpdir))
+            reviewer = CapturingReviewer()
+            runtime = self.runtime(store, MemoryAdapter(store), reviewer=reviewer)
+
+            # When
+            runtime.handle_raw_command(
+                {"raw_text": "answer", "intent": "submit_answer", "payload": {"session_id": "session_001", "answer_text": "answer text"}}
+            )
+
+            # Then
+            self.assertEqual(1, len(reviewer.skills))
+            self.assertEqual("backend_feedback_v1", reviewer.skills[0]["skill_id"])
 
     def test_command_roles_commit_expected_event_type_and_payload_fields(self) -> None:
         # Given

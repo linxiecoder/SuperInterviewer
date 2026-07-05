@@ -65,17 +65,48 @@ class FakeReviewerHarness:
 
 
 def _content_for(output_type: str) -> JsonObject:
+    refs = [
+        {
+            "source_type": "question",
+            "source_id": "question_001",
+            "path": "sessions/session_001/question",
+            "span": {"start": 0, "end": 1},
+            "summary": "fake_question_source",
+        },
+        {
+            "source_type": "answer",
+            "source_id": "answer_001",
+            "path": "sessions/session_001/answer",
+            "span": {"start": 0, "end": 1},
+            "summary": "fake_answer_source",
+        },
+    ]
     match output_type:
         case "question":
-            return {"question_text": "fake_question", "coverage_id": "coverage_001"}
+            return {"question_text": "fake_question", "coverage_id": "coverage_001", "rationale": "fake_rationale", "source_refs": refs[:1]}
         case "feedback":
-            return {"feedback_summary": "fake_feedback", "score_hint": "medium"}
+            return {
+                "feedback_summary": "fake_feedback",
+                "score": 82,
+                "evidence": ["fake_evidence"],
+                "loss_points": [],
+                "next_actions": ["follow_up"],
+                "evidence_based_comments": [{"comment": "fake_feedback_comment", "source_refs": refs}],
+                "source_refs": refs,
+            }
         case "conflict":
-            return {"conflict_item": "fake_conflict"}
+            return {
+                "conflict_id": "conflict_001",
+                "resolution": "resolved",
+                "impact_summary": "fake_conflict_resolution_impact",
+                "conflict_items": [{"conflict_id": "conflict_001", "description": "fake_conflict", "evidence_refs": refs}],
+                "resolution_options": [{"option_id": "clarify", "impact_summary": "fake_conflict_resolution_impact"}],
+                "source_refs": refs,
+            }
         case "next_actions":
-            return {"actions": ["follow_up"]}
+            return {"next_actions": ["follow_up"], "state_decision": "Allowed", "applicable_lifecycle_state": "in_progress", "source_refs": refs[:1]}
         case "report":
-            return {"report_summary": "fake_report"}
+            return {"report_summary": "fake_report", "unresolved_conflicts": [], "sample_size_marked": True, "sample_limitations": [], "source_refs": refs[:1]}
         case "coverage_plan":
             return {"coverage_focus": ["backend"]}
         case "story_card":

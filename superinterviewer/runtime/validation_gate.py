@@ -39,6 +39,7 @@ HIDDEN_CHAIN_TEXT_MARKERS: Final = (
     "思维链",
     "内部推理",
 )
+DISALLOWED_AGENT_OUTPUT_TYPES: Final = frozenset({"tool_result"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,6 +81,10 @@ def validate_agent_draft(draft: JsonValue) -> ValidationResult:
 
     if data.get("schema_version") != "agent_draft.v1":
         return _invalid("schema_version must be agent_draft.v1", "schema_version")
+
+    output_type = _as_string(data.get("output_type"))
+    if output_type in DISALLOWED_AGENT_OUTPUT_TYPES:
+        return _invalid(f"{output_type} is reserved for ToolResult validation", "output_type")
 
     for field in ["agent_id", "output_type"]:
         allowed_values = _schema_property_enum(schema, field)
