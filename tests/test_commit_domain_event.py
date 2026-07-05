@@ -2,6 +2,7 @@ from __future__ import annotations
 
 # noqa: SIZE_OK - commit boundary regression tests are intentionally kept together.
 import json
+import tempfile
 import unittest
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,6 +19,7 @@ from superinterviewer.runtime.commit import (
 
 
 ROOT: Final = Path(__file__).resolve().parents[1]
+APPEND_EVENT_SCAN_DIRS: Final = ("agents", "tools", "cli", "context", "runtime", "storage")
 
 
 @dataclass(frozen=True, slots=True)
@@ -135,6 +137,49 @@ def accepted_review(review_id: str = "review_feedback_001") -> commit_module.Jso
         "findings": [],
         "source_refs": [],
     }
+
+
+def _append_event_boundary_offenders(root: Path, checked_dirs: tuple[str, ...] = APPEND_EVENT_SCAN_DIRS) -> list[str]:
+    offenders: list[str] = []
+    for dirname in checked_dirs:
+        base = root / "superinterviewer" / dirname
+        if not base.exists():
+            continue
+        for path in base.rglob("*.py"):
+            text = path.read_text(encoding="utf-8")
+            if _has_forbidden_append_event_reference(path.relative_to(root), text):
+                offenders.append(path.relative_to(root).as_posix())
+    return offenders
+
+
+def _has_forbidden_append_event_reference(relative_path: Path, text: str) -> bool:
+    if "append_event(" not in text and ".append_event" not in text:
+        return False
+    parts = relative_path.parts
+    if len(parts) < 3 or parts[0] != "superinterviewer":
+        return True
+    if parts[1] == "runtime":
+        return parts[2] != "commit.py"
+    if parts[1] == "storage":
+        return _storage_file_has_forbidden_append_event_reference(parts[2], text)
+    return True
+
+
+def _storage_file_has_forbidden_append_event_reference(filename: str, text: str) -> bool:
+    if filename == "workspace_store.py":
+        return any(
+            _append_event_line_is_forbidden(line, {"def append_event(", "self._session_store.append_event"})
+            for line in text.splitlines()
+        )
+    if filename == "session_store.py":
+        return any(_append_event_line_is_forbidden(line, {"def append_event("}) for line in text.splitlines())
+    return True
+
+
+def _append_event_line_is_forbidden(line: str, allowed_fragments: set[str]) -> bool:
+    if "append_event(" not in line and ".append_event" not in line:
+        return False
+    return not any(fragment in line for fragment in allowed_fragments)
 
 
 class CommitDomainEventTests(unittest.TestCase):
@@ -411,22 +456,29 @@ class CommitDomainEventTests(unittest.TestCase):
 
     def test_commit_module_is_only_append_event_import_boundary(self) -> None:
         # Given
-        checked_dirs = ("agents", "tools", "cli", "context")
-        offenders: list[str] = []
+        checked_dirs = APPEND_EVENT_SCAN_DIRS
 
         # When
-        for dirname in checked_dirs:
-            base = ROOT / "superinterviewer" / dirname
-            if not base.exists():
-                continue
-            for path in base.rglob("*.py"):
-                text = path.read_text(encoding="utf-8")
-                if "append_event(" in text or ".append_event" in text:
-                    offenders.append(str(path.relative_to(ROOT)))
+        offenders = _append_event_boundary_offenders(ROOT, checked_dirs)
 
         # Then
         self.assertEqual([], offenders)
         self.assertNotIn("StateCommitAdapter", commit_module.__all__)
+
+    def test_append_event_boundary_scan_flags_non_commit_runtime_call(self) -> None:
+        # Given
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            runtime_dir = root / "superinterviewer" / "runtime"
+            runtime_dir.mkdir(parents=True)
+            planted = runtime_dir / "runtime.py"
+            planted.write_text("def bypass(store):\n    store.append_event({})\n", encoding="utf-8")
+
+            # When
+            offenders = _append_event_boundary_offenders(root, ("runtime",))
+
+        # Then
+        self.assertEqual(["superinterviewer/runtime/runtime.py"], offenders)
 
 
 if __name__ == "__main__":
