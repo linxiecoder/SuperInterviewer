@@ -7,7 +7,7 @@
       "normalized_payload": {
         "resume_id": "resume-001",
         "job_id": "job-001",
-        "persona": "backend"
+        "persona_id": "backend"
       }
     },
     {

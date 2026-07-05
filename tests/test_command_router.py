@@ -89,6 +89,24 @@ def repo_file_set() -> set[str]:
 
 
 class CommandRouterMappingTests(unittest.TestCase):
+    def test_create_session_fixtures_use_persona_id_payload_key(self) -> None:
+        # Given
+        raw_payload = require_json_object(
+            raw_commands_from_fixture("raw_command_valid.json")[0].get("payload"),
+            "raw_command_valid.commands[0].payload",
+        )
+        session_payload = require_json_object(
+            session_commands_from_fixture("session_command_valid.json")[0].get(
+                "normalized_payload"
+            ),
+            "session_command_valid.commands[0].normalized_payload",
+        )
+
+        # When / Then
+        for payload in (raw_payload, session_payload):
+            self.assertIn("persona_id", payload)
+            self.assertNotIn("persona", payload)
+
     def test_session_commands_when_valid_raw_commands_routed(self) -> None:
         # Given
         raw_commands = raw_commands_from_fixture("raw_command_valid.json")
