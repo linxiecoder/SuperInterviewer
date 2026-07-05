@@ -32,9 +32,17 @@ def has_forbidden_append_event_reference(relative_path: Path, text: str) -> bool
     if len(parts) < 3 or parts[0] != "superinterviewer":
         return True
     if parts[1] == "runtime":
-        return parts[2] != "commit.py"
+        return runtime_file_has_forbidden_append_event_reference(parts[2], text)
     if parts[1] == "storage":
         return storage_file_has_forbidden_append_event_reference(parts[2], text)
+    return True
+
+
+def runtime_file_has_forbidden_append_event_reference(filename: str, text: str) -> bool:
+    if filename == "commit.py":
+        return False
+    if filename == "dependencies.py":
+        return any(append_event_line_is_forbidden(line, {"def append_event("}) for line in text.splitlines())
     return True
 
 

@@ -30,7 +30,8 @@ from superinterviewer.runtime.runtime_support import (
     _session_ended_payload,
     _string,
 )
-from superinterviewer.runtime.types import AgentTask, ContextPlan, JsonObject, JsonValue, RuntimeDependencies, SessionState
+from superinterviewer.runtime.dependencies import AgentTask, ContextPlan, JsonObject, JsonValue, RuntimeDependencies
+from superinterviewer.runtime.types import SessionState
 from superinterviewer.runtime.validation_gate import ValidationResult
 
 CliViewModel = JsonObject
