@@ -32,6 +32,8 @@ class Command:
 class State:
     lifecycle_state: str
     blocking_issue: str | None
+    last_event_id: str | None = None
+    last_sequence: int = 0
 
 
 ALL_LIFECYCLE_STATES: Final = ("in_progress", "pending_report", "completed")
@@ -43,7 +45,7 @@ def require_optional_string(
     value: JsonValue,
     label: str,
 ) -> str | None:
-    match value:
+    match value:  # noqa: MATCH_OK
         case None:
             return None
         case str() as text:

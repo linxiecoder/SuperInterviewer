@@ -34,13 +34,13 @@ class State:
 
 class RecordingStore:
     def __init__(self, rebuilt_state: State) -> None:
-        self.appended_events: list[DomainEvent] = []
+        self.appended_events: list[commit_module.JsonObject] = []
         self.calls: list[str] = []
         self.rebuilt_state = rebuilt_state
 
-    def append_event(self, event: DomainEvent) -> None:
+    def append_event(self, record: commit_module.JsonObject) -> None:
         self.calls.append("append")
-        self.appended_events.append(event)
+        self.appended_events.append(record)
 
     def rebuild_state(self, session_id: str) -> State:
         self.calls.append(f"rebuild:{session_id}")
@@ -59,8 +59,8 @@ class FailingAppendStore:
     def __init__(self) -> None:
         self.rebuild_called = False
 
-    def append_event(self, event: DomainEvent) -> None:
-        raise AppendFailedError(event_id=event.event_id)
+    def append_event(self, record: commit_module.JsonObject) -> None:
+        raise AppendFailedError(event_id=f"{record['event_id']}")
 
     def rebuild_state(self, session_id: str) -> State:
         self.rebuild_called = True
@@ -92,7 +92,8 @@ def answer_event(payload_extra: dict[str, commit_module.JsonValue] | None = None
 class CommitDomainEventTests(unittest.TestCase):
     def test_commit_returns_rebuilt_state_when_guard_allows(self) -> None:
         # Given
-        event = answer_event()
+        source_refs: list[commit_module.JsonValue] = [{"source_id": "context_001"}]
+        event = answer_event({"source_refs": source_refs})
         rebuilt_state = State(
             lifecycle_state="in_progress",
             blocking_issue=None,
@@ -113,7 +114,15 @@ class CommitDomainEventTests(unittest.TestCase):
 
         # Then
         self.assertIs(rebuilt_state, result)
-        self.assertEqual([event], store.appended_events)
+        self.assertEqual(1, len(store.appended_events))
+        record = store.appended_events[0]
+        self.assertEqual("domain_event.v1", record["schema_version"])
+        self.assertEqual(event.event_id, record["event_id"])
+        self.assertEqual(event.event_type, record["event_type"])
+        self.assertEqual(event.session_id, record["session_id"])
+        self.assertEqual(event.sequence, record["sequence"])
+        self.assertEqual(event.payload, record["payload"])
+        self.assertEqual(source_refs, record["source_refs"])
         self.assertEqual(["append", "rebuild:session_001"], store.calls)
 
     def test_commit_rejects_without_side_effects_when_state_guard_blocks(self) -> None:

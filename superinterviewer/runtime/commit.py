@@ -6,15 +6,17 @@ through commit_domain_event.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from dataclasses import dataclass
 from types import NoneType
 from typing import Final, Protocol, TypeAlias, assert_never
 
 from superinterviewer.runtime.state_guard import StateDecision, StateGuard
-
+from superinterviewer.runtime.types import SessionCommand, SessionState
 
 JsonScalar: TypeAlias = NoneType | bool | int | float | str
 JsonValue: TypeAlias = JsonScalar | list["JsonValue"] | dict[str, "JsonValue"]
+JsonObject: TypeAlias = dict[str, JsonValue]
 
 _FORBIDDEN_PAYLOAD_FIELDS: Final = (
     "next_state",
@@ -25,40 +27,29 @@ _FORBIDDEN_PAYLOAD_FIELDS: Final = (
 )
 
 
-class SessionCommand(Protocol):
-    @property
-    def command_role(self) -> str: ...
-
-
-class SessionState(Protocol):
-    @property
-    def lifecycle_state(self) -> str: ...
-
-    @property
-    def blocking_issue(self) -> str | None: ...
-
-    @property
-    def last_event_id(self) -> str | None: ...
-
-    @property
-    def last_sequence(self) -> int: ...
-
-
-class WorkspaceStore(Protocol):
-    def append_event(self, event: DomainEvent) -> None: ...
-
-    def rebuild_state(self, session_id: str) -> SessionState: ...
-
-
 class _StateGuardCommand:
     def __init__(self, command_role: str) -> None:
         self.command_role = command_role
 
 
 class _StateGuardState:
-    def __init__(self, lifecycle_state: str, blocking_issue: str | None) -> None:
+    def __init__(
+        self,
+        lifecycle_state: str,
+        blocking_issue: str | None,
+        last_event_id: str | None,
+        last_sequence: int,
+    ) -> None:
         self.lifecycle_state = lifecycle_state
         self.blocking_issue = blocking_issue
+        self.last_event_id = last_event_id
+        self.last_sequence = last_sequence
+
+
+class WorkspaceStore(Protocol):
+    def append_event(self, record: JsonObject) -> None: ...
+
+    def rebuild_state(self, session_id: str) -> SessionState: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,6 +106,8 @@ def commit_domain_event(request: CommitRequest) -> SessionState:
         _StateGuardState(
             request.current_state.lifecycle_state,
             request.current_state.blocking_issue,
+            request.current_state.last_event_id,
+            request.current_state.last_sequence,
         ),
     )
     match decision:
@@ -125,7 +118,7 @@ def commit_domain_event(request: CommitRequest) -> SessionState:
                 field="state_guard",
                 reason=f"StateGuard returned {decision.value}",
             )
-        case unreachable:
+        case _ as unreachable:
             assert_never(unreachable)
 
     forbidden_path = _find_forbidden_payload_key(event.payload, "payload")
@@ -135,12 +128,43 @@ def commit_domain_event(request: CommitRequest) -> SessionState:
             reason="DomainEvent payload contains a flow-control field",
         )
 
-    request.store.append_event(event)
+    record = _runtime_event_record(event)
+    request.store.append_event(record)
     return request.store.rebuild_state(event.session_id)
 
 
-def _find_forbidden_payload_key(value: JsonValue, path: str) -> str | None:
+def _runtime_event_record(event: DomainEvent) -> JsonObject:
+    return {
+        "schema_version": "domain_event.v1",
+        "event_id": event.event_id,
+        "event_type": event.event_type,
+        "aggregate_type": "session",
+        "aggregate_id": event.session_id,
+        "session_id": event.session_id,
+        "sequence": event.sequence,
+        "causation_id": event.event_id,
+        "correlation_id": event.event_id,
+        "occurred_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+        "actor": {"type": "runtime", "id": "runtime_core"},
+        "payload": event.payload,
+        "source_refs": _source_refs(event.payload.get("source_refs")),
+        "privacy_class": "private",
+        "audit_summary": "Runtime committed DomainEvent.",
+    }
+
+
+def _source_refs(value: JsonValue | None) -> list[JsonValue]:
     match value:
+        case list() as items:
+            return items
+        case None | bool() | int() | float() | str() | dict():
+            return []
+        case _ as unreachable:
+            assert_never(unreachable)
+
+
+def _find_forbidden_payload_key(value: JsonValue, path: str) -> str | None:
+    match value:  # noqa: MATCH_OK
         case dict() as data:
             for key, child in data.items():
                 child_path = _join_path(path, key)
@@ -168,6 +192,7 @@ __all__ = (
     "CommitRejectedError",
     "CommitRequest",
     "DomainEvent",
+    "JsonObject",
     "JsonValue",
     "SessionCommand",
     "SessionState",

@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Literal, TypeAlias, assert_never
 
-from superinterviewer.runtime.commit import DomainEvent
+from superinterviewer.runtime.commit import DomainEvent, _runtime_event_record
 from superinterviewer.storage import InvalidDomainEventError, SessionStore, WorkspaceStore
 from superinterviewer.storage.event_validation import EventValidationCategory, validate_event_shape
 
@@ -291,7 +291,7 @@ class EventStoreAppendTests(unittest.TestCase):
         # Then
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
-    def test_workspace_store_accepts_runtime_domain_event(self) -> None:
+    def test_workspace_store_accepts_runtime_enriched_event_record(self) -> None:
         with TemporaryDirectory() as temp_dir:
             # Given
             workspace = Path(temp_dir)
@@ -305,7 +305,7 @@ class EventStoreAppendTests(unittest.TestCase):
             )
 
             # When
-            store.append_event(runtime_event)
+            store.append_event(_runtime_event_record(runtime_event))
 
             # Then
             rows = read_jsonl(events_path(workspace))

@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum, unique
-from typing import Final, Literal, Protocol, TypeAlias, assert_never
+from typing import Final, Literal, TypeAlias, assert_never
+
+from superinterviewer.runtime.types import SessionCommand, SessionState
 
 
 CommandRole: TypeAlias = Literal[
@@ -18,15 +20,6 @@ LifecycleState: TypeAlias = Literal["in_progress", "pending_report", "completed"
 BlockingIssue: TypeAlias = Literal["fact_conflict"] | None
 
 FACT_CONFLICT: Final = "fact_conflict"
-
-
-class SessionCommand(Protocol):
-    command_role: str
-
-
-class SessionState(Protocol):
-    lifecycle_state: str
-    blocking_issue: str | None
 
 
 @unique
@@ -52,7 +45,7 @@ class StateGuard:
         lifecycle_state = _parse_lifecycle_state(state.lifecycle_state)
         blocking_issue = _parse_blocking_issue(state.blocking_issue)
 
-        match role:
+        match role:  # noqa: MATCH_OK
             case "read_only_menu" | "exit_or_resume_display":
                 return StateDecision.READ_ONLY
             case "create_session_candidate":
@@ -67,12 +60,12 @@ class StateGuard:
                 if _has_fact_conflict(blocking_issue):
                     return StateDecision.BLOCKED
                 return _report_decision(lifecycle_state)
-            case unreachable:
+            case _ as unreachable:
                 assert_never(unreachable)
 
 
 def _parse_command_role(value: str) -> CommandRole:
-    match value:
+    match value:  # noqa: MATCH_OK
         case (
             "create_session_candidate"
             | "submit_answer_candidate"
@@ -88,7 +81,7 @@ def _parse_command_role(value: str) -> CommandRole:
 
 
 def _parse_lifecycle_state(value: str) -> LifecycleState:
-    match value:
+    match value:  # noqa: MATCH_OK
         case "in_progress" | "pending_report" | "completed":
             return value
         case _:
@@ -96,7 +89,7 @@ def _parse_lifecycle_state(value: str) -> LifecycleState:
 
 
 def _parse_blocking_issue(value: str | None) -> BlockingIssue:
-    match value:
+    match value:  # noqa: MATCH_OK
         case None | "fact_conflict":
             return value
         case _:
@@ -109,7 +102,7 @@ def _has_fact_conflict(blocking_issue: BlockingIssue) -> bool:
             return True
         case None:
             return False
-        case unreachable:
+        case _ as unreachable:
             assert_never(unreachable)
 
 
@@ -119,5 +112,5 @@ def _report_decision(lifecycle_state: LifecycleState) -> StateDecision:
             return StateDecision.ALLOWED
         case "in_progress" | "completed":
             return StateDecision.BLOCKED
-        case unreachable:
+        case _ as unreachable:
             assert_never(unreachable)
