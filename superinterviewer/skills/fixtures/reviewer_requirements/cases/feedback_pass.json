@@ -8,6 +8,15 @@
       "content": {
         "placeholder_text": "占位反馈文本：回答覆盖了缓存一致性，但边界条件可补充。",
         "score_scope": "backend_role",
+        "evidence_based_comments": [
+          {
+            "comment": "回答覆盖了缓存一致性。",
+            "source_refs": [
+              {"source_type": "question", "source_id": "placeholder_question", "path": "question", "span": {"start": 0, "end": 10}, "summary": "占位问题"},
+              {"source_type": "answer", "source_id": "placeholder_answer", "path": "answer", "span": {"start": 0, "end": 12}, "summary": "占位回答"}
+            ]
+          }
+        ],
         "source_refs": [
           {"source_type": "question", "source_id": "placeholder_question", "path": "question", "span": {"start": 0, "end": 10}, "summary": "占位问题"},
           {"source_type": "answer", "source_id": "placeholder_answer", "path": "answer", "span": {"start": 0, "end": 12}, "summary": "占位回答"}

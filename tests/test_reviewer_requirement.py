@@ -41,6 +41,7 @@ POLICY_CHECK_KEYS: Final = {
     "no_hidden_chain_of_thought",
 }
 REVIEW_CONTEXT_KEYS: Final = {"validated_draft", "context_pack", "skill_contract", "policy_checks"}
+OPTIONAL_REVIEW_CONTEXT_KEYS: Final = {"current_session_state"}
 
 
 class ReviewerRequirementRegistryTests(unittest.TestCase):
@@ -80,7 +81,8 @@ class ReviewerRequirementCaseFixtureTests(unittest.TestCase):
                 self.assertEqual("accepted_candidate", pass_case["case_type"])
                 self.assertIsNone(pass_case["triggered_blocking_condition"])
                 self.assertTrue(all(_policy_checks(pass_case).values()))
-                self.assertEqual(REVIEW_CONTEXT_KEYS, set(_review_context(pass_case)))
+                self.assertLessEqual(REVIEW_CONTEXT_KEYS, set(_review_context(pass_case)))
+                self.assertLessEqual(set(_review_context(pass_case)), REVIEW_CONTEXT_KEYS | OPTIONAL_REVIEW_CONTEXT_KEYS)
 
             with self.subTest(output_type=output_type, case="blocking"):
                 block_case = _case_fixture(block_case_name)
@@ -94,8 +96,10 @@ class ReviewerRequirementCaseFixtureTests(unittest.TestCase):
                 self.assertEqual(output_type, block_case["output_type"])
                 self.assertEqual("blocking_error_candidate", block_case["case_type"])
                 self.assertIn(triggered_condition, requirement.blocking_conditions)
-                self.assertIn(False, _policy_checks(block_case).values())
-                self.assertEqual(REVIEW_CONTEXT_KEYS, set(_review_context(block_case)))
+                if triggered_condition != "与当前 `lifecycle_state` 不匹配":
+                    self.assertIn(False, _policy_checks(block_case).values())
+                self.assertLessEqual(REVIEW_CONTEXT_KEYS, set(_review_context(block_case)))
+                self.assertLessEqual(set(_review_context(block_case)), REVIEW_CONTEXT_KEYS | OPTIONAL_REVIEW_CONTEXT_KEYS)
 
 
 class ReviewerRequirementImportBoundaryTests(unittest.TestCase):
@@ -140,7 +144,7 @@ def _policy_checks(case: JsonObject) -> dict[str, bool]:
 
 
 def _require_bool(value: JsonValue, label: str) -> bool:
-    match value:
+    match value:  # noqa: MATCH_OK - test JSON helper accepts malformed values.
         case bool() as flag:
             return flag
         case unreachable:

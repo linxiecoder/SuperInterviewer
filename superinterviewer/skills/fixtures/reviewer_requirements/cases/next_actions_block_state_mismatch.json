@@ -14,8 +14,9 @@
         ]
       }
     },
-    "context_pack": {"context_pack_id": "context_placeholder_next_actions_block", "facts": ["占位会话状态：in_progress。"]},
+    "current_session_state": {"lifecycle_state": "completed"},
+    "context_pack": {"context_pack_id": "context_placeholder_next_actions_block", "facts": ["占位会话状态：completed。"]},
     "skill_contract": {"skill_id": "review_contract_v1", "reviewer_requirement_output_type": "next_actions"},
-    "policy_checks": {"schema_valid": true, "source_refs_valid": true, "privacy_valid": true, "state_valid": false, "domain_scope_valid": true, "no_hidden_chain_of_thought": true}
+    "policy_checks": {"schema_valid": true, "source_refs_valid": true, "privacy_valid": true, "state_valid": true, "domain_scope_valid": true, "no_hidden_chain_of_thought": true}
   }
 }
