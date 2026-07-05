@@ -6,7 +6,9 @@ import unittest
 from pathlib import Path
 from types import NoneType
 from typing import TypeAlias
+from unittest.mock import patch
 
+import superinterviewer.runtime.validation_gate as validation_gate_module
 from superinterviewer.runtime.validation_gate import (
     RuntimeValidationGate,
     ValidationResult,
@@ -216,6 +218,29 @@ class RuntimeValidationGateToolResultTests(unittest.TestCase):
             self.assertEqual(False, result.valid, msg=expected_field)
             self.assertEqual(expected_field, result.violated_field)
 
+    def test_validate_tool_result_rejects_empty_ok_source_refs_when_source_refs_are_required(self) -> None:
+        # Given
+        result_data = clone_object(self.valid_result)
+        result_data["source_refs"] = []
+
+        # When
+        result = validate_tool_result(result_data, source_refs_required=True)
+
+        # Then
+        self.assertEqual(False, result.valid)
+        self.assertEqual("source_refs", result.violated_field)
+
+    def test_validate_tool_result_accepts_empty_ok_source_refs_when_caller_marks_source_refs_optional(self) -> None:
+        # Given
+        result_data = clone_object(self.valid_result)
+        result_data["source_refs"] = []
+
+        # When
+        result = RuntimeValidationGate().validate_tool_result(result_data, source_refs_required=False)
+
+        # Then
+        self.assertEqual(ValidationResult(valid=True), result)
+
 
 class RuntimeValidationGateReviewResultTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -267,6 +292,43 @@ class RuntimeValidationGateReviewResultTests(unittest.TestCase):
 
 
 class RuntimeValidationGateBoundaryTests(unittest.TestCase):
+    def test_validate_agent_draft_does_not_reopen_schema_files_after_module_import(self) -> None:
+        # Given
+        draft = require_object(self, load_json(FIXTURES_DIR / "agent_draft_valid.json"), "agent_draft_valid")
+        drafts = draft["drafts"]
+        match drafts:
+            case [dict() as first, *_]:
+                valid_draft = clone_object(first)
+            case unreachable:
+                self.fail(f"agent_draft_valid.drafts must contain objects, got {type(unreachable).__name__}")
+        original_open = Path.open
+        opened_schema_paths: list[Path] = []
+
+        def record_open(
+            path: Path,
+            mode: str = "r",
+            buffering: int = -1,
+            encoding: str | None = None,
+            errors: str | None = None,
+            newline: str | None = None,
+        ):
+            if path in {
+                validation_gate_module.AGENT_DRAFT_SCHEMA_PATH,
+                validation_gate_module.COMMON_TYPES_SCHEMA_PATH,
+            }:
+                opened_schema_paths.append(path)
+            return original_open(path, mode, buffering, encoding, errors, newline)
+
+        # When
+        with patch.object(Path, "open", record_open):
+            first_result = validate_agent_draft(clone_object(valid_draft))
+            second_result = validate_agent_draft(clone_object(valid_draft))
+
+        # Then
+        self.assertEqual(ValidationResult(valid=True), first_result)
+        self.assertEqual(ValidationResult(valid=True), second_result)
+        self.assertEqual([], opened_schema_paths)
+
     def test_runtime_validation_gate_keeps_entries_independent_when_one_type_is_invalid(self) -> None:
         # Given
         gate = RuntimeValidationGate()

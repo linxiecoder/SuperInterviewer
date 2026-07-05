@@ -52,8 +52,8 @@ class RuntimeValidationGate:
     def validate_agent_draft(self, draft: JsonValue) -> ValidationResult:
         return validate_agent_draft(draft)
 
-    def validate_tool_result(self, result: JsonValue) -> ValidationResult:
-        return validate_tool_result(result)
+    def validate_tool_result(self, result: JsonValue, *, source_refs_required: bool = True) -> ValidationResult:
+        return validate_tool_result(result, source_refs_required=source_refs_required)
 
     def validate_review_result(self, result: JsonValue) -> ValidationResult:
         return validate_review_result(result)
@@ -64,8 +64,8 @@ def validate_agent_draft(draft: JsonValue) -> ValidationResult:
     if data is None:
         return _invalid("AgentDraft must be an object", "AgentDraft")
 
-    schema = _load_schema(AGENT_DRAFT_SCHEMA_PATH)
-    common_types = _load_schema(COMMON_TYPES_SCHEMA_PATH)
+    schema = AGENT_DRAFT_SCHEMA
+    common_types = COMMON_TYPES_SCHEMA
     forbidden_field = _find_forbidden_key(data, _string_set(schema.get("x-forbidden-fields")), "")
     if forbidden_field is not None:
         return _invalid(f"{forbidden_field} is forbidden", forbidden_field)
@@ -118,7 +118,7 @@ def validate_agent_draft(draft: JsonValue) -> ValidationResult:
     return ValidationResult(valid=True)
 
 
-def validate_tool_result(result: JsonValue) -> ValidationResult:
+def validate_tool_result(result: JsonValue, *, source_refs_required: bool = True) -> ValidationResult:
     data = _as_object(result)
     if data is None:
         return _invalid("ToolResult must be an object", "ToolResult")
@@ -128,7 +128,6 @@ def validate_tool_result(result: JsonValue) -> ValidationResult:
         return contract_result
 
     source_refs = _as_sequence(data.get("source_refs"))
-    source_refs_required = data.get("source_refs_required") is not False
     if data.get("status") == "ok" and source_refs_required and source_refs is not None and len(source_refs) == 0:
         return _invalid("source_refs must not be empty when status is ok", "source_refs")
     return ValidationResult(valid=True)
@@ -164,6 +163,10 @@ def _as_object(value: JsonValue) -> JsonObject | None:
             return data
         case _:
             return None
+
+
+AGENT_DRAFT_SCHEMA: Final = _load_schema(AGENT_DRAFT_SCHEMA_PATH)
+COMMON_TYPES_SCHEMA: Final = _load_schema(COMMON_TYPES_SCHEMA_PATH)
 
 
 def _as_sequence(value: JsonValue) -> Sequence[JsonValue] | None:
