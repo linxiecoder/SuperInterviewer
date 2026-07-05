@@ -10,6 +10,7 @@ from typing import Literal, TypeAlias, assert_never
 
 from superinterviewer.runtime.commit import DomainEvent
 from superinterviewer.storage import InvalidDomainEventError, SessionStore, WorkspaceStore
+from superinterviewer.storage.event_validation import EventValidationCategory, validate_event_shape
 
 
 JsonValue: TypeAlias = str | int | float | bool | None | list["JsonValue"] | dict[str, "JsonValue"]
@@ -141,6 +142,17 @@ class EventStoreAppendTests(unittest.TestCase):
             rows = read_jsonl(path)
             self.assertEqual([None, None, None], results)
             self.assertEqual(["evt_session_001", "evt_answer_001", "evt_feedback_001"], [row["event_id"] for row in rows])
+
+    def test_unknown_top_level_event_field_is_rejected(self) -> None:
+        # Given
+        candidate = event("evt_session_001", "session_created", 1)
+        candidate["foo"] = 1
+
+        # When / Then
+        with self.assertRaises(InvalidDomainEventError) as error:
+            validate_event_shape(candidate)
+        self.assertEqual(EventValidationCategory.FIELD_INTEGRITY, error.exception.category)
+        self.assertEqual("foo", error.exception.field)
 
     def test_duplicate_event_id_is_rejected_without_file_change(self) -> None:
         with TemporaryDirectory() as temp_dir:

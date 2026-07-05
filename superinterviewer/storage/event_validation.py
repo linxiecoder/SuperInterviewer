@@ -109,6 +109,10 @@ def validate_event_shape(event: EventInput) -> ValidatedEvent:
     if missing:
         _raise(EventValidationCategory.FIELD_INTEGRITY, missing[0], "required field is missing")
 
+    unknown_fields = [field for field in sorted(event) if field not in ALLOWED_TOP_LEVEL_FIELDS]
+    if unknown_fields:
+        _raise(EventValidationCategory.FIELD_INTEGRITY, unknown_fields[0], "unknown top-level field")
+
     if event.get("schema_version") != "domain_event.v1":
         _raise(EventValidationCategory.FIELD_INTEGRITY, "schema_version", "must be domain_event.v1")
 
@@ -299,6 +303,7 @@ def _schema_error(field: str, reason: str) -> NoReturn:
 
 EVENT_SCHEMA: Final = _load_event_schema()
 REQUIRED_FIELDS: Final = frozenset(_schema_strings(_schema_sequence(EVENT_SCHEMA, "required"), "required"))
+ALLOWED_TOP_LEVEL_FIELDS: Final = frozenset(_schema_object(EVENT_SCHEMA, "properties"))
 EVENT_TYPES: Final = _load_event_types(EVENT_SCHEMA)
 PAYLOAD_REQUIRED_FIELDS: Final = _load_payload_fields(EVENT_SCHEMA)
 
