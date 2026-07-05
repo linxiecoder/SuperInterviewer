@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum, unique
 from typing import Protocol, TypeAlias
+from uuid import uuid4
 
 from superinterviewer.runtime.command_router import RawCommand, SessionCommand, route_command
 from superinterviewer.runtime.commit import (
@@ -93,6 +94,14 @@ class _Command:
     command_role: str
 
 
+@dataclass(frozen=True, slots=True)
+class _InitialSessionState:
+    lifecycle_state: str = "in_progress"
+    blocking_issue: str | None = None
+    last_event_id: str | None = None
+    last_sequence: int = 0
+
+
 class SuperInterviewerRuntime:
     def __init__(self, dependencies: RuntimeDependencies, default_session_id: str = "session_001") -> None:
         self._dependencies = dependencies
@@ -118,7 +127,10 @@ class SuperInterviewerRuntime:
         return self._last_command
 
     def evaluate_state(self, command: SessionCommand) -> StateDecision:
-        self._last_state = self._dependencies.memory.read_state(self._session_id(command))
+        if command["command_role"] == "create_session_candidate":
+            self._last_state = _InitialSessionState()
+        else:
+            self._last_state = self._dependencies.memory.read_state(self._session_id(command))
         return StateGuard.evaluate(_Command(command["command_role"]), self._last_state)
 
     def build_context(self, command: SessionCommand) -> JsonObject:
@@ -142,10 +154,11 @@ class SuperInterviewerRuntime:
 
     def commit_domain_event(self, event: DomainEvent) -> SessionState:
         command = self._command()
+        current_state = self._state() if event.event_type == "session_created" else self._dependencies.memory.read_state(event.session_id)
         request = CommitRequest(
             event,
             _Command(command["command_role"]),
-            self._dependencies.memory.read_state(event.session_id),
+            current_state,
             self._dependencies.store,
             "" if event.event_type in ("session_created", "answer_submitted", "session_ended") else _string(self._accepted_review or {}, "review_id", ""),
             None if event.event_type in ("session_created", "answer_submitted", "session_ended") else self._accepted_review,
@@ -158,6 +171,28 @@ class SuperInterviewerRuntime:
         return self._last_state
 
     def _handle_allowed(self, command: SessionCommand) -> CliViewModel:
+        match command["command_role"]:
+            case "create_session_candidate":
+                return self._commit_direct(command, "session_created", _session_created_payload(command, self._session_id(command)))
+            case "submit_answer_candidate":
+                return self._handle_submit_answer(command)
+            case "finish_intent":
+                return self._commit_direct(command, "session_ended", _session_ended_payload(command))
+            case "conflict_resolution_candidate" | "report_request_candidate":
+                return self._handle_reviewed_agent(command, None)
+            case "read_only_menu" | "exit_or_resume_display":
+                raise RuntimeConfigurationError("read-only commands do not commit events")
+            case role:
+                raise RuntimeConfigurationError(f"unsupported command_role: {role}")
+
+    def _handle_submit_answer(self, command: SessionCommand) -> CliViewModel:
+        answer_id = f"answer_{uuid4().hex}"
+        answer_view = self._commit_direct(command, "answer_submitted", _answer_submitted_payload(command, answer_id))
+        if answer_view["state_decision"] != StateDecision.ALLOWED.value:
+            return answer_view
+        return self._handle_reviewed_agent(command, answer_id)
+
+    def _handle_reviewed_agent(self, command: SessionCommand, answer_id: str | None) -> CliViewModel:
         context_id = _string(self.build_context(command), "context_pack_id", "context_001")
         for retry_count in range(2):
             task = self._task(command, context_id, retry_count)
@@ -172,7 +207,7 @@ class SuperInterviewerRuntime:
             match _decision(review):
                 case ReviewDecision.ACCEPTED:
                     try:
-                        return self._view(self.commit_domain_event(self._event(draft, task)), StateDecision.ALLOWED, draft, None)
+                        return self._view(self.commit_domain_event(self._event(draft, task, answer_id)), StateDecision.ALLOWED, draft, None)
                     except CommitRejectedError:
                         return self._view(self._state(), StateDecision.BLOCKED, draft, "runtime_commit_rejected")
                 case ReviewDecision.RETRYABLE_ERROR:
@@ -185,39 +220,57 @@ class SuperInterviewerRuntime:
                     raise RuntimeConfigurationError("unsupported review decision")
         return self._view(self._state(), StateDecision.BLOCKED, None, "runtime_retry_exhausted")
 
+    def _commit_direct(self, command: SessionCommand, event_type: str, payload: JsonObject) -> CliViewModel:
+        try:
+            return self._view(
+                self.commit_domain_event(
+                    DomainEvent(f"evt_{event_type}_{uuid4().hex}", event_type, self._session_id(command), self._state().last_sequence + 1, payload)
+                ),
+                StateDecision.ALLOWED,
+                None,
+                None,
+            )
+        except CommitRejectedError:
+            return self._view(self._state(), StateDecision.BLOCKED, None, "runtime_commit_rejected")
+
     def _blocked(self, result: ValidationResult) -> CliViewModel:
         return self._view(self._state(), StateDecision.BLOCKED, None, result.violated_field or "runtime_validation_failed")
 
     def _task(self, command: SessionCommand, context_pack_id: str, retry_count: int) -> AgentTask:
         role = command["command_role"]
         match role:
-            case "create_session_candidate":
-                agent_id, skill_id, output_type = "WriterAgent", "question_generation_v1", "question"
             case "submit_answer_candidate":
                 agent_id, skill_id, output_type = "EvaluatorAgent", "backend_feedback_v1", "feedback"
-            case "finish_intent":
-                agent_id, skill_id, output_type = "PlannerAgent", "coverage_plan_v1", "next_actions"
             case "conflict_resolution_candidate":
                 agent_id, skill_id, output_type = "ConflictAgent", "fact_conflict_v1", "conflict"
             case "report_request_candidate":
                 agent_id, skill_id, output_type = "ReportAgent", "report_generation_v1", "report"
-            case "read_only_menu" | "exit_or_resume_display":
-                raise RuntimeConfigurationError("read-only commands do not create AgentTask")
+            case "create_session_candidate" | "finish_intent" | "read_only_menu" | "exit_or_resume_display":
+                raise RuntimeConfigurationError(f"{role} does not create AgentTask")
             case _:
                 raise RuntimeConfigurationError(f"unsupported command_role: {role}")
         return AgentTask(f"task_{command['raw_intent']}_{retry_count}", self._session_id(command), agent_id, skill_id, output_type, context_pack_id, retry_count)
 
-    def _event(self, draft: AgentDraft, task: AgentTask) -> DomainEvent:
+    def _event(self, draft: AgentDraft, task: AgentTask, answer_id: str | None) -> DomainEvent:
         output_type = _string(draft, "output_type", task.output_type)
-        payload: JsonObject = {
-            "draft_id": _string(draft, "draft_id", task.task_id),
-            "task_id": task.task_id,
-            "review_id": _string(self._accepted_review or {}, "review_id", ""),
-            "output_type": output_type,
-            "content": _obj(draft, "content"),
-            "source_refs": _items(draft, "source_refs"),
-        }
-        return DomainEvent(f"evt_{task.task_id}", _event_type(output_type), task.session_id, self._state().last_sequence + 1, payload)
+        event_type = _event_type(output_type)
+        content = _obj(draft, "content")
+        review_id = _string(self._accepted_review or {}, "review_id", "")
+        draft_id = _string(draft, "draft_id", task.task_id)
+        source_refs = _items(draft, "source_refs")
+        match event_type:
+            case "feedback_generated":
+                payload = _feedback_payload(content, draft_id, review_id, answer_id or "")
+            case "conflict_resolved":
+                payload = _conflict_payload(content, review_id)
+            case "report_generated":
+                payload = _report_payload(content, draft_id, review_id, task.session_id)
+            case "next_actions_generated":
+                payload = {"next_actions": _items(content, "next_actions"), "state_decision": _string(content, "state_decision", StateDecision.ALLOWED.value)}
+            case _:
+                raise RuntimeConfigurationError(f"unsupported runtime agent event_type: {event_type}")
+        payload["source_refs"] = source_refs
+        return DomainEvent(f"evt_{task.task_id}_{uuid4().hex}", event_type, task.session_id, self._state().last_sequence + 1, payload)
 
     def _view(self, state: SessionState, decision: StateDecision, draft: AgentDraft | None, message: str | None) -> CliViewModel:
         refs = _items(draft, "source_refs") if draft is not None else []
@@ -265,14 +318,81 @@ def _decision(review: ReviewResult) -> ReviewDecision:
 
 def _event_type(output_type: str) -> str:
     match output_type:
-        case "question": return "question_generated"
+        case "question": return "question_created"
         case "feedback": return "feedback_generated"
         case "conflict": return "conflict_resolved"
         case "next_actions": return "next_actions_generated"
         case "report": return "report_generated"
         case "coverage_plan": return "coverage_plan_generated"
-        case "story_card": return "story_card_generated"
+        case "story_card": return "story_card_upserted"
         case _: raise RuntimeConfigurationError(f"unsupported output_type: {output_type}")
+
+
+def _payload(command: SessionCommand) -> JsonObject:
+    match command.get("normalized_payload"):
+        case dict() as payload:
+            return payload
+        case _:
+            return {}
+
+
+def _session_created_payload(command: SessionCommand, session_id: str) -> JsonObject:
+    payload = _payload(command)
+    return {
+        "session_id": session_id,
+        "resume_id": _string(payload, "resume_id", ""),
+        "job_id": _string(payload, "job_id", ""),
+        "persona_id": _string(payload, "persona_id", ""),
+    }
+
+
+def _answer_submitted_payload(command: SessionCommand, answer_id: str) -> JsonObject:
+    payload = _payload(command)
+    return {
+        "answer_id": answer_id,
+        "question_id": _string(payload, "question_id", "question_pending_v1"),
+        "answer_text": _string(payload, "answer_text", command["raw_text"]),
+    }
+
+
+def _session_ended_payload(command: SessionCommand) -> JsonObject:
+    payload = _payload(command)
+    return {"reason": _string(payload, "reason", "user_done"), "requested_by": "user"}
+
+
+def _feedback_payload(content: JsonObject, draft_id: str, review_id: str, answer_id: str) -> JsonObject:
+    next_actions = _items(content, "next_actions")
+    if not next_actions:
+        next_actions = _items(content, "actions")
+    return {
+        "feedback_id": f"feedback_{uuid4().hex}",
+        "answer_id": answer_id,
+        "score": _value(content, "score", _value(content, "score_hint", 0)),
+        "evidence": _items(content, "evidence"),
+        "loss_points": _items(content, "loss_points"),
+        "next_actions": next_actions,
+        "draft_id": draft_id,
+        "review_id": review_id,
+    }
+
+
+def _conflict_payload(content: JsonObject, review_id: str) -> JsonObject:
+    return {
+        "conflict_id": _string(content, "conflict_id", f"conflict_{uuid4().hex}"),
+        "resolution": _string(content, "resolution", "resolved"),
+        "impact_summary": _string(content, "impact_summary", "runtime_conflict_resolution"),
+        "review_id": review_id,
+    }
+
+
+def _report_payload(content: JsonObject, draft_id: str, review_id: str, session_id: str) -> JsonObject:
+    return {
+        "report_id": _string(content, "report_id", f"report_{uuid4().hex}"),
+        "path": _string(content, "path", f"sessions/{session_id}/report.md"),
+        "draft_id": draft_id,
+        "review_id": review_id,
+        "sample_limitations": _items(content, "sample_limitations"),
+    }
 
 
 def _actions(decision: StateDecision) -> list[JsonObject]:
@@ -311,3 +431,9 @@ def _items(data: JsonObject, field: str) -> list[JsonValue]:
     match data.get(field):
         case list() as items: return items
         case _: return []
+
+
+def _value(data: JsonObject, field: str, fallback: JsonValue) -> JsonValue:
+    if field in data:
+        return data[field]
+    return fallback

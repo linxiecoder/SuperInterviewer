@@ -9,10 +9,11 @@ from typing import Final
 
 from superinterviewer.agents.fake_harness import FakeAgentHarness, FakeReviewerHarness
 from superinterviewer.contracts.cli_view_model_validate import validate_cli_view_model
-from superinterviewer.runtime.commit import DomainEvent, JsonValue
-from superinterviewer.runtime.runtime import AgentTask, ContextPlan, RuntimeDependencies, SuperInterviewerRuntime
+from superinterviewer.runtime.commit import DomainEvent, JsonObject, JsonValue
+from superinterviewer.runtime.runtime import AgentTask, ContextPlan, RuntimeDependencies, SuperInterviewerRuntime, _event_type
 from superinterviewer.runtime.state_guard import StateDecision
 from superinterviewer.runtime.validation_gate import RuntimeValidationGate
+from superinterviewer.storage.event_validation import InvalidDomainEventError, validate_event_shape
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,34 +24,30 @@ class State:
 
 class JsonlStore:
     def __init__(self, root: Path) -> None:
-        self.root = root; self.events: list[DomainEvent] = []
+        self.root = root; self.events: list[JsonObject] = []
         self.state = State(lifecycle_state="in_progress", blocking_issue=None)
 
     @property
     def events_path(self) -> Path:
         return self.root / "events.jsonl"
 
-    def append_event(self, event: DomainEvent) -> None:
-        self.events.append(event)
-        row = {
-            "event_id": event.event_id,
-            "event_type": event.event_type,
-            "session_id": event.session_id,
-            "sequence": event.sequence,
-            "payload": event.payload,
-        }
+    def append_event(self, record: JsonObject) -> None:
+        self.events.append(record)
         with self.events_path.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(row, ensure_ascii=False))
+            handle.write(json.dumps(record, ensure_ascii=False))
             handle.write("\n")
 
     def rebuild_state(self, session_id: str) -> State:
         event = self.events[-1]
-        lifecycle = "pending_report" if event.event_type == "feedback_generated" else "in_progress"
+        event_type = event["event_type"]
+        lifecycle = "completed" if event_type == "report_generated" else "in_progress"
+        if event_type in {"feedback_generated", "session_ended"}:
+            lifecycle = "pending_report"
         self.state = State(
             lifecycle_state=lifecycle,
             blocking_issue=None,
-            last_event_id=event.event_id,
-            last_sequence=event.sequence,
+            last_event_id=str(event["event_id"]),
+            last_sequence=int(event["sequence"]),
         )
         return self.state
 
@@ -165,6 +162,23 @@ class RuntimeFullClosedLoopTests(unittest.TestCase):
             )
         )
 
+    def test_output_type_mapping_uses_event_schema_names(self) -> None:
+        # Given
+        expected = {
+            "question": "question_created",
+            "feedback": "feedback_generated",
+            "conflict": "conflict_resolved",
+            "next_actions": "next_actions_generated",
+            "report": "report_generated",
+            "coverage_plan": "coverage_plan_generated",
+            "story_card": "story_card_upserted",
+        }
+
+        # When / Then
+        self.assertEqual(expected, {output_type: _event_type(output_type) for output_type in expected})
+        self.assertNotIn("question_generated", expected.values())
+        self.assertNotIn("story_card_generated", expected.values())
+
     def test_public_methods_delegate_to_upstream_components_when_called_independently(self) -> None:
         # Given
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -187,7 +201,18 @@ class RuntimeFullClosedLoopTests(unittest.TestCase):
             )
             draft = runtime.run_agent_task(task)
             review = runtime.review_draft(draft)
-            event = DomainEvent("evt_001", "feedback_generated", "session_001", 1, {"draft_id": "draft_001"})
+            payload: JsonObject = {
+                "feedback_id": "feedback_001",
+                "answer_id": "answer_001",
+                "score": 80,
+                "evidence": [],
+                "loss_points": [],
+                "next_actions": [],
+                "draft_id": "draft_001",
+                "review_id": str(review["review_id"]),
+                "source_refs": [],
+            }
+            event = DomainEvent("evt_001", "feedback_generated", "session_001", 1, payload)
             state = runtime.commit_domain_event(event)
 
             # Then
@@ -196,6 +221,7 @@ class RuntimeFullClosedLoopTests(unittest.TestCase):
             self.assertEqual("feedback", draft["output_type"])
             self.assertEqual("accepted", review["decision"])
             self.assertEqual("evt_001", state.last_event_id)
+            validate_event_shape(store.events[0])
             self.assertEqual(state, runtime.rebuild_state("session_001"))
 
     def test_blocked_and_read_only_commands_short_circuit_before_context_agent_or_commit(self) -> None:
@@ -245,7 +271,7 @@ class RuntimeFullClosedLoopTests(unittest.TestCase):
             # Then
             self.assertEqual("Blocked", view["state_decision"])
             self.assertEqual(0, reviewer.calls)
-            self.assertEqual([], store.events)
+            self.assertEqual(["answer_submitted"], [event["event_type"] for event in store.events])
 
     def test_retryable_and_blocking_reviews_do_not_commit(self) -> None:
         # Given
@@ -267,7 +293,7 @@ class RuntimeFullClosedLoopTests(unittest.TestCase):
             self.assertEqual("Blocked", blocking_view["state_decision"])
             self.assertEqual(2, retry_reviewer.calls)
             self.assertEqual(1, blocking_reviewer.calls)
-            self.assertEqual([], store.events)
+            self.assertEqual(["answer_submitted", "answer_submitted"], [event["event_type"] for event in store.events])
 
     def test_accepted_review_commits_and_returns_contract_valid_view_model(self) -> None:
         # Given
@@ -278,18 +304,123 @@ class RuntimeFullClosedLoopTests(unittest.TestCase):
 
             # When
             first_view = runtime.handle_raw_command(
-                {"raw_text": "start", "intent": "create_session", "payload": {"session_id": "session_001"}}
+                {
+                    "raw_text": "start",
+                    "intent": "create_session",
+                    "payload": {
+                        "session_id": "session_001",
+                        "resume_id": "resume_001",
+                        "job_id": "job_001",
+                        "persona_id": "backend",
+                    },
+                }
             )
             second_view = runtime.handle_raw_command(
-                {"raw_text": "answer", "intent": "submit_answer", "payload": {"session_id": "session_001"}}
+                {
+                    "raw_text": "answer",
+                    "intent": "submit_answer",
+                    "payload": {
+                        "session_id": "session_001",
+                        "question_id": "question_001",
+                        "answer_text": "answer text",
+                    },
+                }
             )
 
             # Then
             self.assertEqual("Allowed", first_view["state_decision"])
             self.assertEqual("Allowed", second_view["state_decision"])
             self.assertEqual([], validate_cli_view_model(second_view))
-            self.assertEqual(2, len(store.events))
-            self.assertEqual(2, len((root / "events.jsonl").read_text(encoding="utf-8").splitlines()))
+            self.assertEqual(
+                ["session_created", "answer_submitted", "feedback_generated"],
+                [event["event_type"] for event in store.events],
+            )
+            self.assertNotIn("question_generated", [event["event_type"] for event in store.events])
+            for event in store.events:
+                validate_event_shape(event)
+            answer_payload = store.events[1]["payload"]
+            feedback_payload = store.events[2]["payload"]
+            if not isinstance(answer_payload, dict) or not isinstance(feedback_payload, dict):
+                self.fail("payload must be an object")
+            self.assertEqual(answer_payload["answer_id"], feedback_payload["answer_id"])
+            self.assertIn("feedback_id", feedback_payload)
+            self.assertEqual(3, len((root / "events.jsonl").read_text(encoding="utf-8").splitlines()))
+
+    def test_command_roles_commit_expected_event_type_and_payload_fields(self) -> None:
+        # Given
+        cases = [
+            (
+                {"raw_text": "start", "intent": "create_session", "payload": {"session_id": "session_001", "resume_id": "resume_001", "job_id": "job_001", "persona_id": "backend"}},
+                ["session_created"],
+                {"session_created": {"session_id", "resume_id", "job_id", "persona_id"}},
+                State(lifecycle_state="in_progress", blocking_issue=None),
+            ),
+            (
+                {"raw_text": "answer", "intent": "submit_answer", "payload": {"session_id": "session_001", "question_id": "question_001", "answer_text": "answer text"}},
+                ["answer_submitted", "feedback_generated"],
+                {
+                    "answer_submitted": {"answer_id", "question_id", "answer_text"},
+                    "feedback_generated": {"feedback_id", "answer_id", "score", "evidence", "loss_points", "next_actions", "draft_id", "review_id"},
+                },
+                State(lifecycle_state="in_progress", blocking_issue=None),
+            ),
+            (
+                {"raw_text": "done", "intent": "done", "payload": {"session_id": "session_001", "reason": "user_done"}},
+                ["session_ended"],
+                {"session_ended": {"reason", "requested_by"}},
+                State(lifecycle_state="in_progress", blocking_issue=None),
+            ),
+            (
+                {"raw_text": "resolve", "intent": "resolve_conflict", "payload": {"session_id": "session_001"}},
+                ["conflict_resolved"],
+                {"conflict_resolved": {"conflict_id", "resolution", "impact_summary", "review_id"}},
+                State(lifecycle_state="in_progress", blocking_issue="fact_conflict"),
+            ),
+            (
+                {"raw_text": "report", "intent": "generate_report", "payload": {"session_id": "session_001"}},
+                ["report_generated"],
+                {"report_generated": {"report_id", "path", "draft_id", "review_id", "sample_limitations"}},
+                State(lifecycle_state="pending_report", blocking_issue=None),
+            ),
+        ]
+
+        for raw, event_types, required_fields, initial_state in cases:
+            with self.subTest(event_types=event_types):
+                with tempfile.TemporaryDirectory() as tmpdir:
+                    store = JsonlStore(Path(tmpdir))
+                    store.state = initial_state
+                    runtime = self.runtime(store, MemoryAdapter(store))
+
+                    # When
+                    view = runtime.handle_raw_command(raw)
+
+                    # Then
+                    self.assertEqual("Allowed", view["state_decision"])
+                    self.assertEqual(event_types, [event["event_type"] for event in store.events])
+                    for event in store.events:
+                        validate_event_shape(event)
+                        payload = event["payload"]
+                        if not isinstance(payload, dict):
+                            self.fail("payload must be an object")
+                        self.assertTrue(required_fields[str(event["event_type"])] <= set(payload))
+
+    def test_feedback_event_without_feedback_id_fails_payload_validation(self) -> None:
+        # Given
+        with tempfile.TemporaryDirectory() as tmpdir:
+            store = JsonlStore(Path(tmpdir))
+            runtime = self.runtime(store, MemoryAdapter(store))
+            runtime.handle_raw_command(
+                {"raw_text": "answer", "intent": "submit_answer", "payload": {"session_id": "session_001", "answer_text": "answer text"}}
+            )
+            feedback_event = json.loads(json.dumps(store.events[-1]))
+            payload = feedback_event["payload"]
+            if not isinstance(payload, dict):
+                self.fail("payload must be an object")
+            del payload["feedback_id"]
+
+            # When / Then
+            with self.assertRaisesRegex(InvalidDomainEventError, "payload.feedback_id"):
+                validate_event_shape(feedback_event)
 
     def test_second_state_guard_rejection_is_reported_without_append(self) -> None:
         # Given
