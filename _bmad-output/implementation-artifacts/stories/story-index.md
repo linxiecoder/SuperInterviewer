@@ -10,10 +10,11 @@
 | --- | --- |
 | Story 总数 | 38 |
 | EPIC 数 | 8（E-00 ~ E-07） |
-| Status = ready-for-dev | 37 |
+| Status = ready-for-dev | 13 |
+| Status = done | 24（`0-1` 至 `0-8`、`1-1` 至 `1-5`、`2-1` 至 `2-2`、`3-1` 至 `3-5`、`5-1` 至 `5-2`、`6-1` 至 `6-2`） |
 | Status = blocked | 1（`3-8-real-model-harness-integration`） |
 | 生成日期 | 2026-07-02 |
-| Sprint 状态文件 | `_bmad-output/implementation-artifacts/sprint-status.yaml`（已与本索引一致） |
+| Sprint 状态文件 | `_bmad-output/implementation-artifacts/sprint-status.yaml`（本次已同步 `1-5-runtime-full-closed-loop` real EventStore regression closeout；状态保持 `done`） |
 
 **execution_graph.md 粒度提示核对**：`epics_and_stories/execution_graph.md` 第 279-291 行 "STORY GRANULARITY NOTE" 建议拆分为约 25-35 个 Story。本次最终拆分为 38 个，超出建议上限 3 个，原因见 `sprint-status.yaml` 文件头注释，概括如下（均为用户在本轮任务中的硬性指令，不可再压缩）：
 
@@ -25,35 +26,35 @@
 
 | Story Key | 标题 | 所属 EPIC | 控制边界 | 依赖前置 | 状态 | 是否可立即执行 | 阻塞原因 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `0-1-common-types-and-command-contracts` | 通用类型与命令契约（SourceRef/PrivacyClass/Confidence/RawCommand/SessionCommand） | E-00 Contract Bootstrap | CONTRACT_LAYER | 无 | ready-for-dev | **是** | — |
-| `0-2-domain-event-schema` | DomainEvent 结构定义与事件枚举 | E-00 | CONTRACT_LAYER | 复用 0-1 类型 | ready-for-dev | **是** | — |
-| `0-3-session-state-schema` | SessionState / state.json 结构定义 | E-00 | CONTRACT_LAYER | 复用 0-1 类型 | ready-for-dev | **是** | — |
-| `0-4-agent-draft-schema` | AgentDraft 结构定义与禁用字段规则 | E-00 | CONTRACT_LAYER | 复用 0-1 类型 | ready-for-dev | **是** | — |
-| `0-5-tool-request-result-schema` | ToolRequest / ToolResult 结构定义 | E-00 | CONTRACT_LAYER | 复用 0-1 类型 | ready-for-dev | **是** | — |
-| `0-6-skill-contract-schema` | SkillContract 结构定义（结构框架，不含 7 个 Skill 具体内容） | E-00 | CONTRACT_LAYER | 复用 0-1、引用 0-7 决策枚举 | ready-for-dev | **是** | — |
-| `0-7-review-result-schema` | ReviewResult 结构定义与三态决策 | E-00 | CONTRACT_LAYER | 复用 0-1 类型 | ready-for-dev | **是** | — |
-| `0-8-cli-view-model-schema` | CliViewModel 结构定义（权威来源 mvp_execution_design.md §2.7） | E-00 | CONTRACT_LAYER | 复用 0-1、0-3、0-7 | ready-for-dev | **是** | — |
-| `1-1-state-guard` | StateGuard 三态生命周期与 fact_conflict 阻塞判定 | E-01 Runtime Core Loop | CONTROL_PLANE | `0-3` | ready-for-dev | 是（待 0-3 落地） | 需 0-3 提供 SessionState 结构 |
-| `1-2-command-router` | CommandRouter 命令标准化（RawCommand→SessionCommand） | E-01 | CONTROL_PLANE | `0-1` | ready-for-dev | 是（待 0-1 落地） | 需 0-1 提供 RawCommand/SessionCommand |
-| `1-3-runtime-validation-gate` | RuntimeValidationGate（AgentDraft/ToolResult/ReviewResult 初检） | E-01 | CONTROL_PLANE | `0-4`、`0-5`、`0-7` | ready-for-dev | 是（待三者落地） | 需三个 schema Story |
-| `1-4-commit-domain-event` | commit_domain_event 唯一状态提交入口 | E-01 | CONTROL_PLANE | `0-2`、`0-3`、`1-1` | ready-for-dev | 否 | 需 1-1 StateGuard 完成才能实现二次守卫调用 |
-| `1-5-runtime-full-closed-loop` | SuperInterviewerRuntime.handle_raw_command 完整闭环集成 | E-01 | CONTROL_PLANE | `1-1`~`1-4`、`2-1`、`2-2`、`5-2`、`6-1`、`6-2`、`3-1`~`3-5` | ready-for-dev | 否（关键路径汇合点） | 需全部 Runtime/EventStore/Memory/Skill 框架/Agent fake harness 组件 |
-| `2-1-event-store-append` | EventStore append-only 事件追加 | E-02 Event Sourcing System | MEMORY_LAYER | `0-2`、`0-3` | ready-for-dev | **是** | — |
-| `2-2-event-store-replay-rebuild` | EventStore replay 重放与 state.json 重建 | E-02 | MEMORY_LAYER | `2-1` | ready-for-dev | 否 | 需 2-1 落地 |
-| `3-1-planner-agent-fake-harness` | PlannerAgent fake harness（考点覆盖计划草稿） | E-03 Agent Execution Layer | EXECUTION | `5-2`、`6-1` | ready-for-dev | 是（待两者落地） | 需 ContextPack 与 SkillContract 框架 |
-| `3-2-writer-agent-fake-harness` | WriterAgent fake harness（问题/追问/参考回答草稿） | E-03 | EXECUTION | `5-2`、`6-1` | ready-for-dev | 是（待两者落地） | 同上 |
-| `3-3-evaluator-agent-fake-harness` | EvaluatorAgent fake harness（评分/点评/改进建议草稿） | E-03 | EXECUTION | `5-2`、`6-1` | ready-for-dev | 是（待两者落地） | 同上 |
-| `3-4-conflict-agent-fake-harness` | ConflictAgent fake harness（冲突项/证据/处理选项候选） | E-03 | EXECUTION | `5-2`、`6-1` | ready-for-dev | 是（待两者落地） | 同上 |
-| `3-5-reviewer-agent-fake-harness` | ReviewerAgent fake harness（三态审查结果，覆盖六种输出类型） | E-03 | EXECUTION | `6-2`、`0-7`、`1-3` | ready-for-dev | 是（待三者落地） | 需 ReviewerRequirement fixture 与校验门 |
+| `0-1-common-types-and-command-contracts` | 通用类型与命令契约（SourceRef/PrivacyClass/Confidence/RawCommand/SessionCommand） | E-00 Contract Bootstrap | CONTRACT_LAYER | 无 | done | **是** | — |
+| `0-2-domain-event-schema` | DomainEvent 结构定义与事件枚举 | E-00 | CONTRACT_LAYER | 复用 0-1 类型 | done | **是** | — |
+| `0-3-session-state-schema` | SessionState / state.json 结构定义 | E-00 | CONTRACT_LAYER | 复用 0-1 类型 | done | **是** | — |
+| `0-4-agent-draft-schema` | AgentDraft 结构定义与禁用字段规则 | E-00 | CONTRACT_LAYER | 复用 0-1 类型 | done | **是** | — |
+| `0-5-tool-request-result-schema` | ToolRequest / ToolResult 结构定义 | E-00 | CONTRACT_LAYER | 复用 0-1 类型 | done | **是** | — |
+| `0-6-skill-contract-schema` | SkillContract 结构定义（结构框架，不含 7 个 Skill 具体内容） | E-00 | CONTRACT_LAYER | 复用 0-1、引用 0-7 决策枚举 | done | 否（已完成） | — |
+| `0-7-review-result-schema` | ReviewResult 结构定义与三态决策 | E-00 | CONTRACT_LAYER | 复用 0-1 类型 | done | 否（已完成） | — |
+| `0-8-cli-view-model-schema` | CliViewModel 结构定义（权威来源 mvp_execution_design.md §2.7） | E-00 | CONTRACT_LAYER | 复用 0-1、0-3、0-7 | done | 否（已完成） | — |
+| `1-1-state-guard` | StateGuard 三态生命周期与 fact_conflict 阻塞判定 | E-01 Runtime Core Loop | CONTROL_PLANE | `0-3` | done | 否（已完成） | 无 |
+| `1-2-command-router` | CommandRouter 命令标准化（RawCommand→SessionCommand） | E-01 | CONTROL_PLANE | `0-1` | done | 否（已完成） | — |
+| `1-3-runtime-validation-gate` | RuntimeValidationGate（AgentDraft/ToolResult/ReviewResult 初检） | E-01 | CONTROL_PLANE | `0-4`、`0-5`、`0-7` | done | 否（已完成） | — |
+| `1-4-commit-domain-event` | commit_domain_event 唯一状态提交入口 | E-01 | CONTROL_PLANE | `0-2`、`0-3`、`1-1` | done | 否（已完成） | — |
+| `1-5-runtime-full-closed-loop` | SuperInterviewerRuntime.handle_raw_command 完整闭环集成 | E-01 | CONTROL_PLANE | `1-1`~`1-4`、`2-1`、`2-2`、`5-2`、`6-1`、`6-2`、`3-1`~`3-5` | done | 否（已完成） | — |
+| `2-1-event-store-append` | EventStore append-only 事件追加 | E-02 Event Sourcing System | MEMORY_LAYER | `0-2`、`0-3` | done | 否（已完成） | — |
+| `2-2-event-store-replay-rebuild` | EventStore replay 重放与 state.json 重建 | E-02 | MEMORY_LAYER | `2-1` | done | 否（已完成） | — |
+| `3-1-planner-agent-fake-harness` | PlannerAgent fake harness（考点覆盖计划草稿） | E-03 Agent Execution Layer | EXECUTION | `5-2`、`6-1` | done | 否（已完成） | — |
+| `3-2-writer-agent-fake-harness` | WriterAgent fake harness（问题/追问/参考回答草稿） | E-03 | EXECUTION | `5-2`、`6-1` | done | 否（已完成） | — |
+| `3-3-evaluator-agent-fake-harness` | EvaluatorAgent fake harness（评分/点评/改进建议草稿） | E-03 | EXECUTION | `5-2`、`6-1` | done | 否（已完成） | — |
+| `3-4-conflict-agent-fake-harness` | ConflictAgent fake harness（冲突项/证据/处理选项候选） | E-03 | EXECUTION | `5-2`、`6-1` | done | 否（已完成） | — |
+| `3-5-reviewer-agent-fake-harness` | ReviewerAgent fake harness（三态审查结果，覆盖六种输出类型） | E-03 | EXECUTION | `6-2`、`0-7`、`1-3` | done | 否（已完成） | — |
 | `3-6-report-agent-fake-harness` | ReportAgent fake harness（report.md 草稿，不设 completed） | E-03 | EXECUTION | `5-2`、`6-1`，排在 `3-1`~`3-5` 之后 | ready-for-dev | 否 | 复用 L4 基线执行壳，需先跑通 3-1~3-5 |
 | `3-7-story-agent-fake-harness` | StoryAgent fake harness（故事卡片草稿，默认 unreviewed） | E-03 | EXECUTION | `5-2`、`6-1`，排在 `3-1`~`3-5` 之后 | ready-for-dev | 否 | 同上 |
 | `3-8-real-model-harness-integration` | OpenAI Agents SDK 真实模型接入（取代 fake provider） | E-03 | EXECUTION | `3-1`~`3-5` 全部完成 + **四个核心 Skill 内容 Story（`6-3`/`6-4`/`6-5`/`6-6`）全部完成** | **blocked** | **否** | **硬性阻塞**：`6-3-skill-content-coverage-plan-v1`、`6-4-skill-content-question-generation-v1`、`6-5-skill-content-backend-feedback-v1`、`6-6-skill-content-review-contract-v1` 未全部完成前不得开始 |
 | `4-1-tool-router-and-policy-engine` | ToolRouter + ToolPolicyEngine（allowlist/scope/privacy 校验） | E-04 Tool & MCP Layer | TOOL_LAYER | `0-5`、`1-1`、`6-1` | ready-for-dev | 是（待三者落地） | 需工具契约、状态守卫、Skill 策略 |
 | `4-2-mcp-adapter-stub` | MCPAdapter stub 与远程 MCP 默认禁用校验 | E-04 | TOOL_LAYER | `4-1` | ready-for-dev | 否 | 需 4-1 的 ToolPolicyEngine |
-| `5-1-memory-read-adapter` | MemoryReadAdapter 只读事实、source_refs、重放数据 | E-05 Memory & Context System | MEMORY_LAYER | `2-1`、`2-2` | ready-for-dev | 否 | 需 EventStore 追加与重建能力 |
-| `5-2-context-pack-builder` | ContextPackBuilder 最小上下文构建 | E-05 | MEMORY_LAYER | `5-1` | ready-for-dev | 否 | 需 5-1 落地 |
-| `6-1-skill-loader-and-enforcement` | SkillLoader 加载与版本/schema/allowed_agents 强制校验 | E-06 Skill System | POLICY_LAYER | `0-6` | ready-for-dev | 是（待 0-6 落地） | 需 SkillContract 结构框架 |
-| `6-2-reviewer-requirement-fixtures` | ReviewerRequirement 声明与各输出类型阻塞条件 fixture | E-06 | POLICY_LAYER | `0-6`、`0-7` | ready-for-dev | 是（待两者落地） | 需 SkillContract 与 ReviewResult 结构 |
+| `5-1-memory-read-adapter` | MemoryReadAdapter 只读事实、source_refs、重放数据 | E-05 Memory & Context System | MEMORY_LAYER | `2-1`、`2-2` | done | 否（已完成） | — |
+| `5-2-context-pack-builder` | ContextPackBuilder 最小上下文构建 | E-05 | MEMORY_LAYER | `5-1` | done | 否（已完成） | — |
+| `6-1-skill-loader-and-enforcement` | SkillLoader 加载与版本/schema/allowed_agents 强制校验 | E-06 Skill System | POLICY_LAYER | `0-6` | done | 否（已完成） | — |
+| `6-2-reviewer-requirement-fixtures` | ReviewerRequirement 声明与各输出类型阻塞条件 fixture | E-06 | POLICY_LAYER | `0-6`、`0-7` | done | 否（已完成） | — |
 | `6-3-skill-content-coverage-plan-v1` | coverage_plan_v1 内容定义（PlannerAgent，四个核心 Skill 之一） | E-06 | POLICY_LAYER（内容定义） | `6-1` | ready-for-dev | 是（待 6-1 落地） | **硬阻塞 `3-8`** |
 | `6-4-skill-content-question-generation-v1` | question_generation_v1 内容定义（WriterAgent，四个核心 Skill 之一） | E-06 | POLICY_LAYER（内容定义） | `6-1` | ready-for-dev | 是（待 6-1 落地） | **硬阻塞 `3-8`** |
 | `6-5-skill-content-backend-feedback-v1` | backend_feedback_v1 内容定义（EvaluatorAgent，四个核心 Skill 之一） | E-06 | POLICY_LAYER（内容定义） | `6-1` | ready-for-dev | 是（待 6-1 落地） | **硬阻塞 `3-8`** |
@@ -75,10 +76,10 @@
 | `0-3-session-state-schema` | 同上 |
 | `0-4-agent-draft-schema` | 同上 |
 | `0-5-tool-request-result-schema` | 同上 |
-| `0-6-skill-contract-schema` | 同上 |
-| `0-7-review-result-schema` | 同上 |
-| `0-8-cli-view-model-schema` | 同上，权威来源 mvp_execution_design.md §2.7 已明确 |
-| `2-1-event-store-append` | 只需 0-2/0-3 的 schema 定义（可与其并行编写，先写测试再对齐 schema） |
+| `0-6-skill-contract-schema` | 已登记 `done`，不再作为待启动 Story |
+| `0-7-review-result-schema` | 已登记 `done`，不再作为待启动 Story |
+| `0-8-cli-view-model-schema` | 已登记 `done`，不再作为待启动 Story |
+| `2-1-event-store-append` | 已完成状态登记，不再作为待启动 Story |
 
 > 说明：`1-1`、`1-2`、`6-1`、`7-1` 等 Story 虽然"依赖前置"列出了 E-00 的 Story，但由于 E-00 全部 8 个 Story 本身互相无阻塞、可在第一波并行完成，这些 Story 在实践中可视为"第二波"立即跟进，不构成实质排期瓶颈。
 
@@ -111,10 +112,11 @@
 
 ## 5. sprint-status.yaml 一致性核对
 
-已核对 `_bmad-output/implementation-artifacts/sprint-status.yaml` 与本索引状态完全一致：
-- 37 个 Story 为 `ready-for-dev`，1 个（`3-8`）为 `blocked`。
+本次状态登记已核对并同步 `_bmad-output/implementation-artifacts/sprint-status.yaml` 与本索引中 `0-6-skill-contract-schema`、`0-7-review-result-schema`、`0-8-cli-view-model-schema`、`1-1-state-guard`、`1-2-command-router`、`1-3-runtime-validation-gate`、`1-4-commit-domain-event`、`1-5-runtime-full-closed-loop`、`2-1-event-store-append`、`2-2-event-store-replay-rebuild`、`3-1-planner-agent-fake-harness`、`3-2-writer-agent-fake-harness`、`3-3-evaluator-agent-fake-harness`、`3-4-conflict-agent-fake-harness`、`3-5-reviewer-agent-fake-harness`、`5-1-memory-read-adapter`、`5-2-context-pack-builder`、`6-1-skill-loader-and-enforcement`、`6-2-reviewer-requirement-fixtures` 的状态：
+- 13 个 Story 为 `ready-for-dev`，24 个（`0-1` 至 `0-8`、`1-1` 至 `1-5`、`2-1` 至 `2-2`、`3-1` 至 `3-5`、`5-1` 至 `5-2`、`6-1` 至 `6-2`）为 `done`，1 个（`3-8`）为 `blocked`。
 - 全部 8 个 `epic-*` 汇总状态为 `in-progress`（因为每个 EPIC 下至少已有一个 Story 达到 `ready-for-dev`）。
-- 无 Story 处于 `backlog`、`in-progress`（开发中）或 `done`，符合"本轮只生成 Story，不启动开发"的任务边界。
+- `0-6-skill-contract-schema`、`0-7-review-result-schema`、`0-8-cli-view-model-schema`、`1-1-state-guard`、`1-2-command-router`、`1-3-runtime-validation-gate`、`1-4-commit-domain-event`、`1-5-runtime-full-closed-loop`、`2-1-event-store-append`、`2-2-event-store-replay-rebuild`、`3-1-planner-agent-fake-harness`、`3-2-writer-agent-fake-harness`、`3-3-evaluator-agent-fake-harness`、`3-4-conflict-agent-fake-harness`、`3-5-reviewer-agent-fake-harness`、`5-1-memory-read-adapter`、`5-2-context-pack-builder`、`6-1-skill-loader-and-enforcement`、`6-2-reviewer-requirement-fixtures` 已完成 `review -> done` 状态登记；本次未启动、预检或推进下一个 Story。
+- 2026-07-06 03:13 real EventStore regression closeout：`1-5-runtime-full-closed-loop` 已在 HEAD `35cfb45` 通过最新执行后审计 `APPROVE_STATUS_REGISTRATION`；Story / sprint / index 状态为 `done -> done`，完成依据同步到 `_bmad-output/implementation-artifacts/audits/status/1-5-real-eventstore-regression-done-registration-20260706-0313.md`。
 
 ## 6. 范围声明
 

@@ -1,6 +1,10 @@
+---
+baseline_commit: ff2c55043a22ccad9d5dafa7212243cb8c28e65c
+---
+
 # Story 1-5: SuperInterviewerRuntime.handle_raw_command 完整闭环集成
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -24,25 +28,25 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：定义 `SuperInterviewerRuntime` 类骨架与全部 8 个方法签名（AC: 10）
-  - [ ] 1.1 `handle_raw_command(raw: RawCommand) -> CliViewModel`
-  - [ ] 1.2 `route_command(raw: RawCommand) -> SessionCommand`（内部委托 Story 1-2 的 `CommandRouter.route_command`）
-  - [ ] 1.3 `evaluate_state(command: SessionCommand) -> StateDecision`（内部委托 Story 1-1 的 `StateGuard.evaluate`，需先读取当前 `SessionState`）
-  - [ ] 1.4 `build_context(command: SessionCommand) -> ContextPack`（内部委托 Story 5-2 的 `ContextPackBuilder.build`）
-  - [ ] 1.5 `run_agent_task(task: AgentTask) -> AgentDraft`（内部委托 Story 3-1~3-5 的 fake/real `AgentHarness.run`）
-  - [ ] 1.6 `review_draft(draft: AgentDraft) -> ReviewResult`（内部委托 Story 3-5 的 `ReviewerHarness.review`）
-  - [ ] 1.7 `commit_domain_event(event: DomainEvent) -> SessionState`（内部委托 Story 1-4 的实现，不重新实现）
-  - [ ] 1.8 `rebuild_state(session_id: str) -> SessionState`（内部委托 Story 2-2 的 `WorkspaceStore.rebuild_state`）
-- [ ] Task 2：实现 `handle_raw_command` 的 10 步编排（AC: 1, 2, 3, 4, 5, 6, 7, 9, 11）
-  - [ ] 2.1 实现 Blocked/ReadOnly 短路分支
-  - [ ] 2.2 实现 Allowed 分支的完整 6 步链路
-  - [ ] 2.3 实现 RuntimeValidationGate 初检 -> Reviewer 审查的顺序（不可颠倒）
-  - [ ] 2.4 实现 retryable_error 的有限重试（最多 1 次）
-  - [ ] 2.5 实现 CliViewModel 渲染（不含禁止字段）
-- [ ] Task 3：搭建 fake Agent Harness / fake ReviewerHarness（AC: 8）
-  - [ ] 3.1 若 Story 3-1~3-5 已产出 fake harness，直接复用；否则本 Story 需自行搭建最小 fake（只为跑通闭环测试，不替代 EPIC 3 的正式产出）
-- [ ] Task 4：编写集成测试覆盖"创建会话->提交回答->生成点评"闭环（AC: 8）
-- [ ] Task 5：编写单元测试覆盖 AC 1-7, 9, 10, 11（AC: 全部）
+- [x] Task 1：定义 `SuperInterviewerRuntime` 类骨架与全部 8 个方法签名（AC: 10）
+  - [x] 1.1 `handle_raw_command(raw: RawCommand) -> CliViewModel`
+  - [x] 1.2 `route_command(raw: RawCommand) -> SessionCommand`（内部委托 Story 1-2 的 `CommandRouter.route_command`）
+  - [x] 1.3 `evaluate_state(command: SessionCommand) -> StateDecision`（内部委托 Story 1-1 的 `StateGuard.evaluate`，需先读取当前 `SessionState`）
+  - [x] 1.4 `build_context(command: SessionCommand) -> ContextPack`（内部委托 Story 5-2 的 `ContextPackBuilder.build`）
+  - [x] 1.5 `run_agent_task(task: AgentTask) -> AgentDraft`（内部委托 Story 3-1~3-5 的 fake/real `AgentHarness.run`）
+  - [x] 1.6 `review_draft(draft: AgentDraft) -> ReviewResult`（内部委托 Story 3-5 的 `ReviewerHarness.review`）
+  - [x] 1.7 `commit_domain_event(event: DomainEvent) -> SessionState`（内部委托 Story 1-4 的实现，不重新实现）
+  - [x] 1.8 `rebuild_state(session_id: str) -> SessionState`（内部委托 Story 2-2 的 `WorkspaceStore.rebuild_state`）
+- [x] Task 2：实现 `handle_raw_command` 的 10 步编排（AC: 1, 2, 3, 4, 5, 6, 7, 9, 11）
+  - [x] 2.1 实现 Blocked/ReadOnly 短路分支
+  - [x] 2.2 实现 Allowed 分支的完整 6 步链路
+  - [x] 2.3 实现 RuntimeValidationGate 初检 -> Reviewer 审查的顺序（不可颠倒）
+  - [x] 2.4 实现 retryable_error 的有限重试（最多 1 次）
+  - [x] 2.5 实现 CliViewModel 渲染（不含禁止字段）
+- [x] Task 3：搭建 fake Agent Harness / fake ReviewerHarness（AC: 8）
+  - [x] 3.1 若 Story 3-1~3-5 已产出 fake harness，直接复用；否则本 Story 需自行搭建最小 fake（只为跑通闭环测试，不替代 EPIC 3 的正式产出）
+- [x] Task 4：编写集成测试覆盖"创建会话->提交回答->生成点评"闭环（AC: 8）
+- [x] Task 5：编写单元测试覆盖 AC 1-7, 9, 10, 11（AC: 全部）
 
 ## Dev Notes（开发说明）
 
@@ -250,20 +254,86 @@ superinterviewer/
 
 说明：参考质量基准文件 `_bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/stories/E-01/E-01_story.md` 在当前工作区中不存在，改为严格对齐同批已存在的 `2-1-event-store-append.md`、`0-5-tool-request-result-schema.md` 以及本组 `1-1`~`1-4` 四份 Story 的章节结构与引用格式作为质量基准。本 Story 依赖面最广，因此在"全部上游依赖的接口签名"一节中逐一列出方法签名而非笼统引用，以防止开发代理误实现或重复实现已有能力。
 
+## Change Log（变更日志）
+
+- 2026-07-04 01:14：实现 `SuperInterviewerRuntime` 完整闭环、临时 fake Agent/Reviewer harness、闭环/边界测试，并将 Story 状态推进到 `review`。
+- 2026-07-04 01:45：依据复审报告 `PASS`、`Done Eligibility=YES`、`Allowed Status Transition=review -> done` 完成状态登记，将 Story 状态从 `review` 更新为 `done`。
+- 2026-07-06 03:13：依据 real EventStore regression 最终审计 `APPROVE_STATUS_REGISTRATION` 和 HEAD `35cfb45` 完成收尾登记；Story 状态保持 `done`，完成依据升级为真实 `WorkspaceStore` 闭环通过。
+
 ## Dev Agent Record（开发代理记录）
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
+
+### Conditional Preflight Triage（条件预检分流）
+
+- Preflight Verdict：`GO`
+- P0：无
+- P1：
+  - `P1-1`：`command_role` token 命名漂移。分类：`IN_SCOPE_FOR_DEV`。处理：以已 `done` 的 1-1/1-2 真实实现为准，使用 `submit_answer_candidate`、`read_only_menu`、`finish_intent`、`exit_or_resume_display` 等实际 token，不反向修改上游。
+  - `P1-2`：`commit_domain_event` 签名差异。分类：`IN_SCOPE_FOR_DEV`。处理：以已 `done` 的 1-4 真实实现为准，通过 `CommitRequest` 和 `accepted_review_id` 调用，不反向修改上游。
+- P2：无
+- Story Issue IDs：`PHASE-ISSUE-001`
+- `PHASE-ISSUE-001`：分类：`DEFERRED_NON_BLOCKING`。这是 done registration 阶段门禁，本 Story 目标是 `review`，不阻塞当前实现；本次未修改台账文件。
+- 阻塞类分类：`BLOCKED_PRODUCT_DECISION_REQUIRED`、`BLOCKED_SCOPE_EXPANSION_REQUIRED`、`BLOCKED_DEPENDENCY_APPROVAL_REQUIRED` 均为空。
+
+### Issue Handling Summary（问题处理摘要）
+
+- `P1-1` 已闭环：Runtime 只消费 1-2 已落地的 `SessionCommand` 字段和真实 `command_role` token，测试覆盖 allowed、read-only、blocked 路径。
+- `P1-2` 已闭环：Runtime 通过 1-4 的 `CommitRequest` 调用 `commit_domain_event`，不直接调用 `WorkspaceStore.append_event`。
+- `PHASE-ISSUE-001` 未在本 Story 中改台账；建议保留为流程门禁，后续 `review -> done` 状态登记时按最新 review/re-review 证据处理。
+- 未处理其他 Story 的台账问题，未顺手修复无关 P2。
+
+### Real EventStore Regression Closeout（真实事件存储回归收尾）
+
+- 登记范围：`status-registration-only / closeout`。
+- Git preflight：`git rev-parse HEAD` 为 `35cfb452491cc56f0c9d2c61f24c3a0a43ca5f5d`；`git status --short -- superinterviewer tests` 为空。
+- Before/After：Story 正文、`sprint-status.yaml`、`story-index.md` 中 `1-5-runtime-full-closed-loop` 均为 `done -> done`；本次不是重新推进代码状态，而是把完成依据同步为 real EventStore regression closeout。
+- 审计依据：最新执行后审计结论 `APPROVE_STATUS_REGISTRATION`；`.omo/evidence/review-work-final-report.md` 为 `Overall Verdict: PASSED`；`.omo/evidence/review-work-final-head-lane-1-goal-constraint.md`、`lane-2-qa-execution.md`、`lane-3-code-quality-rerun.md`、`lane-4-security.md`、`lane-5-context-scope.md` 均为 `PASS` 且 `blocking_issues: None`。
+- Evidence 依据：`.omo/evidence/task-1-1-5-real-eventstore-regression.txt` 至 `.omo/evidence/task-9-1-5-real-eventstore-regression.txt`，以及 `.omo/evidence/f1-1-5-real-eventstore-regression-plan-compliance.md` 至 `.omo/evidence/f4-1-5-real-eventstore-regression-scope-fidelity.md`。
+- 验证摘要：80 focused tests OK；198 full tests OK；`contracts validate ok=true`；`compileall PASS`；real EventStore T9 5 tests OK；`git diff --check PASS`。后续 final-head lane 证据把 focused regression 扩展为 82 tests OK，仍为通过。
+- Scope fidelity：未触碰 `superinterviewer/contracts/events.schema.json`、`superinterviewer/runtime/command_router.py`、`superinterviewer/context/*`、`superinterviewer/skills/*`、CLI/UI、3-1~3-4 real harness。
+- P2 Disposition：`3-5 P2-1` / `P2-2` / `P2-3` 已随 1-5 real EventStore regression resolved；`O1` / `O2` / `O3` 是非阻塞观察，不作为本次状态登记 blocker。
+- Dirty worktree 分类：全局 `_bmad-output` dirty 投影属于 pre-existing；本次登记不回滚、不混入产品代码。
 
 ### Debug Log References
 
-待实现时填写
+- 红灯：`python -B -m unittest tests.test_runtime_full_closed_loop -q`，失败原因为 `ModuleNotFoundError: No module named 'superinterviewer.agents'`，证明缺少本 Story 产物。
+- 绿灯：`python -B -m unittest tests.test_runtime_full_closed_loop -q`，结果：`Ran 6 tests ... OK`。
+- 相关回归：`python -B -m unittest tests.test_state_guard tests.test_command_router tests.test_runtime_validation_gate tests.test_commit_domain_event tests.test_runtime_full_closed_loop -q`，结果：`Ran 41 tests ... OK`。
+- 全量回归：`python -B -m unittest discover -q`，结果：`Ran 100 tests ... OK`。
+- 语法检查：`python -B -m compileall superinterviewer tests -q`，结果：通过。
+- 合同 fixture 校验：`python superinterviewer\contracts\validate.py`，结果：`"ok": true`。
+- 禁用模式扫描：`rg -n "Any|type: ignore|pyright: ignore|except Exception|except BaseException|import asyncio|pandas|cast\(|# noqa|ValueError\(" superinterviewer/runtime/runtime.py superinterviewer/agents/fake_harness.py tests/test_runtime_full_closed_loop.py`，结果：无命中。
+- Whitespace 检查：`git diff --check -- superinterviewer/runtime/runtime.py superinterviewer/agents/fake_harness.py tests/test_runtime_full_closed_loop.py _bmad-output/implementation-artifacts/stories/1-5-runtime-full-closed-loop.md _bmad-output/implementation-artifacts/sprint-status.yaml`，结果：通过；Git 提示 Story 和 sprint 文件后续可能 CRLF 转换。
+- LSP 诊断：尝试调用 `mcp__lsp.diagnostics`，结果为 `Transport closed`，因此以 unittest、compileall、contract validate、rg 扫描替代。
 
 ### Completion Notes List
 
-待实现时填写
+- 新增 `SuperInterviewerRuntime`，串联 `handle_raw_command`、`route_command`、`evaluate_state`、`build_context`、`run_agent_task`、`review_draft`、`commit_domain_event`、`rebuild_state` 八个入口。
+- `CommandRouter`、`StateGuard`、`RuntimeValidationGate`、`commit_domain_event` 均通过公开接口委托调用，未重写 1-1~1-4 内部逻辑。
+- `blocked` 与 `read_only` 决策会短路，不触发 context、agent、reviewer 或 commit。
+- allowed 链路按 `context -> agent -> validation gate -> reviewer -> accepted commit -> view model` 编排；`retryable_error` 最多重试 1 次，`blocking_error` 不提交。
+- `RuntimeValidationGate.validate_agent_draft` 在 Reviewer 前执行，能拒绝含禁止字段的 `AgentDraft`。
+- accepted 后通过 Story 1-4 的 `commit_domain_event(CommitRequest(...))` 提交，不直接调用 `append_event`。
+- 新增临时 fake Agent/Reviewer harness，仅用于本 Story 集成测试；后续 3-1~3-5 落地后替换或复用。
+- Runtime 不生成题目、点评、报告等自然语言正文；视图只搬运 source refs、状态、token 与 fake/real Agent 输出。
+- 未新增依赖；未修改 `state_guard.py`、`command_router.py`、`validation_gate.py`、`commit.py` 的内部实现；未修改台账文件。
+- `runtime.py` 当前处于 250 pure LOC 的 warning band；若后续授权，可拆出 helper 模块继续压缩，但本 Story 未扩大产品文件范围。
+- 状态登记：复审报告 `_bmad-output/implementation-artifacts/audits/code-review/1-5-runtime-full-closed-loop-review-20260704-0132.md` 为 `PASS` / `Done Eligibility=YES` / `review -> done`，无 P0/P1；本次仅同步 Story、sprint-status、story-index 与状态登记报告，未修改产品代码或测试。
+- Real EventStore regression 收尾登记：HEAD `35cfb45` 的 final-head review-work lanes 均为 `PASS`，最新执行后审计结论为 `APPROVE_STATUS_REGISTRATION`；本次仅同步 Story、sprint-status、story-index 与状态登记报告，未修改产品代码、测试、contracts、runtime、storage、agents、context、skills、CLI/UI。
+
+### Suggested Ledger Status Changes（建议台账状态变更）
+
+- `PHASE-ISSUE-001`：建议状态为 `DEFERRED` 或保持 `OPEN` 作为 process gate；后续 `review -> done` 状态登记必须引用最新 review/re-review 证据和 `Done Eligibility=YES`。
 
 ### File List
 
-待实现时填写
+- `_bmad-output/implementation-artifacts/stories/1-5-runtime-full-closed-loop.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/implementation-artifacts/stories/story-index.md`
+- `_bmad-output/implementation-artifacts/audits/status/1-5-real-eventstore-regression-done-registration-20260706-0313.md`
+- `superinterviewer/runtime/runtime.py`
+- `superinterviewer/agents/fake_harness.py`
+- `tests/test_runtime_full_closed_loop.py`
