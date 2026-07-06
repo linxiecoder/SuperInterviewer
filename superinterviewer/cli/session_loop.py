@@ -1,17 +1,23 @@
 from __future__ import annotations
 
-from typing import Protocol
+from typing import TextIO
 
-from superinterviewer.cli.fake_runtime import CliViewModel, handle_raw_command
-from superinterviewer.cli.parser import RawCommand, parse_raw_command
+from superinterviewer.cli.parser import parse_raw_command
 from superinterviewer.cli.renderer import render_menu
+from superinterviewer.runtime.runtime import SuperInterviewerRuntime
 
 
-class RuntimeHandler(Protocol):
-    def __call__(self, raw: RawCommand) -> CliViewModel: ...
-
-
-def run_cli_step(raw_text: str, *, submit_answer: bool = False, runtime: RuntimeHandler = handle_raw_command) -> str:
-    """Temporary 7-1 smoke driver; 7-2 swaps the runtime dependency only."""
+def run_cli_step(raw_text: str, *, runtime: SuperInterviewerRuntime, submit_answer: bool = False) -> str:
+    """Render one parsed CLI command through the real runtime boundary."""
     raw_command = parse_raw_command(raw_text, submit_answer=submit_answer)
-    return render_menu(runtime(raw_command))
+    return render_menu(runtime.handle_raw_command(raw_command))
+
+
+def run_session_loop(runtime: SuperInterviewerRuntime, *, input_stream: TextIO, output_stream: TextIO) -> None:
+    """Read commands until /exit and render each real runtime response."""
+    for raw_line in input_stream:
+        raw_text = raw_line.rstrip("\n")
+        output_stream.write(run_cli_step(raw_text, runtime=runtime))
+        output_stream.write("\n")
+        if raw_text.strip().lower() == "/exit":
+            return

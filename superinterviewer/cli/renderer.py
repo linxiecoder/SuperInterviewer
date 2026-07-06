@@ -50,7 +50,7 @@ def render_menu(view: CliViewModel) -> str:
     match lifecycle_state:
         case None:
             lines.append("- 开始新模拟")
-            _append_actions(lines, ("view_history", "view_story_library", "exit"), actions, {"view_history": "继续进行中的历史模拟", **DEFAULT_ACTION_LABELS})
+            _append_actions(lines, ("view_history", "view_story_library", "exit"), actions, {**DEFAULT_ACTION_LABELS, "view_history": "继续进行中的历史模拟"})
         case "in_progress":
             _append_current_question(lines, view)
             _append_feedback(lines, view)
@@ -135,7 +135,11 @@ def _actions_by_name(view: CliViewModel) -> dict[str, JsonObject]:
 def _action_label(action: JsonObject | None, fallback: str) -> str:
     if action is None:
         return fallback
-    return _string_or_none(action.get("label"), "allowed_actions.label") or fallback
+    label = _string_or_none(action.get("label"), "allowed_actions.label")
+    action_name = _string_or_none(action.get("action"), "allowed_actions.action")
+    if label is None or label == action_name:
+        return fallback
+    return label
 
 
 def _action_reason(action: JsonObject | None) -> str | None:

@@ -8,7 +8,6 @@ from typing import Final
 from superinterviewer.cli.fake_runtime import SAMPLE_VIEW_MODELS, SampleName, handle_raw_command, sample_view_model
 from superinterviewer.cli.parser import JsonObject, ParseError, RawCommand, RawIntent, parse_raw_command
 from superinterviewer.cli.renderer import RenderError, render_menu
-from superinterviewer.cli.session_loop import run_cli_step
 from superinterviewer.contracts.cli_view_model_validate import validate_cli_view_model
 
 
@@ -16,7 +15,6 @@ ROOT: Final = Path(__file__).resolve().parents[1]
 CLI_DIR: Final = ROOT / "superinterviewer" / "cli"
 FORBIDDEN_RAW_FIELDS: Final = {"event_type", "state_change", "lifecycle_state"}
 FORBIDDEN_IMPORTS: Final = (
-    "superinterviewer.runtime",
     "superinterviewer.storage",
     "superinterviewer.agents",
     "superinterviewer.tools",
@@ -219,7 +217,10 @@ class CliSmokeTests(unittest.TestCase):
         ]
 
         # When
-        outputs = [run_cli_step(raw_text, submit_answer=submit_answer) for raw_text, submit_answer in steps]
+        outputs = [
+            render_menu(handle_raw_command(parse_raw_command(raw_text, submit_answer=submit_answer)))
+            for raw_text, submit_answer in steps
+        ]
 
         # Then
         self.assertIn("回到当前问题", outputs[0])
@@ -235,6 +236,8 @@ class CliBoundaryTests(unittest.TestCase):
 
         # Then
         for name, source in sources.items():
+            if name != "session_loop.py":
+                self.assertNotIn("superinterviewer.runtime", source, msg=f"{name} imports runtime")
             for forbidden_import in FORBIDDEN_IMPORTS:
                 self.assertNotIn(forbidden_import, source, msg=f"{name} imports {forbidden_import}")
             self.assertNotIn("append_event", source, msg=name)
