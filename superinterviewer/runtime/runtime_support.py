@@ -150,6 +150,28 @@ def _actions(decision: StateDecision) -> list[JsonObject]:
     raise RuntimeConfigurationError(f"unsupported state decision: {decision}")
 
 
+def _menu_actions(lifecycle_state: str | None, blocking_issue: str | None) -> list[JsonObject]:
+    if blocking_issue == "fact_conflict":
+        return _named_actions(("handle_conflict", "view_evidence", "end_session"))
+    match lifecycle_state:  # noqa: MATCH_OK
+        case None:
+            return _named_actions(("view_history", "view_story_library", "exit"))
+        case "in_progress":
+            return _named_actions(
+                ("answer", "follow_up", "repeat_answer", "select_coverage", "end_session", "exit")
+            )
+        case "pending_report":
+            return _named_actions(("view_history", "generate_report", "exit"))
+        case "completed":
+            return _named_actions(("view_report", "deposit_story", "view_story_library", "exit"))
+        case _:
+            raise RuntimeConfigurationError(f"unsupported lifecycle_state for menu: {lifecycle_state}")
+
+
+def _named_actions(action_names: tuple[str, ...]) -> list[JsonObject]:
+    return [{"action": action_name, "label": action_name, "reason": None} for action_name in action_names]
+
+
 def _next(decision: StateDecision) -> list[JsonObject]:
     if decision is StateDecision.ALLOWED:
         return [{"action": "follow_up", "reason": "runtime_allowed"}]

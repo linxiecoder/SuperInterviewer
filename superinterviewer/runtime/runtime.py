@@ -27,6 +27,7 @@ from superinterviewer.runtime.runtime_support import (
     _feedback,
     _feedback_payload,
     _items,
+    _menu_actions,
     _next,
     _obj,
     _report_payload,
@@ -311,7 +312,12 @@ class SuperInterviewerRuntime:
         refs: list[JsonValue] = _items(draft, "source_refs") if draft is not None else []
         story_summary: JsonObject = {"candidate_count": 0, "unreviewed_card_count": 0, "card_paths": []}
         allowed_actions: list[JsonValue] = []
-        for action in _actions(decision):
+        source_actions = (
+            _menu_actions(state.lifecycle_state, state.blocking_issue)
+            if self._command()["command_role"] == "read_only_menu"
+            else _actions(decision)
+        )
+        for action in source_actions:
             allowed_actions.append(dict(action))
         feedback_summary: JsonObject = dict(_feedback(draft, refs))
         next_actions: list[JsonValue] = []
