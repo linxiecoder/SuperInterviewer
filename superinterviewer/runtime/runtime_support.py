@@ -112,6 +112,18 @@ def _conflict_payload(content: JsonObject, review_id: str) -> JsonObject:
     }
 
 
+def _conflict_detected_payload(content: JsonObject, draft_id: str, review_id: str) -> JsonObject:
+    first_conflict = _first_object(_items(content, "conflicts"))
+    return {
+        "conflict_id": _string(first_conflict, "conflict_id", _string(content, "conflict_id", f"conflict_{uuid4().hex}")),
+        "evidence": _conflict_evidence(content, first_conflict),
+        "options": _conflict_options(content, first_conflict),
+        "impact_summary": _string(first_conflict, "impact_summary", _string(content, "impact_summary", "runtime_conflict_detected")),
+        "draft_id": draft_id,
+        "review_id": review_id,
+    }
+
+
 def _report_payload(content: JsonObject, draft_id: str, review_id: str, session_id: str) -> JsonObject:
     return {
         "report_id": _string(content, "report_id", f"report_{uuid4().hex}"),
@@ -170,6 +182,31 @@ def _items(data: JsonObject, field: str) -> list[JsonValue]:
     if isinstance(value, list):
         return value
     return []
+
+
+def _first_object(items: list[JsonValue]) -> JsonObject:
+    for item in items:
+        if isinstance(item, dict):
+            return item
+    return {}
+
+
+def _conflict_evidence(content: JsonObject, conflict: JsonObject) -> list[JsonValue]:
+    evidence = _items(conflict, "evidence")
+    if evidence:
+        return evidence
+    collected: list[JsonValue] = []
+    for item in _items(content, "conflict_items"):
+        item_object = item if isinstance(item, dict) else {}
+        collected.extend(_items(item_object, "evidence_refs"))
+    return collected
+
+
+def _conflict_options(content: JsonObject, conflict: JsonObject) -> list[JsonValue]:
+    options = _items(conflict, "options")
+    if options:
+        return options
+    return _items(content, "resolution_options")
 
 
 def _value(data: JsonObject, field: str, fallback: JsonValue) -> JsonValue:
