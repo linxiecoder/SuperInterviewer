@@ -11,11 +11,11 @@
 | Story 总数 | 40 |
 | EPIC 数 | 8（E-00 ~ E-07） |
 | Status = ready-for-dev | 11 |
-| Status = done | 26（`0-1` 至 `0-8`、`1-1` 至 `1-5`、`1-5-runtime-gap-repair`、`2-1` 至 `2-2`、`3-1` 至 `3-5`、`5-1` 至 `5-2`、`6-1` 至 `6-2`、`7-1`） |
+| Status = done | 27（`0-1` 至 `0-8`、`1-1` 至 `1-5`、`1-5-runtime-gap-repair`、`1-5-menu-actions-repair`、`2-1` 至 `2-2`、`3-1` 至 `3-5`、`5-1` 至 `5-2`、`6-1` 至 `6-2`、`7-1`） |
 | Status = blocked | 1（`3-8-real-model-harness-integration`） |
-| Status = review | 2（`1-5-menu-actions-repair`、`7-2-session-interaction-loop-integration`） |
+| Status = review | 1（`7-2-session-interaction-loop-integration`） |
 | 生成日期 | 2026-07-02 |
-| Sprint 状态文件 | `_bmad-output/implementation-artifacts/sprint-status.yaml`（本次已同步 `1-5-menu-actions-repair` 归属剥离；状态为 `review`） |
+| Sprint 状态文件 | `_bmad-output/implementation-artifacts/sprint-status.yaml`（本次已同步 `1-5-menu-actions-repair` 归属剥离与 `review -> done` 登记） |
 
 **execution_graph.md 粒度提示核对**：`epics_and_stories/execution_graph.md` 第 279-291 行 "STORY GRANULARITY NOTE" 建议拆分为约 25-35 个 Story。当前清单为 40 个，超出建议上限 5 个，原因见 `sprint-status.yaml` 文件头注释，概括如下（均为用户硬性指令或后续审计归属要求，不可再压缩）：
 
@@ -42,7 +42,7 @@
 | `1-4-commit-domain-event` | commit_domain_event 唯一状态提交入口 | E-01 | CONTROL_PLANE | `0-2`、`0-3`、`1-1` | done | 否（已完成） | — |
 | `1-5-runtime-full-closed-loop` | SuperInterviewerRuntime.handle_raw_command 完整闭环集成 | E-01 | CONTROL_PLANE | `1-1`~`1-4`、`2-1`、`2-2`、`5-2`、`6-1`、`6-2`、`3-1`~`3-5` | done | 否（已完成） | — |
 | `1-5-runtime-gap-repair` | Runtime 缺口补齐（conflict_detected 编排 + 无活跃模拟只读视图，解除 7-2 阻塞） | E-01 | CONTROL_PLANE | `1-5`、`1-1`~`1-4`、`2-2`、`5-1`、`3-1`~`3-5` | done | 否（已完成） | — |
-| `1-5-menu-actions-repair` | Runtime `/menu allowed_actions` 状态级菜单修复（7-2 NF-1 归属剥离 follow-up） | E-01 | CONTROL_PLANE | `1-5`、`1-5-runtime-gap-repair` | review | 否（等待独立 review） | — |
+| `1-5-menu-actions-repair` | Runtime `/menu allowed_actions` 状态级菜单修复（7-2 NF-1 归属剥离 follow-up） | E-01 | CONTROL_PLANE | `1-5`、`1-5-runtime-gap-repair` | done | 否（已完成） | — |
 | `2-1-event-store-append` | EventStore append-only 事件追加 | E-02 Event Sourcing System | MEMORY_LAYER | `0-2`、`0-3` | done | 否（已完成） | — |
 | `2-2-event-store-replay-rebuild` | EventStore replay 重放与 state.json 重建 | E-02 | MEMORY_LAYER | `2-1` | done | 否（已完成） | — |
 | `3-1-planner-agent-fake-harness` | PlannerAgent fake harness（考点覆盖计划草稿） | E-03 Agent Execution Layer | EXECUTION | `5-2`、`6-1` | done | 否（已完成） | — |
@@ -116,10 +116,10 @@
 
 ## 5. sprint-status.yaml 一致性核对
 
-本次状态登记已核对并同步 `_bmad-output/implementation-artifacts/sprint-status.yaml` 与本索引中 `0-6-skill-contract-schema`、`0-7-review-result-schema`、`0-8-cli-view-model-schema`、`1-1-state-guard`、`1-2-command-router`、`1-3-runtime-validation-gate`、`1-4-commit-domain-event`、`1-5-runtime-full-closed-loop`、`2-1-event-store-append`、`2-2-event-store-replay-rebuild`、`3-1-planner-agent-fake-harness`、`3-2-writer-agent-fake-harness`、`3-3-evaluator-agent-fake-harness`、`3-4-conflict-agent-fake-harness`、`3-5-reviewer-agent-fake-harness`、`5-1-memory-read-adapter`、`5-2-context-pack-builder`、`6-1-skill-loader-and-enforcement`、`6-2-reviewer-requirement-fixtures`、`7-1-cli-shell-fake-runtime` 的状态：
-- 11 个 Story 为 `ready-for-dev`，26 个（`0-1` 至 `0-8`、`1-1` 至 `1-5`、`1-5-runtime-gap-repair`、`2-1` 至 `2-2`、`3-1` 至 `3-5`、`5-1` 至 `5-2`、`6-1` 至 `6-2`、`7-1`）为 `done`，1 个（`3-8`）为 `blocked`，2 个（`1-5-menu-actions-repair`、`7-2-session-interaction-loop-integration`）为 `review`。
+本次状态登记已核对并同步 `_bmad-output/implementation-artifacts/sprint-status.yaml` 与本索引中 `0-6-skill-contract-schema`、`0-7-review-result-schema`、`0-8-cli-view-model-schema`、`1-1-state-guard`、`1-2-command-router`、`1-3-runtime-validation-gate`、`1-4-commit-domain-event`、`1-5-runtime-full-closed-loop`、`2-1-event-store-append`、`2-2-event-store-replay-rebuild`、`3-1-planner-agent-fake-harness`、`3-2-writer-agent-fake-harness`、`3-3-evaluator-agent-fake-harness`、`3-4-conflict-agent-fake-harness`、`3-5-reviewer-agent-fake-harness`、`5-1-memory-read-adapter`、`5-2-context-pack-builder`、`6-1-skill-loader-and-enforcement`、`6-2-reviewer-requirement-fixtures`、`7-1-cli-shell-fake-runtime`、`1-5-menu-actions-repair` 的状态：
+- 11 个 Story 为 `ready-for-dev`，27 个（`0-1` 至 `0-8`、`1-1` 至 `1-5`、`1-5-runtime-gap-repair`、`1-5-menu-actions-repair`、`2-1` 至 `2-2`、`3-1` 至 `3-5`、`5-1` 至 `5-2`、`6-1` 至 `6-2`、`7-1`）为 `done`，1 个（`3-8`）为 `blocked`，1 个（`7-2-session-interaction-loop-integration`）为 `review`。
 - 全部 8 个 `epic-*` 汇总状态为 `in-progress`（因为每个 EPIC 下至少已有一个 Story 达到 `ready-for-dev`）。
-- `0-6-skill-contract-schema`、`0-7-review-result-schema`、`0-8-cli-view-model-schema`、`1-1-state-guard`、`1-2-command-router`、`1-3-runtime-validation-gate`、`1-4-commit-domain-event`、`1-5-runtime-full-closed-loop`、`2-1-event-store-append`、`2-2-event-store-replay-rebuild`、`3-1-planner-agent-fake-harness`、`3-2-writer-agent-fake-harness`、`3-3-evaluator-agent-fake-harness`、`3-4-conflict-agent-fake-harness`、`3-5-reviewer-agent-fake-harness`、`5-1-memory-read-adapter`、`5-2-context-pack-builder`、`6-1-skill-loader-and-enforcement`、`6-2-reviewer-requirement-fixtures`、`7-1-cli-shell-fake-runtime` 已完成 `review -> done` 状态登记；本次未启动、预检或推进下一个 Story。
+- `0-6-skill-contract-schema`、`0-7-review-result-schema`、`0-8-cli-view-model-schema`、`1-1-state-guard`、`1-2-command-router`、`1-3-runtime-validation-gate`、`1-4-commit-domain-event`、`1-5-runtime-full-closed-loop`、`2-1-event-store-append`、`2-2-event-store-replay-rebuild`、`3-1-planner-agent-fake-harness`、`3-2-writer-agent-fake-harness`、`3-3-evaluator-agent-fake-harness`、`3-4-conflict-agent-fake-harness`、`3-5-reviewer-agent-fake-harness`、`5-1-memory-read-adapter`、`5-2-context-pack-builder`、`6-1-skill-loader-and-enforcement`、`6-2-reviewer-requirement-fixtures`、`7-1-cli-shell-fake-runtime`、`1-5-menu-actions-repair` 已完成 `review -> done` 状态登记；本次未启动、预检或推进下一个 Story。
 - 2026-07-06 03:13 real EventStore regression closeout：`1-5-runtime-full-closed-loop` 已在 HEAD `35cfb45` 通过最新执行后审计 `APPROVE_STATUS_REGISTRATION`；Story / sprint / index 状态为 `done -> done`，完成依据同步到 `_bmad-output/implementation-artifacts/audits/status/1-5-real-eventstore-regression-done-registration-20260706-0313.md`。
 
 ## 6. 范围声明

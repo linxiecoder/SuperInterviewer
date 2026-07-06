@@ -4,7 +4,7 @@ baseline_commit: cd2406c54f79506e7755e90b6ee36398391d8549
 
 # Story 1-5: Menu Actions Repair（Runtime /menu allowed_actions 收尾修复）
 
-Status: review
+Status: done
 
 > **背景与来源**：7-2 P2 修复后，最新复审结论（用户提供）新增 P1 `NF-1` / `SCOPE_VIOLATION_RUNTIME_MODIFICATION`：`superinterviewer/runtime/runtime.py`、`superinterviewer/runtime/runtime_support.py` 中的 `/menu allowed_actions` 修复逻辑正确，但违反 `7-2-session-interaction-loop-integration` Dev Notes 的“不得修改 runtime.py”边界。按“路径 1：归属剥离”，该 Runtime 层修复保留功能行为，但归属到本 1-5 follow-up；7-2 只保留 CLI/session loop 与集成测试范围内的改动。
 
@@ -69,11 +69,14 @@ Codex GPT-5
 
 - `_bmad-output/implementation-artifacts/stories/1-5-menu-actions-repair.md`
 - `_bmad-output/implementation-artifacts/audits/fixes/7-2-nf-1-ownership-split-20260706-2248.md`
+- `_bmad-output/implementation-artifacts/audits/code-review/1-5-menu-actions-repair-review-20260707-0034.md`
 - `_bmad-output/implementation-artifacts/sprint-status.yaml`
 - `_bmad-output/implementation-artifacts/stories/story-index.md`
 - `superinterviewer/runtime/runtime.py`
 - `superinterviewer/runtime/runtime_support.py`
+- `_bmad-output/implementation-artifacts/audits/status/1-5-menu-actions-repair-done-registration-20260707-0034.md`
 
 ### Change Log
 
 - 2026-07-06：新增 1-5 follow-up `1-5-menu-actions-repair`，承接 7-2 NF-1 中 runtime `/menu allowed_actions` 修复的代码归属；状态设为 `review`，等待独立 review。
+- 2026-07-07：独立 code-review `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done`（`_bmad-output/implementation-artifacts/audits/code-review/1-5-menu-actions-repair-review-20260707-0034.md`）；代码提交 `6d41024`；状态 `review -> done`，`PHASE-ISSUE-001` 保持 `OPEN`。

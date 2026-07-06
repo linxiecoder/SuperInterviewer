@@ -21,7 +21,7 @@
 #
 # 命名规则：{epic_num}-{story_num}-{slug}，epic_num 对应 E-00 ~ E-07（去掉前缀 "E-"）。
 
-last_updated: "2026-07-06 22:48"
+last_updated: "2026-07-07 00:34"
 
 development_status:
   # ===== EPIC 0: Contract Bootstrap（契约引导层，CONTRACT_LAYER） =====
@@ -43,7 +43,7 @@ development_status:
   1-4-commit-domain-event: done
   1-5-runtime-full-closed-loop: done
   1-5-runtime-gap-repair: done  # follow-up：补齐 7-2 发现的两个 Runtime 缺口（conflict_detected 编排 + 无活跃模拟只读视图），不回滚 1-5 done
-  1-5-menu-actions-repair: review  # follow-up：承接 7-2 NF-1 归属剥离的 Runtime /menu allowed_actions 修复，不回滚 1-5 done
+  1-5-menu-actions-repair: done  # follow-up：承接 7-2 NF-1 归属剥离的 Runtime /menu allowed_actions 修复，不回滚 1-5 done
 
   # ===== EPIC 2: Event Sourcing System（事件溯源系统，MEMORY_LAYER） =====
   epic-2: in-progress
