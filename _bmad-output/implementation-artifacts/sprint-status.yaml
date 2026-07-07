@@ -10,18 +10,19 @@
 #
 # 本文件由 bmad-create-story 批量生成模式创建。
 # 派生来源：epics_v2-1.md（EPIC 定义与执行顺序）+ execution_graph.md（STORY GRANULARITY NOTE 与依赖 DAG）。
-# 粒度说明：execution_graph.md 建议 "约 25-35 个" Story；本清单当前为 40 个。
+# 粒度说明：execution_graph.md 建议 "约 25-35 个" Story；本清单当前为 41 个。
 #   超出上限的原因（不可再压缩，均为用户硬性要求或后续审计归属要求）：
 #   1) E-00 Contract Bootstrap 按 execution_graph.md STORY GRANULARITY NOTE 拆为 8 个 schema/fixture Story（不可合并）。
 #   2) 7 个内置 Skill 内容定义（coverage_plan_v1 等）按用户指令必须各自独立成 Story。
 #   3) E-03 real model 接入按用户指令必须存在独立、明确标记阻塞的 Story（3-8）。
 #   4) Runtime 层缺口与归属剥离分别作为 `1-5-runtime-gap-repair`、`1-5-menu-actions-repair` follow-up 单独跟踪。
-#   以上类别已占 18 个 Story，其余 Runtime/EventStore/Memory/Skill 框架/Agent fake harness/Tool/CLI
-#   按依赖图和单一控制边界原则拆分后共 22 个，总计 40 个。
+#   5) EPIC 7 用户可见 CLI 闭环缺口（无可启动入口、无终端多行回答提交模式）作为 `7-3-cli-entrypoint-and-answer-submit-mode` follow-up 单独跟踪（不回滚 7-1/7-2 done，不解决 fake 内容）。
+#   以上类别已占 19 个 Story，其余 Runtime/EventStore/Memory/Skill 框架/Agent fake harness/Tool/CLI
+#   按依赖图和单一控制边界原则拆分后共 22 个，总计 41 个。
 #
 # 命名规则：{epic_num}-{story_num}-{slug}，epic_num 对应 E-00 ~ E-07（去掉前缀 "E-"）。
 
-last_updated: "2026-07-07 12:30"
+last_updated: "2026-07-07 17:11"
 
 development_status:
   # ===== EPIC 0: Contract Bootstrap（契约引导层，CONTRACT_LAYER） =====
@@ -87,3 +88,4 @@ development_status:
   epic-7: in-progress
   7-1-cli-shell-fake-runtime: done
   7-2-session-interaction-loop-integration: done
+  7-3-cli-entrypoint-and-answer-submit-mode: done  # follow-up：补齐 7-1/7-2 后用户可见 CLI 启动入口与终端多行回答提交模式缺口，不回滚 7-1/7-2 done，不解决 fake 内容（6-3~6-6 + 3-8 轨道）
