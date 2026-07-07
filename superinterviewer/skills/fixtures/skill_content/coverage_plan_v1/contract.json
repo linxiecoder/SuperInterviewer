@@ -1,0 +1,196 @@
+{
+  "skill_id": "coverage_plan_v1",
+  "version": "skill_contract.v1",
+  "task_type": "coverage_plan",
+  "input_schema": {
+    "agent_task": {
+      "required_fields": [
+        "task_id",
+        "session_id",
+        "agent_id",
+        "skill_id",
+        "output_type",
+        "context_pack_id"
+      ]
+    },
+    "context_pack": {
+      "required_fields": [
+        "resume_snippet",
+        "job_snippet",
+        "persona_id"
+      ]
+    },
+    "required_source_refs": [],
+    "privacy_scope": "private"
+  },
+  "output_schema": {
+    "output_type": "coverage_plan",
+    "content_schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://superinterviewer.local/skills/coverage_plan_v1/output_schema.json",
+      "title": "coverage_plan_v1 AgentDraft.content schema",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coverage"
+      ],
+      "properties": {
+        "coverage": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "coverage_id",
+              "name",
+              "weight",
+              "status",
+              "rationale",
+              "evidence_refs"
+            ],
+            "properties": {
+              "coverage_id": {
+                "type": "string",
+                "pattern": "^cov_[0-9]{3}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 2
+              },
+              "weight": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "new"
+                ]
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 10
+              },
+              "evidence_refs": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "source_type",
+                    "source_id",
+                    "summary"
+                  ],
+                  "properties": {
+                    "source_type": {
+                      "type": "string",
+                      "enum": [
+                        "resume",
+                        "job"
+                      ]
+                    },
+                    "source_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "summary": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "prompt_template": "你是 SuperInterviewer 系统中的 PlannerAgent（考点规划智能体），任务是为一次中文后端/服务端软件工程模拟面试会话生成初始考点覆盖计划。变量：{resume_snippet}、{job_snippet}、{persona_id}。只能输出后端/服务端工程考点，不得输出流程跳转、状态迁移、事件提交或下一步动作判断；每个考点必须引用简历或岗位片段，并输出 coverage_id、name、weight、status、rationale、evidence_refs。",
+  "allowed_agents": [
+    "PlannerAgent"
+  ],
+  "tool_policy": {
+    "state_guard_required": true,
+    "allow_write_operations": false,
+    "read_write_separation": true,
+    "source_refs_required": true,
+    "redact_sensitive_logs": true,
+    "remote_mcp_enabled": false,
+    "treat_tool_output_as_untrusted": true
+  },
+  "privacy_policy": {
+    "store_hidden_chain_of_thought": false,
+    "redact_sensitive_text": true,
+    "audit_summary_allowed_fields": [
+      "error_code",
+      "ids",
+      "source_refs",
+      "duration_ms"
+    ],
+    "remote_mcp_enabled": false
+  },
+  "reviewer_requirement": [
+    {
+      "output_type": "question",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "feedback",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "conflict",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "next_actions",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "report",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "story_card",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "tool_result",
+      "requires_reviewer": "条件需要",
+      "blocking_conditions": []
+    }
+  ],
+  "source_ref_policy": {
+    "agent_generated_content_requires_source_refs": true,
+    "raw_input_events_exempt": [
+      "resume_registered",
+      "job_registered"
+    ],
+    "requirements_by_output_type": {
+      "question": "可引用简历/岗位片段。",
+      "feedback": "必须引用问题和回答。",
+      "conflict": "必须引用冲突证据和影响说明来源。",
+      "next_actions": "必须匹配当前 lifecycle_state 来源。",
+      "report": "必须有来源追溯和样本不足标记。",
+      "story_card": "必须引用来源会话和题号。",
+      "tool_result": "有效结果必须带 source_refs。"
+    }
+  },
+  "blocking_conditions": [
+    "missing_source_refs",
+    "domain_scope_invalid",
+    "forbidden_control_field_present",
+    "hidden_chain_of_thought_present"
+  ]
+}

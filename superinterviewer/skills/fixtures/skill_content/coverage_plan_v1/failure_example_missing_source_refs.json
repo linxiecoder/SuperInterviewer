@@ -1,0 +1,61 @@
+{
+  "schema_version": "agent_draft.v1",
+  "draft_id": "draft_cov_0002",
+  "task_id": "task_0002",
+  "session_id": "sess_0002",
+  "agent_id": "PlannerAgent",
+  "skill_id": "coverage_plan_v1",
+  "output_type": "coverage_plan",
+  "content": {
+    "coverage": [
+      {
+        "coverage_id": "cov_001",
+        "name": "分布式缓存一致性设计",
+        "weight": 0.5,
+        "status": "new",
+        "rationale": "简历片段提到候选人负责分布式缓存项目，应考察一致性设计。",
+        "evidence_refs": [
+          {
+            "source_type": "resume",
+            "source_id": "resume_snippet_1",
+            "summary": "候选人负责过分布式缓存服务"
+          }
+        ]
+      },
+      {
+        "coverage_id": "cov_002",
+        "name": "高并发服务性能优化",
+        "weight": 0.3,
+        "status": "new",
+        "rationale": "岗位要求高并发服务调优经验，应考察性能优化。",
+        "evidence_refs": [
+          {
+            "source_type": "job",
+            "source_id": "job_snippet_1",
+            "summary": "岗位要求高并发调优经验"
+          }
+        ]
+      },
+      {
+        "coverage_id": "cov_003",
+        "name": "数据库分库分表",
+        "weight": 0.2,
+        "status": "new",
+        "rationale": "候选人参与过数据库拆分，但此考点缺少证据引用字段。"
+      }
+    ]
+  },
+  "source_refs": [
+    {
+      "source_type": "resume",
+      "source_id": "resume_snippet_1",
+      "summary": "候选人负责过分布式缓存服务"
+    }
+  ],
+  "confidence": "low",
+  "warnings": [
+    "blocking_condition:missing_source_refs"
+  ],
+  "audit_summary": "missing_source_refs: coverage[2] 缺少 evidence_refs，违反 coverage_plan_v1 source_ref policy。",
+  "created_at": "2026-07-02T00:00:00Z"
+}

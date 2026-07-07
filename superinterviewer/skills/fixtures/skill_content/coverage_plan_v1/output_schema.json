@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superinterviewer.local/skills/coverage_plan_v1/output_schema.json",
+  "title": "coverage_plan_v1 AgentDraft.content schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "coverage"
+  ],
+  "properties": {
+    "coverage": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "coverage_id",
+          "name",
+          "weight",
+          "status",
+          "rationale",
+          "evidence_refs"
+        ],
+        "properties": {
+          "coverage_id": {
+            "type": "string",
+            "pattern": "^cov_[0-9]{3}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "new"
+            ]
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 10
+          },
+          "evidence_refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source_type",
+                "source_id",
+                "summary"
+              ],
+              "properties": {
+                "source_type": {
+                  "type": "string",
+                  "enum": [
+                    "resume",
+                    "job"
+                  ]
+                },
+                "source_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "summary": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

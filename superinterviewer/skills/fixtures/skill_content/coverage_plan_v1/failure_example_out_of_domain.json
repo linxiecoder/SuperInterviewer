@@ -1,0 +1,68 @@
+{
+  "schema_version": "agent_draft.v1",
+  "draft_id": "draft_cov_0003",
+  "task_id": "task_0003",
+  "session_id": "sess_0003",
+  "agent_id": "PlannerAgent",
+  "skill_id": "coverage_plan_v1",
+  "output_type": "coverage_plan",
+  "content": {
+    "coverage": [
+      {
+        "coverage_id": "cov_001",
+        "name": "团队沟通与协作软技能",
+        "weight": 0.4,
+        "status": "new",
+        "rationale": "候选人简历中提到参与过跨团队协作，但该考点不是后端/服务端工程考点。",
+        "evidence_refs": [
+          {
+            "source_type": "resume",
+            "source_id": "resume_snippet_3",
+            "summary": "候选人参与过跨团队项目协作"
+          }
+        ]
+      },
+      {
+        "coverage_id": "cov_002",
+        "name": "市场推广与用户增长策略",
+        "weight": 0.3,
+        "status": "new",
+        "rationale": "岗位片段提到业务增长目标，但市场推广不属于后端/服务端工程岗位语境。",
+        "evidence_refs": [
+          {
+            "source_type": "job",
+            "source_id": "job_snippet_3",
+            "summary": "岗位描述提到业务增长目标"
+          }
+        ]
+      },
+      {
+        "coverage_id": "cov_003",
+        "name": "前端页面交互设计",
+        "weight": 0.3,
+        "status": "new",
+        "rationale": "简历中提到参与过前端页面评审，但前端交互设计不属于本 Skill 允许的后端范围。",
+        "evidence_refs": [
+          {
+            "source_type": "resume",
+            "source_id": "resume_snippet_4",
+            "summary": "候选人参与过前端页面评审会议"
+          }
+        ]
+      }
+    ]
+  },
+  "source_refs": [
+    {
+      "source_type": "resume",
+      "source_id": "resume_snippet_3",
+      "summary": "候选人参与过跨团队项目协作"
+    }
+  ],
+  "confidence": "low",
+  "warnings": [
+    "blocking_condition:domain_scope_invalid"
+  ],
+  "audit_summary": "domain_scope_invalid: 考点偏离后端/服务端软件工程岗位语境，Reviewer 应判定为 blocking_error。",
+  "created_at": "2026-07-02T00:00:00Z"
+}

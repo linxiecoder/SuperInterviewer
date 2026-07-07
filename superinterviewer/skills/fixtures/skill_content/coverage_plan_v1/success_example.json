@@ -1,0 +1,85 @@
+{
+  "schema_version": "agent_draft.v1",
+  "draft_id": "draft_cov_0001",
+  "task_id": "task_0001",
+  "session_id": "sess_0001",
+  "agent_id": "PlannerAgent",
+  "skill_id": "coverage_plan_v1",
+  "output_type": "coverage_plan",
+  "content": {
+    "coverage": [
+      {
+        "coverage_id": "cov_001",
+        "name": "分布式缓存一致性设计",
+        "weight": 0.35,
+        "status": "new",
+        "rationale": "简历片段提到候选人负责分布式缓存服务，权重最高用于验证一致性方案与失效策略深度。",
+        "evidence_refs": [
+          {
+            "source_type": "resume",
+            "source_id": "resume_snippet_1",
+            "summary": "候选人负责过分布式缓存服务设计与维护"
+          }
+        ]
+      },
+      {
+        "coverage_id": "cov_002",
+        "name": "高并发服务性能优化",
+        "weight": 0.3,
+        "status": "new",
+        "rationale": "岗位片段要求高并发系统优化经验，应作为核心服务端能力重点考察。",
+        "evidence_refs": [
+          {
+            "source_type": "job",
+            "source_id": "job_snippet_1",
+            "summary": "岗位要求具备高并发系统调优经验"
+          }
+        ]
+      },
+      {
+        "coverage_id": "cov_003",
+        "name": "数据库分库分表与存储选型",
+        "weight": 0.2,
+        "status": "new",
+        "rationale": "简历片段提到订单库拆分迁移，适合追问数据建模、迁移风险与存储选型。",
+        "evidence_refs": [
+          {
+            "source_type": "resume",
+            "source_id": "resume_snippet_2",
+            "summary": "候选人参与过订单库分库分表迁移"
+          }
+        ]
+      },
+      {
+        "coverage_id": "cov_004",
+        "name": "线上故障排查与稳定性保障",
+        "weight": 0.15,
+        "status": "new",
+        "rationale": "岗位片段强调线上故障处理与稳定性建设能力，需覆盖排障和可观测性经验。",
+        "evidence_refs": [
+          {
+            "source_type": "job",
+            "source_id": "job_snippet_2",
+            "summary": "岗位描述要求具备线上故障排查经验"
+          }
+        ]
+      }
+    ]
+  },
+  "source_refs": [
+    {
+      "source_type": "resume",
+      "source_id": "resume_snippet_1",
+      "summary": "候选人负责过分布式缓存服务设计与维护"
+    },
+    {
+      "source_type": "job",
+      "source_id": "job_snippet_1",
+      "summary": "岗位要求具备高并发系统调优经验"
+    }
+  ],
+  "confidence": "medium",
+  "warnings": [],
+  "audit_summary": "accepted_coverage_plan: 4 个后端/服务端工程考点均包含 evidence_refs，权重依据来自简历或岗位片段。",
+  "created_at": "2026-07-02T00:00:00Z"
+}
