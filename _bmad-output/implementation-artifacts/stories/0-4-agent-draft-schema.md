@@ -1,6 +1,10 @@
+---
+baseline_commit: ff2c55043a22ccad9d5dafa7212243cb8c28e65c
+---
+
 # Story 0-4: AgentDraft 结构定义与禁用字段规则
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -28,15 +32,15 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] 设计并撰写 `contracts/agent_draft.schema.json`：定义 `AgentDraft` 顶层字段结构（对应 AC1、AC2）
-- [ ] 声明 `agent_id` 七值枚举与 `output_type` 七值枚举（对应 AC3、AC4）
-- [ ] 显式引用 Story 0-1 的 `Confidence`、`SourceRef` 定义，不重复声明（对应 AC5、AC6）
-- [ ] 声明 5 个禁用字段清单及其拒绝行为规则（对应 AC7）
-- [ ] 声明 `source_refs` 非空要求与 `audit_summary` 隐私规则（对应 AC8、AC9）
-- [ ] 声明 `content` 字段为占位 object，实际结构委托给 `SkillContract.output_schema`（对应 AC10）
-- [ ] 撰写 `contracts/fixtures/agent_draft_valid.json`（至少 2 条，对应 AC15）
-- [ ] 撰写 `contracts/fixtures/agent_draft_invalid.json`（至少 4 条，覆盖 AC11-AC14）
-- [ ] 撰写最小 schema validator 说明，覆盖枚举校验与禁用字段检测
+- [x] 设计并撰写 `contracts/agent_draft.schema.json`：定义 `AgentDraft` 顶层字段结构（对应 AC1、AC2）
+- [x] 声明 `agent_id` 七值枚举与 `output_type` 七值枚举（对应 AC3、AC4）
+- [x] 显式引用 Story 0-1 的 `Confidence`、`SourceRef` 定义，不重复声明（对应 AC5、AC6）
+- [x] 声明 5 个禁用字段清单及其拒绝行为规则（对应 AC7）
+- [x] 声明 `source_refs` 非空要求与 `audit_summary` 隐私规则（对应 AC8、AC9）
+- [x] 声明 `content` 字段为占位 object，实际结构委托给 `SkillContract.output_schema`（对应 AC10）
+- [x] 撰写 `contracts/fixtures/agent_draft_valid.json`（至少 2 条，对应 AC15）
+- [x] 撰写 `contracts/fixtures/agent_draft_invalid.json`（至少 4 条，覆盖 AC11-AC14）
+- [x] 撰写最小 schema validator 说明，覆盖枚举校验与禁用字段检测
 
 ## Dev Notes（开发说明）
 
@@ -135,20 +139,40 @@ superinterviewer/
 
 说明：参考质量基准文件 `_bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/stories/E-01/E-01_story.md` 在当前工作区中不存在，故本 Story 未能对照该文件校验格式，改为严格遵循任务指令中给出的章节结构模板。
 
+## Change Log
+
+- 2026-07-02 21:39：实现 AgentDraft schema、成功/失败 fixture 和标准库契约测试；完成回归验证后提交 review。
+- 2026-07-02 22:55：状态登记为 done；最新复审报告确认 Verdict（审计结论）为 PASS、Done Eligibility（完成资格）为 YES，唯一 P2 已分类为 fix-before-wave-closeout（批次收尾前修复），不阻塞当前 Story。
+
 ## Dev Agent Record（开发代理记录）
 
 ### Agent Model Used
 
-待实现时填写
+Codex GPT-5
 
 ### Debug Log References
 
-待实现时填写
+- `python -m unittest tests.test_agent_draft_contract -q`：9 tests passed。
+- `python -m unittest tests.test_contract_schemas tests.test_domain_event_contract tests.test_session_state_contract tests.test_session_state_fixtures -q`：22 tests passed。
+- `python -m unittest discover -q`：31 tests passed。
+- `python -m compileall tests superinterviewer -q`：passed。
+- `git diff --check`：passed；仅输出 LF/CRLF 工作树提示。
+- `mcp__lsp.diagnostics`：未完成，工具返回 `Transport closed`。
 
 ### Completion Notes List
 
-待实现时填写
+- 新增 `AgentDraft` schema，覆盖必填字段、固定 `schema_version`、`agent_id` / `output_type` 枚举、0-1 `SourceRef` / `Confidence` `$ref` 复用。
+- 声明 5 个禁用字段、`blocking_error` 且不写事件的 Runtime 行为边界、`source_refs` 非空规则、`audit_summary` 隐私规则和 `content` 委托给 `SkillContract.output_schema` 的占位契约。
+- 新增 2 条成功 fixture 和 4 条失败 fixture，覆盖 `next_state`、`event_type`、非法 `agent_id`、`PlannerAgent` / `report` 语义不匹配。
+- 新增标准库 unittest 契约测试；未新增第三方依赖，未修改 `common_types.schema.json`、`events.schema.json` 或 `state.schema.json`。
+- 状态登记：最新复审报告 `0-4-agent-draft-schema-review-20260702-2245.md` 确认可登记 `done`；P2 `story-index.md` 快照滞后已登记为批次收尾前处理项，不阻塞当前 Story。
 
 ### File List
 
-待实现时填写
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/implementation-artifacts/stories/0-4-agent-draft-schema.md`
+- `superinterviewer/contracts/agent_draft.schema.json`
+- `superinterviewer/contracts/fixtures/agent_draft_valid.json`
+- `superinterviewer/contracts/fixtures/agent_draft_invalid.json`
+- `tests/agent_draft_contract_helpers.py`
+- `tests/test_agent_draft_contract.py`

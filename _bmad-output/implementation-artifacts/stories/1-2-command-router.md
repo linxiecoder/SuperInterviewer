@@ -1,6 +1,10 @@
+---
+baseline_commit: ff2c55043a22ccad9d5dafa7212243cb8c28e65c
+---
+
 # Story 1-2: CommandRouter 命令标准化（RawCommand→SessionCommand）
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -23,17 +27,17 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：确认/固化 `command_role` 7 类命名（AC: 2）
-  - [ ] 1.1 检查 0-1 Story 是否已落地具体 token；若未落地，采用本 Story 给出的命名并记录到 Dev Agent Record
-- [ ] Task 2：实现 `route_command(raw: RawCommand) -> SessionCommand`（AC: 1, 3, 6, 7, 8, 9）
-  - [ ] 2.1 实现 intent → command_role 映射表（字典驱动，不用 if-elif 硬编码链，便于后续扩展）
-  - [ ] 2.2 实现创建会话字段搬运逻辑
-  - [ ] 2.3 实现多行回答原文搬运逻辑
-  - [ ] 2.4 实现冲突处理选择、报告生成请求的字段搬运逻辑
-- [ ] Task 3：实现输入校验与拒绝路径（AC: 4, 5, 10）
-  - [ ] 3.1 校验 `RawCommand.intent` 在允许枚举内
-  - [ ] 3.2 校验 `RawCommand` 不含禁止字段（`event_type`、`state_change`）
-- [ ] Task 4：编写单元测试覆盖全部 AC（AC: 全部）
+- [x] Task 1：确认/固化 `command_role` 7 类命名（AC: 2）
+  - [x] 1.1 检查 0-1 Story 是否已落地具体 token；若未落地，采用本 Story 给出的命名并记录到 Dev Agent Record
+- [x] Task 2：实现 `route_command(raw: RawCommand) -> SessionCommand`（AC: 1, 3, 6, 7, 8, 9）
+  - [x] 2.1 实现 intent → command_role 映射表（字典驱动，不用 if-elif 硬编码链，便于后续扩展）
+  - [x] 2.2 实现创建会话字段搬运逻辑
+  - [x] 2.3 实现多行回答原文搬运逻辑
+  - [x] 2.4 实现冲突处理选择、报告生成请求的字段搬运逻辑
+- [x] Task 3：实现输入校验与拒绝路径（AC: 4, 5, 10）
+  - [x] 3.1 校验 `RawCommand.intent` 在允许枚举内
+  - [x] 3.2 校验 `RawCommand` 不含禁止字段（`event_type`、`state_change`）
+- [x] Task 4：编写单元测试覆盖全部 AC（AC: 全部）
 
 ## Dev Notes（开发说明）
 
@@ -122,20 +126,58 @@ superinterviewer/
 
 说明：参考质量基准文件 `_bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/stories/E-01/E-01_story.md` 在当前工作区中不存在，改为严格对齐同批已存在的 `0-1-common-types-and-command-contracts.md`、`1-1-state-guard.md` 两份 Story 的章节结构与引用格式作为质量基准。
 
+## Change Log
+
+- 2026-07-03：实现 CommandRouter（命令路由器）命令标准化、禁止状态写入字段、未知 intent（意图）拒绝、无副作用验证和标准库 unittest（单元测试）覆盖，并将 Story 状态推进到 `review`。
+- 2026-07-03：状态登记完成。复审 `Verdict=PASS`、`Done Eligibility=YES`、`Allowed Status Transition=review -> done`，按 `status-registration-only` 将 Story、`sprint-status.yaml` 与 `story-index.md` 同步为 `done`；登记报告见 `_bmad-output/implementation-artifacts/audits/status/1-2-command-router-done-registration-20260703-2209.md`。
+
 ## Dev Agent Record（开发代理记录）
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
 
 ### Debug Log References
 
-待实现时填写
+Conditional Preflight Triage：
+- Preflight Verdict：`GO`
+- P0：无。
+- P1：无。
+- P2 / 台账命中：
+  - `PHASE-ISSUE-001`：`PROCESS-GATE-ALL`，分类 `DEFERRED_NON_BLOCKING`。触发点为未来 `done registration`，本 Story 只进入 `review`，建议台账状态维持 `OPEN`，后续完成登记时必须声明 review/re-review 证据标准。
+  - `PHASE-ISSUE-002`：`1-2-command-router`，分类 `IN_SCOPE_FOR_DEV`。处理结论为“沿用 0-1 已落地命名”，实现直接从 `superinterviewer/contracts/command.schema.json` 的 `x-raw-intent-to-command-role` 读取映射，未在 `command_router.py` 重定义 `intent` / `command_role` 枚举字符串组。
+  - 预检记录的 2 个非台账 P2 引用漂移（AC10 行号、`架构/mvp_execution_design.md` 路径格式）分类 `DEFERRED_NON_BLOCKING`。二者不影响实现判断，且不在 Story 允许修改区域内。
+- 阻塞类分类：空；无 `BLOCKED_PRODUCT_DECISION_REQUIRED`、`BLOCKED_SCOPE_EXPANSION_REQUIRED`、`BLOCKED_DEPENDENCY_APPROVAL_REQUIRED`。
+
+Story Issue IDs：
+- `PHASE-ISSUE-001`
+- `PHASE-ISSUE-002`
+
+Preflight Closure Task：
+- `PHASE-ISSUE-002`：已在实现和测试中闭环到 dev/review 阶段。`route_command` 沿用 0-1 / 1-1 已一致消费的命名：`create_session_candidate`、`submit_answer_candidate`、`read_only_menu`、`finish_intent`、`exit_or_resume_display`、`conflict_resolution_candidate`、`report_request_candidate`。
+- 建议台账状态变更：`PHASE-ISSUE-002` -> `RESOLVED_PENDING_REVIEW`，证据为 `superinterviewer/runtime/command_router.py`、`tests/test_command_router.py` 以及本 Story Dev Agent Record；`PHASE-ISSUE-001` -> `DEFERRED`，后续 Story `1-2` done registration 阶段处理。
+
+验证记录：
+- 红灯：`python -m unittest tests.test_command_router -v`，实现前按预期因 `ModuleNotFoundError: No module named 'superinterviewer.runtime.command_router'` 失败。
+- 绿灯：`python -m unittest tests.test_command_router -v`，`Ran 7 tests ... OK`。
+- 回归：`python -m unittest discover -s tests -v`，`Ran 73 tests ... OK`。
+- 契约 fixture 校验：`python superinterviewer\contracts\validate.py`，`ok: true`，全部输出项 `matched: true`。
+- 编译检查：`python -m py_compile superinterviewer\runtime\command_router.py tests\test_command_router.py`，退出码 0。
+- LSP 诊断：`superinterviewer\runtime\command_router.py` 与 `tests\test_command_router.py` 均为 `No diagnostics found`。
+- 代码体量检查：`superinterviewer\runtime\command_router.py` 110 pure LOC；`tests\test_command_router.py` 133 pure LOC。
 
 ### Completion Notes List
 
-待实现时填写
+- 新增 `route_command(raw: RawCommand) -> SessionCommand`，只做纯数据转换：保留 `raw_text`、写入 `raw_intent`、按 0-1 schema 映射 `command_role`，并在存在 `payload` 时原样浅拷贝到 `normalized_payload`。
+- 创建会话、提交回答、冲突处理、报告请求、菜单、结束、退出 7 类 intent 均由 0-1 schema 的 `x-raw-intent-to-command-role` 驱动，避免与 `state_guard.py` 的 `CommandRole` 消费端出现第三份命名源。
+- 明确拒绝未知 `intent`、`event_type`、`state_change` 和未知顶层字段；输出不含 `state_decision`、`allowed`、`next_state`、`transition`。
+- 未调用 Agent、Tool、Memory、EventStore 或 `StateGuard`；未写 `events.jsonl`、`state.json` 或任何运行时状态文件。
+- 未新增依赖；未修改 `runtime/state_guard.py`、`runtime/validation_gate.py`、`runtime/commit.py`、`runtime/runtime.py`。
+- 状态登记完成：复审 `Verdict=PASS`、`Done Eligibility=YES`，本次登记报告为 `_bmad-output/implementation-artifacts/audits/status/1-2-command-router-done-registration-20260703-2209.md`。
 
 ### File List
 
-待实现时填写
+- `superinterviewer/runtime/command_router.py`
+- `tests/test_command_router.py`
+- `_bmad-output/implementation-artifacts/stories/1-2-command-router.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`

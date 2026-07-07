@@ -1,6 +1,10 @@
+---
+baseline_commit: ff2c55043a22ccad9d5dafa7212243cb8c28e65c
+---
+
 # Story 0-7: ReviewResult 结构定义与三态决策
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -32,26 +36,32 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks
 
-- [ ] Task 1：抽取并冻结字段定义（AC #1-#5）
-  - [ ] 1.1 从 `mvp_execution_design.md` 2.6 节抽取完整字段清单与 JSON 示例
-  - [ ] 1.2 与 `contraction.md` 1.5 节字段表交叉核对，确认无遗漏字段
-  - [ ] 1.3 明确 `decision` 三态枚举与 `policy_checks` 六项子字段的强制性（不可缺项）
-- [ ] Task 2：编写 `contracts/review_result.schema.json`（AC #1-#4, #7）
-  - [ ] 2.1 定义主结构与必填字段
-  - [ ] 2.2 定义 `decision` 枚举约束
-  - [ ] 2.3 定义 `policy_checks` 子结构，六项子字段均为必填布尔
-  - [ ] 2.4 定义 `accepted_draft_hash` 的条件约束（`decision=accepted` 时不可为 null）
-- [ ] Task 3：文档化三态决策的 Runtime 行为语义（AC #6）
-  - [ ] 3.1 在 schema 描述字段或独立注释文件中写明三态各自对应的 Runtime 行为
-- [ ] Task 4：编写 fixtures（AC #8）
-  - [ ] 4.1 编写成功 fixture（`accepted`）
-  - [ ] 4.2 编写失败 fixture A/B/C
-  - [ ] 4.3 （建议）补充 `retryable_error`、`blocking_error` 合法样例
-- [ ] Task 5：编写/复用最小校验入口（AC #9）
-  - [ ] 5.1 若 0-5 已建立校验脚本，扩展其覆盖 `review_result.schema.json`
-  - [ ] 5.2 若 0-5 尚未完成，独立编写最小校验函数，后续可合并
-- [ ] Task 6：自检控制边界（AC #10）
-  - [ ] 6.1 确认改动范围只在 `contracts/` 与其 fixtures 子目录
+- [x] Task 1：抽取并冻结字段定义（AC #1-#5）
+  - [x] 1.1 从 `mvp_execution_design.md` 2.6 节抽取完整字段清单与 JSON 示例
+  - [x] 1.2 与 `contraction.md` 1.5 节字段表交叉核对，确认无遗漏字段
+  - [x] 1.3 明确 `decision` 三态枚举与 `policy_checks` 六项子字段的强制性（不可缺项）
+- [x] Task 2：编写 `contracts/review_result.schema.json`（AC #1-#4, #7）
+  - [x] 2.1 定义主结构与必填字段
+  - [x] 2.2 定义 `decision` 枚举约束
+  - [x] 2.3 定义 `policy_checks` 子结构，六项子字段均为必填布尔
+  - [x] 2.4 定义 `accepted_draft_hash` 的条件约束（`decision=accepted` 时不可为 null）
+- [x] Task 3：文档化三态决策的 Runtime 行为语义（AC #6）
+  - [x] 3.1 在 schema 描述字段或独立注释文件中写明三态各自对应的 Runtime 行为
+- [x] Task 4：编写 fixtures（AC #8）
+  - [x] 4.1 编写成功 fixture（`accepted`）
+  - [x] 4.2 编写失败 fixture A/B/C
+  - [x] 4.3 （建议）补充 `retryable_error`、`blocking_error` 合法样例
+- [x] Task 5：编写/复用最小校验入口（AC #9）
+  - [x] 5.1 若 0-5 已建立校验脚本，扩展其覆盖 `review_result.schema.json`
+  - [x] 5.2 若 0-5 尚未完成，独立编写最小校验函数，后续可合并
+- [x] Task 6：自检控制边界（AC #10）
+  - [x] 6.1 确认改动范围只在 `contracts/` 与其 fixtures 子目录
+
+### Review Follow-ups (AI)
+
+- [x] [AI-Review][P1-1] 修复 `review_result.schema.json` 根对象包装层问题，使 schema 直接校验权威裸 `ReviewResult` 对象。
+- [x] [AI-Review][P1-2] 修复 `validate_review_result()` 顶层未知字段放行问题，拒绝 `event_type`、`state_change`、`next_state`、`transition`、`commit_intent` 等额外字段。
+- [x] [AI-Review][P2-1] `story-index.md` 状态快照滞后已在 2026-07-03 02:25 状态登记中同步为 `done`。
 
 ## Dev Notes（开发说明）
 
@@ -114,20 +124,74 @@ Status: ready-for-dev
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/execution_graph.md#FORBIDDEN DEPENDENCIES（Reviewer cannot commit）, 第150-159行]
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/execution_graph.md#MOCK STRATEGY MAP, 第186-197行]
 
+## Change Log
+
+- 2026-07-03 01:53：实现 0-7 ReviewResult schema、三态 fixtures、失败 fixtures、标准库校验入口覆盖和 unittest 测试；拆分既有 Tool 校验逻辑以保持 `validate.py` 低于 250 pure LOC，并将 Story 状态推进到 `review`。
+- 2026-07-03 02:10：按 0-7 代码审计报告修复 P1-1/P1-2；P2-1 仅记录，未在本轮 P0/P1 修复范围内处理。
+- 2026-07-03 02:25：状态登记执行 `review -> done`；同步修复 P2-1 的 `story-index.md` 状态快照滞后，并生成 done registration（完成登记）报告。
+
 ## Dev Agent Record（开发代理记录）
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
 
 ### Debug Log References
 
-待实现时填写
+- 预检报告 `_bmad-output/implementation-artifacts/audits/preflight/0-7-review-result-schema-preflight-20260703-0136.md` Verdict 为 `GO`。
+- 再次核对 0-1 为硬前置且已 `done`，核心产物 `superinterviewer/contracts/common_types.schema.json`、`superinterviewer/contracts/command.schema.json`、`superinterviewer/contracts/validate.py` 与 `tests/test_contract_schemas.py` 均存在；0-5/0-6 相邻可复用产物也为 `done`。
+- `python -B -m unittest tests.test_review_result_contract`：红阶段先因 `review_result.schema.json` 缺失失败；实现 schema 后字段/语义测试通过。
+- `python -B -m unittest tests.test_review_result_contract`：红阶段先因 `fixtures/review_result` 缺失失败；实现 fixtures 后 5 个测试通过。
+- `python -B -m unittest tests.test_review_result_contract`：红阶段先因 `validate.py` 未输出 `review_result/*` 结果失败；注册校验入口后 6 个测试通过。
+- `python -B -m unittest tests.test_tool_contract tests.test_review_result_contract tests.test_skill_contract_validation`：14 个测试通过，覆盖入口拆分后的 Tool / Skill / ReviewResult 回归。
+- `python -B -m unittest discover`：完整标准库 unittest 发现路径执行，50 个测试通过。
+- `python -B superinterviewer\contracts\validate.py`：真实校验入口输出 `ok: true`，ReviewResult 3 个成功 fixture 均 accepted，3 个失败 fixture 均 rejected。
+- `Get-ChildItem -Path superinterviewer\contracts -Recurse -File -Filter *.json | ConvertFrom-Json`：全部 contract JSON schema / fixture 文件均可解析。
+- LSP diagnostics（语言服务器诊断）on `superinterviewer/contracts/validate.py`、`superinterviewer/contracts/tool_validate.py`、`superinterviewer/contracts/review_result_validate.py`、`tests/test_review_result_contract.py`：No diagnostics found。
+- `rg -n "Any|type: ignore|pyright: ignore|except Exception|except BaseException|import asyncio|pandas|cast\(" ...`：无命中。
+- pure LOC 自检：`superinterviewer/contracts/validate.py` 为 139，`superinterviewer/contracts/tool_validate.py` 为 149，`superinterviewer/contracts/review_result_validate.py` 为 87，`tests/test_review_result_contract.py` 为 170，均低于 250 上限。
+- 控制边界自检：`git status --short -- superinterviewer\runtime superinterviewer\agents superinterviewer\tools superinterviewer\storage superinterviewer\skills runtime agents tools storage skills` 无输出；仓库根目录 `contracts/` 不存在。
+- `git diff --check`：通过；仅输出既有 LF/CRLF 工作树提示。
+- 审计报告 `_bmad-output/implementation-artifacts/audits/code-review/0-7-review-result-schema-review-20260703-0203.md` Verdict 为 `CHANGES_REQUESTED`，P0 为空，P1 为 `P1_REVIEW_RESULT_SCHEMA_ROOT_MISMATCH` 与 `P1_REVIEW_RESULT_VALIDATOR_ALLOWS_EXTRA_FIELDS`。
+- `python -B -m unittest tests.test_review_result_contract`：红阶段新增 P1-1/P1-2 回归后失败 6 项，失败原因分别为根对象仍要求 `review_result` 包装层、`validate_review_result()` 未拒绝顶层额外字段。
+- `python -B -m unittest tests.test_review_result_contract`：修复后 8 个测试通过。
+- `python -B -m unittest tests.test_tool_contract tests.test_review_result_contract tests.test_skill_contract_validation`：16 个测试通过。
+- `python -B -m unittest discover`：52 个测试通过。
+- `python -B superinterviewer\contracts\validate.py`：真实校验入口输出 `ok: true`，ReviewResult 3 个成功 fixture accepted，3 个失败 fixture rejected。
+- `python -B -m compileall superinterviewer tests -q`：通过，退出码 0。
+- `git diff --check`：通过，退出码 0；仅输出既有 LF/CRLF 工作树提示。
+- 审计探针 `jsonschema.Draft202012Validator(schema).validate(accepted_fixture)`：通过，裸 `accepted.json` 可直接按根 schema 校验。
+- 审计探针 `validate_review_result()` 注入 `event_type`、`state_change`、`next_state`、`transition`、`commit_intent`：通过，均返回 `"{field} is not allowed"`。
+- LSP diagnostics（语言服务器诊断）on `superinterviewer/contracts/review_result_validate.py`、`tests/test_review_result_contract.py`：No diagnostics found。
+- pure LOC 自检：`superinterviewer/contracts/review_result_validate.py` 为 89，`tests/test_review_result_contract.py` 为 182，均低于 250 上限。
 
 ### Completion Notes List
 
-待实现时填写
+- 已从 `mvp_execution_design.md` 2.6 与 `contraction.md` 1.5 抽取并冻结 `ReviewResult` 字段、`decision` 三态枚举、`policy_checks` 六项布尔子字段与 `audit_summary` 隐藏思维链约束。
+- 已新增 `review_result.schema.json`，字段全量必填，`decision` 严格限定为 `accepted|retryable_error|blocking_error`，`policy_checks` 禁止缺项和额外字段，`decision=accepted` 时 `accepted_draft_hash` 必须为非空字符串。
+- 已在 schema 的 `x-runtime-behavior` 中文档化三态 Runtime 行为：`accepted` 需 Runtime 二次 StateGuard 后提交 DomainEvent；`retryable_error` 最多 1 次有限重试且不写事件；`blocking_error` 返回阻塞原因且不写事件。
+- 已提供 ReviewResult 成功 fixture、三态合法 fixture 覆盖，以及非法 decision、缺少 `no_hidden_chain_of_thought`、accepted 但 hash 为 null 三类失败 fixture。
+- 已新增 `review_result_validate.py` 并扩展 `validate.py` 入口覆盖 ReviewResult fixtures；未新增第三方依赖。
+- 已将既有 Tool 校验逻辑拆到 `tool_validate.py`，保持入口行为不变，同时解决 `validate.py` 超过 250 pure LOC 的代码质量硬门禁。
+- 控制边界自检通过：未实现 ReviewerAgent、Runtime 分支处理、事件写入、状态写入、Tool 执行或 Memory 读写；未新建仓库根目录 `contracts/`。
+- 已修复 P1-1：`review_result.schema.json` 根对象现在直接声明裸 `ReviewResult` 字段、必填项、三态枚举、accepted hash 条件与 `ReviewPolicyChecks` 引用，不再要求外包 `review_result` 字段。
+- 已修复 P1-2：`validate_review_result()` 现在拒绝所有顶层额外字段，覆盖 `event_type`、`state_change`、`next_state`、`transition`、`commit_intent` 等 Runtime/状态提交意图字段。
+- 已记录 P2-1：`story-index.md` 状态快照滞后，按审计结论留待 P1 复审 PASS 后的状态登记阶段处理，本轮不主动扩大范围。
+- 状态登记已完成：复审 Verdict 为 `PASS`、Done Eligibility 为 `YES`，本 Story 已登记为 `done`；P2-1 已在状态登记范围内通过同步 `story-index.md` 当前 Story 状态修复。
 
 ### File List
 
-待实现时填写
+- `_bmad-output/implementation-artifacts/stories/0-7-review-result-schema.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `superinterviewer/contracts/review_result.schema.json`
+- `superinterviewer/contracts/review_result_validate.py`
+- `superinterviewer/contracts/tool_validate.py`
+- `superinterviewer/contracts/validate.py`
+- `superinterviewer/contracts/fixtures/review_result/accepted.json`
+- `superinterviewer/contracts/fixtures/review_result/retryable_error.json`
+- `superinterviewer/contracts/fixtures/review_result/blocking_error.json`
+- `superinterviewer/contracts/fixtures/review_result/invalid_decision_rejected.json`
+- `superinterviewer/contracts/fixtures/review_result/missing_policy_no_hidden_chain_of_thought.json`
+- `superinterviewer/contracts/fixtures/review_result/accepted_null_hash.json`
+- `tests/test_review_result_contract.py`
+- `_bmad-output/implementation-artifacts/audits/fixes/0-7-review-result-schema-fix-20260703-0210.md`

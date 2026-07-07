@@ -1,6 +1,10 @@
+---
+baseline_commit: ff2c55043a22ccad9d5dafa7212243cb8c28e65c
+---
+
 # Story 0-8: CliViewModel 结构定义
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -77,25 +81,29 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks
 
-- [ ] Task 1：逐字段核对权威来源（AC #1-#15）
-  - [ ] 1.1 逐字段对照 `mvp_execution_design.md` 第 429-536 行 JSON 示例与字段约束表
-  - [ ] 1.2 与 `contraction.md` 第 207-331 行交叉核对，确认无字段级差异
-  - [ ] 1.3 明确投影关系：`lifecycle_state` 投影自 0-3（SessionState），`allowed_actions`/`state_decision` 投影自 0-3 + StateGuard 决策枚举，`next_actions`/审查相关字段投影自 0-7（ReviewResult 决策枚举语义，仅引用不重定义）
-- [ ] Task 2：编写 `contracts/cli_view_model.schema.json` 顶层结构（AC #1-#15）
-  - [ ] 2.1 定义顶层字段与类型
-  - [ ] 2.2 定义 `current_question`、`feedback_summary`（含 `score.dimensions`）、`story_deposit_summary` 子结构
-- [ ] Task 3：定义 `allowed_actions` 枚举全集（AC #16-#17）
-  - [ ] 3.1 精确列出 13 个 action 枚举值，逐一核对无遗漏无新增
-  - [ ] 3.2 在 schema 描述中写明"状态感知"语义及其与 StateGuard 的关系（不实现判定逻辑）
-- [ ] Task 4：声明禁止字段全集（AC #18）
-  - [ ] 4.1 对可结构化校验的字段（`event_type`、`state_change`、`DomainEvent`、`hidden_chain_of_thought`）实现 `not` 约束
-  - [ ] 4.2 对内容语义类禁止项（完整简历/回答/故事卡片正文）选择策略 (a) 或 (b) 并在 Dev Notes 记录选择理由
-- [ ] Task 5：编写 fixtures（AC #19）
-  - [ ] 5.1 编写结构完整成功 fixture
-  - [ ] 5.2 编写失败 fixture A/B/C/D
-  - [ ] 5.3 （建议）编写 `fact_conflict` 状态收窄场景成功 fixture
-- [ ] Task 6：编写/复用最小校验入口（AC #20）
-- [ ] Task 7：自检控制边界（AC #21）
+- [x] Task 1：逐字段核对权威来源（AC #1-#15）
+  - [x] 1.1 逐字段对照 `mvp_execution_design.md` 第 429-536 行 JSON 示例与字段约束表
+  - [x] 1.2 与 `contraction.md` 第 207-331 行交叉核对，确认无字段级差异
+  - [x] 1.3 明确投影关系：`lifecycle_state` 投影自 0-3（SessionState），`allowed_actions`/`state_decision` 投影自 0-3 + StateGuard 决策枚举，`next_actions`/审查相关字段投影自 0-7（ReviewResult 决策枚举语义，仅引用不重定义）
+- [x] Task 2：编写 `contracts/cli_view_model.schema.json` 顶层结构（AC #1-#15）
+  - [x] 2.1 定义顶层字段与类型
+  - [x] 2.2 定义 `current_question`、`feedback_summary`（含 `score.dimensions`）、`story_deposit_summary` 子结构
+- [x] Task 3：定义 `allowed_actions` 枚举全集（AC #16-#17）
+  - [x] 3.1 精确列出 13 个 action 枚举值，逐一核对无遗漏无新增
+  - [x] 3.2 在 schema 描述中写明"状态感知"语义及其与 StateGuard 的关系（不实现判定逻辑）
+- [x] Task 4：声明禁止字段全集（AC #18）
+  - [x] 4.1 对可结构化校验的字段（`event_type`、`state_change`、`DomainEvent`、`hidden_chain_of_thought`）实现 `not` 约束
+  - [x] 4.2 对内容语义类禁止项（完整简历/回答/故事卡片正文）选择策略 (a) 或 (b) 并在 schema 与 Dev Agent Record 记录选择理由
+- [x] Task 5：编写 fixtures（AC #19）
+  - [x] 5.1 编写结构完整成功 fixture
+  - [x] 5.2 编写失败 fixture A/B/C/D
+  - [x] 5.3 （建议）编写 `fact_conflict` 状态收窄场景成功 fixture
+- [x] Task 6：编写/复用最小校验入口（AC #20）
+- [x] Task 7：自检控制边界（AC #21）
+- [x] Review Follow-ups（Code Review 2026-07-03 02:59）
+  - [x] [P1] 修复 `P1_SOURCE_REF_VALIDATOR_INCOMPLETE`：`CliViewModel` 校验入口必须对顶层、`current_question`、`feedback_summary` 的 `source_refs` 逐项复用 `SourceRef`（来源引用）结构校验。
+  - [x] [P1] 修复 `P1_NEXT_ACTIONS_ENUM_TOO_BROAD`：`next_actions[].action` 必须收窄为 FR-9 四类下一步动作，不得复用 `allowed_actions` 的 13 值菜单全集。
+  - [x] [P2][记录不修复] `P2_STORY_INDEX_E00_STATUS_DRIFT`：`story-index.md` 状态快照漂移留作后续状态登记或下一 Story 开工前处理，本轮未扩大范围。
 
 ## Dev Notes（开发说明）
 
@@ -213,20 +221,77 @@ event_type, state_change, DomainEvent, hidden_chain_of_thought,
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/execution_graph.md#FORBIDDEN DEPENDENCIES（CLI cannot access EventStore directly）, 第150-159行]
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/execution_graph.md#MOCK STRATEGY MAP（L6 CLI full fake）, 第186-197行]
 
+## Change Log
+
+- 2026-07-03：实现 0-8 CliViewModel schema、状态感知 action 枚举、禁止字段声明、成功/失败 fixtures、标准库校验入口和 unittest 测试；将 Story 状态推进到 `review`。
+- 2026-07-03：完成状态登记；复审 `PASS` 且 Done Eligibility 为 `YES`，将 Story、sprint-status 与 story-index 中 `0-8-cli-view-model-schema` 状态同步为 `done`。
+
 ## Dev Agent Record（开发代理记录）
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
 
 ### Debug Log References
 
-待实现时填写
+- 预检报告 `_bmad-output/implementation-artifacts/audits/preflight/0-8-cli-view-model-schema-preflight-20260703-0230.md` Verdict 为 `GO`。
+- 再次核对 0-1 到 0-7 在 `sprint-status.yaml` 中均为 `done`；0-1、0-3、0-7 直接依赖 Story 正文状态为 `done`，0-2、0-4、0-5、0-6 前序 Story 正文状态也为 `done`；对应 `superinterviewer/contracts/`、fixtures 与 tests 产物目录存在。
+- `git rev-parse HEAD`：记录 `baseline_commit: ff2c55043a22ccad9d5dafa7212243cb8c28e65c`。
+- `python -B -m unittest tests.test_cli_view_model_contract`：红阶段先因 `cli_view_model.schema.json`、fixtures、`cli_view_model_validate.py` 缺失失败；实现后 7 个测试通过。
+- `python -B superinterviewer\contracts\validate.py`：真实校验入口输出 `ok: true`，0-8 的 2 个成功 fixture accepted、4 个失败 fixture rejected。
+- `python -B -m unittest tests.test_tool_contract tests.test_skill_contract_validation tests.test_review_result_contract tests.test_cli_view_model_contract`：23 个相邻 contract 回归测试通过。
+- `python -B -m unittest discover`：完整标准库 unittest 发现路径执行，59 个测试通过。
+- `python -B -m json.tool superinterviewer\contracts\cli_view_model.schema.json`：新增 schema 可解析。
+- `python -B -m compileall superinterviewer tests -q`：通过，退出码 0。
+- `python ...\check-no-excuse-rules.py superinterviewer\contracts\validate.py superinterviewer\contracts\cli_view_model_validate.py tests\test_cli_view_model_contract.py`：no violations in 3 file(s)。
+- pure LOC 自检：`superinterviewer/contracts/cli_view_model_validate.py` 为 234，`tests/test_cli_view_model_contract.py` 为 175，`superinterviewer/contracts/validate.py` 为 150，均低于 250 上限。
+- `git diff --check`：通过，退出码 0；仅输出既有 LF/CRLF 工作树提示。
+- LSP diagnostics（语言服务器诊断）工具调用失败：`Transport closed`；已用 `compileall`、unittest、no-excuse 与 JSON 解析作为替代证据。
+- Code review follow-up 红阶段：`python -B -m unittest tests.test_cli_view_model_contract` 失败 3 项，命中 `next_actions` schema 仍为 13 值全集、`invalid_next_action_generate_report.json` 被误接受、`invalid_source_ref_missing_summary.json` 被误接受。
+- Code review follow-up 红阶段：`python -B superinterviewer\contracts\validate.py` 输出 `ok: false`，新增两个 0-8 invalid fixtures 均被误接受。
+- Code review follow-up 绿阶段：`python -B -m unittest tests.test_cli_view_model_contract`：7 tests OK。
+- Code review follow-up 绿阶段：`python -B superinterviewer\contracts\validate.py`：输出 `ok: true`，0-8 的 2 个成功 fixture accepted、6 个失败 fixture rejected。
+- `python -B -m unittest tests.test_tool_contract tests.test_skill_contract_validation tests.test_review_result_contract tests.test_cli_view_model_contract`：23 tests OK。
+- `python -B -m unittest discover`：59 tests OK。
+- `python -B -m json.tool superinterviewer\contracts\cli_view_model.schema.json`：schema 可解析。
+- `python -B -m compileall superinterviewer tests -q`：通过，退出码 0。
+- `python C:\Users\Administrator\.codex\plugins\cache\sisyphuslabs\omo\4.12.1\skills\programming\scripts\python\check-no-excuse-rules.py superinterviewer\contracts\validate.py superinterviewer\contracts\cli_view_model_validate.py tests\test_cli_view_model_contract.py`：no violations in 3 file(s)。
+- pure LOC 自检：`superinterviewer/contracts/cli_view_model_validate.py` 为 243（warning band，低于 250 上限），`superinterviewer/contracts/validate.py` 为 152，`tests/test_cli_view_model_contract.py` 为 190。
+- LSP diagnostics（语言服务器诊断）：`superinterviewer/contracts/cli_view_model_validate.py`、`superinterviewer/contracts/validate.py`、`tests/test_cli_view_model_contract.py` 均为 No diagnostics found。
+- `git diff --check`：通过，退出码 0；仅输出既有 LF/CRLF 工作树提示。
 
 ### Completion Notes List
 
-待实现时填写
+- 已从 `mvp_execution_design.md` 2.7 与 `contraction.md` 1.7 逐字段核对 CliViewModel 字段、JSON 示例、13 个 `allowed_actions` 枚举和禁止字段声明，未发现冲突。
+- 已新增 `cli_view_model.schema.json`，覆盖 14 个顶层字段、`current_question`、`feedback_summary.score.dimensions`、`story_deposit_summary`，并通过 `$ref` 复用 0-1 的 `SourceRef`。
+- 已显式声明 `lifecycle_state` 投影枚举、`blocking_issue` 正交阻塞枚举、`state_decision` 三态枚举，以及 `allowed_actions[].action` 13 值全集。
+- 已在 schema 的 `x-state-aware-allowed-actions` 中说明状态感知语义：Runtime StateGuard 动态过滤动作子集，本 Story 不实现过滤判定逻辑。
+- 已实现结构化禁止字段约束与 validator 递归拒绝：`event_type`、`state_change`、`DomainEvent`、`hidden_chain_of_thought`。
+- 内容语义类禁止项采用策略 (a)：在 schema 的 `x-privacy-semantic-strategy` 与字段描述中强制声明不返回完整简历正文、完整回答正文、完整故事卡片正文；实际正文语义审查交由 `ReviewResult.policy_checks.privacy_valid`。
+- 已新增结构完整成功 fixture、`fact_conflict` 状态收窄成功 fixture，以及非法 action、禁止字段、非法 lifecycle、缺失 `training_disclaimer` 四个失败 fixture。
+- 已新增 `cli_view_model_validate.py` 并扩展 `validate.py` 统一入口；未新增第三方依赖。
+- 控制边界自检通过：未实现 CLI renderer/parser、Runtime `handle_raw_command`、StateGuard 过滤、事件提交、状态写入、Agent/Tool/Memory 逻辑。
+- 已修复 `P1_SOURCE_REF_VALIDATOR_INCOMPLETE`：`validate_source_refs()` 现在对每个 `SourceRef` 逐项调用 0-1 既有校验，覆盖顶层 `source_refs`、`current_question.source_refs`、`feedback_summary.source_refs`；新增 `invalid_source_ref_missing_summary.json` 锁定畸形来源引用拒绝路径。
+- 已修复 `P1_NEXT_ACTIONS_ENUM_TOO_BROAD`：schema 与 validator 为 `next_actions[].action` 单独声明 FR-9 四值集合 `follow_up`、`repeat_answer`、`select_coverage`、`end_session`；新增 `invalid_next_action_generate_report.json` 锁定非 FR-9 动作拒绝路径。
+- 已调整 `success_fact_conflict_narrowed.json`：保留 `allowed_actions` 的冲突处理动作收窄示例，但将 `next_actions` 改为 FR-9 合法动作，避免成功 fixture 与 AC #10 冲突。
+- P2 `P2_STORY_INDEX_E00_STATUS_DRIFT` 已记录但未修复；本轮只处理 P0/P1，未修改 `story-index.md`。
+- 状态登记已完成：复审报告 `_bmad-output/implementation-artifacts/audits/code-review/0-8-cli-view-model-schema-re-review-20260703-0318.md` Verdict 为 `PASS`，Done Eligibility 为 `YES`，允许 `review` -> `done`。
+- P2 `P2_STORY_INDEX_E00_STATUS_DRIFT` 已在本次状态登记中修复：`story-index.md` 的 `0-8-cli-view-model-schema` 状态从 `ready-for-dev` 同步为 `done`。
 
 ### File List
 
-待实现时填写
+- `_bmad-output/implementation-artifacts/stories/0-8-cli-view-model-schema.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `superinterviewer/contracts/cli_view_model.schema.json`
+- `superinterviewer/contracts/cli_view_model_validate.py`
+- `superinterviewer/contracts/validate.py`
+- `superinterviewer/contracts/fixtures/cli_view_model/success_full.json`
+- `superinterviewer/contracts/fixtures/cli_view_model/success_fact_conflict_narrowed.json`
+- `superinterviewer/contracts/fixtures/cli_view_model/invalid_action_enum.json`
+- `superinterviewer/contracts/fixtures/cli_view_model/invalid_forbidden_field.json`
+- `superinterviewer/contracts/fixtures/cli_view_model/invalid_lifecycle_state.json`
+- `superinterviewer/contracts/fixtures/cli_view_model/invalid_missing_training_disclaimer.json`
+- `superinterviewer/contracts/fixtures/cli_view_model/invalid_next_action_generate_report.json`
+- `superinterviewer/contracts/fixtures/cli_view_model/invalid_source_ref_missing_summary.json`
+- `tests/test_cli_view_model_contract.py`
+- `_bmad-output/implementation-artifacts/audits/fixes/0-8-cli-view-model-schema-fix-20260703-0309.md`

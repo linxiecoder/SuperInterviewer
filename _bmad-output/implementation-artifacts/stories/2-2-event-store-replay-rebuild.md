@@ -1,6 +1,10 @@
+---
+baseline_commit: ff2c55043a22ccad9d5dafa7212243cb8c28e65c
+---
+
 # Story 2-2: EventStore replay 重放与 state.json 重建
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -23,25 +27,25 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks
 
-- [ ] Task 1：实现事件读取（AC: 6,7,9）
-  - [ ] 1.1 实现按 `session_id` 读取并按行解析 `events.jsonl` 为 `list[dict]`（对齐 `MemoryReadAdapter.read_events` 未来签名，但本 Story 只需内部函数，不需要对外暴露完整的 `MemoryReadAdapter` 类——那是 5-1 的范围）
-  - [ ] 1.2 会话文件不存在时抛出明确异常（例如 `SessionNotFoundError`）
-  - [ ] 1.3 逐行 JSON 解析失败或缺少必需字段时抛出明确异常，异常信息包含行号
-  - [ ] 1.4 确认整个读取过程是只读操作（只用 `open(path, "r")`，不触碰写模式）
-- [ ] Task 2：实现状态折叠（fold/reduce）逻辑（AC: 1,2,3,4,5,5b,8）
-  - [ ] 2.1 定义初始空状态骨架（`schema_version="session_state.v1"`，各字段初始默认值）
-  - [ ] 2.2 对每种 `event_type` 实现一个纯函数式的状态转换规则（`session_created` 初始化 `resume_id`/`job_id`/`persona_id`/`lifecycle_state`；`coverage_plan_generated` 填充 `coverage[]`；`question_created` 更新 `current_question_id`、追加 `question_order`；`answer_submitted` 更新 `answer_status.last_answer_id`；`feedback_generated` 清除 `pending_feedback_answer_id`；`conflict_detected` 设置 `blocking_issue="fact_conflict"`；`conflict_resolved` 清除 `blocking_issue`；`next_actions_generated` 更新 `next_actions[]`；`session_ended`/`report_generated` 更新 `lifecycle_state`/`report.*`；`story_candidate_added`/`story_card_upserted`/`story_card_confirmed` 更新 `story_deposit.*`）
-  - [ ] 2.3 按 `sequence` 顺序依次应用所有事件转换（事件已在 2-1 保证顺序递增，重放时仍应按 `sequence` 排序后再折叠，防御性处理）
-  - [ ] 2.4 折叠结束后设置 `last_event_id`、`last_sequence`、`updated_at`
-  - [ ] 2.5 确保折叠函数是纯函数（无副作用、无 IO、无随机性、无当前时间依赖——`updated_at` 应取自最后一条事件的 `occurred_at`，不是 `datetime.now()`，以保证确定性）
-- [ ] Task 3：暴露 `rebuild_state` 接口并可选落盘（AC: 1,7）
-  - [ ] 3.1 实现 `WorkspaceStore.rebuild_state(session_id: str) -> SessionState`（返回值为 dict 或对应数据类，签名对齐 mvp_execution_design.md 142-168 行）
-  - [ ] 3.2 明确本 Story 是否要求 `rebuild_state` 同时把结果写入磁盘 `state.json`——按 EPIC 2 AC 描述"重放得到 state.json"，建议实现为：`rebuild_state` 计算并返回快照，同时以幂等方式覆盖写入 `state.json` 文件（覆盖写快照文件本身是允许的，因为 `state.json` 定义就是"可重建快照"而非事实源；但绝不能覆盖或修改 `events.jsonl`）
-  - [ ] 3.3 验证多次调用 `rebuild_state` 覆盖写 `state.json` 不会导致 `events.jsonl` 被触碰
-- [ ] Task 4：编写单元测试（AC: 全部）
-  - [ ] 4.1 使用 `tempfile.TemporaryDirectory()` + 手写事件序列 fixture（复用或参照 2-1 测试中的合法事件构造方式）
-  - [ ] 4.2 覆盖 AC1-AC9 各至少一个测试用例
-  - [ ] 4.3 确定性测试：重放同一事件流 3 次，断言 3 次结果字典相等（`assertEqual`）
+- [x] Task 1：实现事件读取（AC: 6,7,9）
+  - [x] 1.1 实现按 `session_id` 读取并按行解析 `events.jsonl` 为 `list[dict]`（对齐 `MemoryReadAdapter.read_events` 未来签名，但本 Story 只需内部函数，不需要对外暴露完整的 `MemoryReadAdapter` 类——那是 5-1 的范围）
+  - [x] 1.2 会话文件不存在时抛出明确异常（例如 `SessionNotFoundError`）
+  - [x] 1.3 逐行 JSON 解析失败或缺少必需字段时抛出明确异常，异常信息包含行号
+  - [x] 1.4 确认整个读取过程是只读操作（只用 `open(path, "r")`，不触碰写模式）
+- [x] Task 2：实现状态折叠（fold/reduce）逻辑（AC: 1,2,3,4,5,5b,8）
+  - [x] 2.1 定义初始空状态骨架（`schema_version="session_state.v1"`，各字段初始默认值）
+  - [x] 2.2 对每种 `event_type` 实现一个纯函数式的状态转换规则（`session_created` 初始化 `resume_id`/`job_id`/`persona_id`/`lifecycle_state`；`coverage_plan_generated` 填充 `coverage[]`；`question_created` 更新 `current_question_id`、追加 `question_order`；`answer_submitted` 更新 `answer_status.last_answer_id`；`feedback_generated` 清除 `pending_feedback_answer_id`；`conflict_detected` 设置 `blocking_issue="fact_conflict"`；`conflict_resolved` 清除 `blocking_issue`；`next_actions_generated` 更新 `next_actions[]`；`session_ended`/`report_generated` 更新 `lifecycle_state`/`report.*`；`story_candidate_added`/`story_card_upserted`/`story_card_confirmed` 更新 `story_deposit.*`）
+  - [x] 2.3 按 `sequence` 顺序依次应用所有事件转换（事件已在 2-1 保证顺序递增，重放时仍应按 `sequence` 排序后再折叠，防御性处理）
+  - [x] 2.4 折叠结束后设置 `last_event_id`、`last_sequence`、`updated_at`
+  - [x] 2.5 确保折叠函数是纯函数（无副作用、无 IO、无随机性、无当前时间依赖——`updated_at` 应取自最后一条事件的 `occurred_at`，不是 `datetime.now()`，以保证确定性）
+- [x] Task 3：暴露 `rebuild_state` 接口并可选落盘（AC: 1,7）
+  - [x] 3.1 实现 `WorkspaceStore.rebuild_state(session_id: str) -> SessionState`（返回值为 dict 或对应数据类，签名对齐 mvp_execution_design.md 142-168 行）
+  - [x] 3.2 明确本 Story 是否要求 `rebuild_state` 同时把结果写入磁盘 `state.json`——按 EPIC 2 AC 描述"重放得到 state.json"，建议实现为：`rebuild_state` 计算并返回快照，同时以幂等方式覆盖写入 `state.json` 文件（覆盖写快照文件本身是允许的，因为 `state.json` 定义就是"可重建快照"而非事实源；但绝不能覆盖或修改 `events.jsonl`）
+  - [x] 3.3 验证多次调用 `rebuild_state` 覆盖写 `state.json` 不会导致 `events.jsonl` 被触碰
+- [x] Task 4：编写单元测试（AC: 全部）
+  - [x] 4.1 使用 `tempfile.TemporaryDirectory()` + 手写事件序列 fixture（复用或参照 2-1 测试中的合法事件构造方式）
+  - [x] 4.2 覆盖 AC1-AC9 各至少一个测试用例
+  - [x] 4.3 确定性测试：重放同一事件流 3 次，断言 3 次结果字典相等（`assertEqual`）
 
 ## Dev Notes（开发说明）
 
@@ -119,18 +123,65 @@ Status: ready-for-dev
 
 ## Dev Agent Record（开发代理记录）
 
+### Conditional Preflight Triage
+
+- Preflight Verdict：`GO`
+- P0：无
+- P1：无
+- P2：`P2-1` SessionState 无独立 Python 数据类；分类 `IN_SCOPE_FOR_DEV`
+- P2：`P2-2` `SessionStore._read_events` 私有读取辅助需重构为共享函数；分类 `IN_SCOPE_FOR_DEV`
+- P2：`P2-3` 折叠规则需明确 `resume_registered` / `job_registered` / `runtime_error_recorded` 行为；分类 `IN_SCOPE_FOR_DEV`
+- Story Issue IDs：`PHASE-ISSUE-001`
+- `PHASE-ISSUE-001`：分类 `DEFERRED_NON_BLOCKING`；当前 Story 只推进到 `review`，不执行 `done registration`。
+- Blocking Classifications：无 `BLOCKED_PRODUCT_DECISION_REQUIRED`、无 `BLOCKED_SCOPE_EXPANSION_REQUIRED`、无 `BLOCKED_DEPENDENCY_APPROVAL_REQUIRED`
+
+### Issue Handling Summary
+
+- `P2-1`：未新增契约外数据类；新增 `SessionStateSnapshot` 包装重建字典，提供 Runtime 需要的属性访问与 `to_dict()` 序列化，待后续若契约层产出正式 Python 类型时回收对齐。
+- `P2-2`：把 `events.jsonl` 读取提取为 `read_events_for_session`，`SessionStore.append_event` 与 `WorkspaceStore.rebuild_state` 共用同一路径规则；非法 JSON / 空行 / 非对象行保留 `events.jsonl:<line>` 错误定位。
+- `P2-3`：`resume_registered` 回填 `resume_id`，`job_registered` 回填 `job_id`，`runtime_error_recorded` 在快照层保持 no-op；其余 13 种事件按 Story Task 2.2 折叠。
+- `PHASE-ISSUE-001`：本轮未修改台账；建议当前 dev/review 阶段 disposition 为 `DEFERRED`，后续 `review -> done` 登记仍需引用 review/re-review 的 `PASS` 与 `Done Eligibility=YES` 证据标准。
+
+### Suggested Ledger Status Changes
+
+- `PHASE-ISSUE-001`：建议保持台账表状态 `OPEN`，本 Story dev/review handoff 标记为 `DEFERRED`；目标阶段为本 Story 后续 `done registration`。
+
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
 
 ### Debug Log References
 
-待实现时填写
+- 2026-07-04 02:56：开工登记，Story 与 sprint-status 从 `ready-for-dev` 推进到 `in-progress`，写入 `baseline_commit=ff2c55043a22ccad9d5dafa7212243cb8c28e65c`。
+- 2026-07-04 02:57：红灯测试 `python -B -m unittest tests.test_event_store_replay_rebuild -q` 失败于 `ImportError: cannot import name 'SessionNotFoundError'`，证明缺少 2-2 读取/重建实现。
+- 2026-07-04 02:58：实现共享读取、状态折叠与 `WorkspaceStore.rebuild_state` 后，聚焦测试通过：`Ran 8 tests ... OK`。
+- 2026-07-04 02:59：2-1/2-2 聚焦回归通过：`python -B -m unittest tests.test_event_store_append tests.test_event_store_replay_rebuild -q`，`Ran 19 tests ... OK`。
+- 2026-07-04 03:00：纯代码行数超限自查发现新测试文件 274 行，按 refactor 技能压缩未使用 fixture 分支后降至 248 行。
+- 2026-07-04 03:01：`check-no-excuse-rules.py` 对 4 个变更 Python 文件输出 `no violations in 4 file(s)`。
+- 2026-07-04 03:01：`py_compile` 通过：`session_store.py`、`workspace_store.py`、`state_rebuilder.py`、`test_event_store_replay_rebuild.py`。
+- 2026-07-04 03:01：LSP diagnostics 对 `session_store.py`、`workspace_store.py`、`state_rebuilder.py`、`test_event_store_replay_rebuild.py` 均为 clean。
+- 2026-07-04 03:01：全量回归通过：`python -B -m unittest discover -q`，`Ran 119 tests ... OK`。
 
 ### Completion Notes List
 
-待实现时填写
+- 新增 `read_events_for_session` / `events_path_for_session` / `state_path_for_session`，保持 `<workspace_root>/sessions/<session_id>/events.jsonl` 与 `state.json` 路径规则集中在 storage 层。
+- 新增 `SessionNotFoundError`，对不存在的会话事件流明确失败，不生成假空快照。
+- 新增 `state_rebuilder.py` 纯折叠逻辑：按 `sequence` 排序重放，`updated_at` 取末条事件 `occurred_at`，不使用当前时间、随机数或 IO。
+- `WorkspaceStore.rebuild_state` 读取事件、构建 `SessionStateSnapshot`、幂等覆盖写 `state.json`；测试证明多次重建不修改 `events.jsonl`。
+- 快照层不生成 `next_action`、`transition`、`state_change`；`next_actions` 仅来自历史 `next_actions_generated` 事件。
+- 测试覆盖 AC1-AC9：确定性三次重建、session_created 初始化、answer/feedback 序列、conflict set/clear、report completed、缺失文件、事件只读、非法 JSON 与缺字段行号错误。
+- 状态登记：2026-07-04 13:37，依据复审报告 `_bmad-output/implementation-artifacts/audits/code-review/2-2-event-store-replay-rebuild-review-20260704-1333.md` 的 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done`，将 Story、`sprint-status.yaml` 与 `story-index.md` 同步登记为 `done`；P2-1 已在登记中修复，P2-2/P2-3/P2-4 保持 `defer`。
 
 ### File List
 
-待实现时填写
+- `superinterviewer/storage/session_store.py`
+- `superinterviewer/storage/state_rebuilder.py`
+- `superinterviewer/storage/workspace_store.py`
+- `tests/test_event_store_replay_rebuild.py`
+- `_bmad-output/implementation-artifacts/stories/2-2-event-store-replay-rebuild.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+
+### Change Log
+
+- 2026-07-04 03:01：实现 Story 2-2 EventStore replay/state.json rebuild，共享事件读取、纯状态折叠、`WorkspaceStore.rebuild_state` 落盘，以及 AC1-AC9 测试覆盖；Story 状态推进到 `review`。
+- 2026-07-04 13:37：状态登记：依据复审 PASS 与 Done Eligibility YES，将 Story/sprint/story-index 从 `review` 登记为 `done`；未修改产品代码或测试。

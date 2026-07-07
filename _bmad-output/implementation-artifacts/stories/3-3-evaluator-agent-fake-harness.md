@@ -1,6 +1,10 @@
+---
+baseline_commit: 1b3ca23bb99efaed908955a5760a31a7d5aec922
+---
+
 # Story 3-3: EvaluatorAgent fake harness（评分、证据化点评、改进建议草稿）
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -26,22 +30,22 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：确认/复用 `AgentHarness` 抽象接口（AC 1）
-- [ ] Task 2：实现 `EvaluatorAgentFakeHarness`（AC 2-9）
-  - [ ] 2.1 新建 `superinterviewer/agents/evaluator_agent.py`
-  - [ ] 2.2 从 `context` 中读取 `question_id`/`coverage_id`/当前回答片段 ID（若存在），回填评分骨架
-  - [ ] 2.3 硬编码固定评分值/等级、固定点评模板池（至少 2 条不同措辞的证据化点评模板，含占位符待填充回答片段引用）、固定失分点模板、固定改进建议模板
-  - [ ] 2.4 组装 `source_refs`，强制引用当前回答/题目/考点占位或真实 ID
-  - [ ] 2.5 回填 `task_id`/`session_id`/`draft_id`/`created_at`
-- [ ] Task 3：禁止字段与隐藏思维链防御性扫描（AC 6, 7）
-  - [ ] 3.1 递归键扫描确认无禁用字段
-  - [ ] 3.2 对硬编码文本模板做人工审查，确认不含"首先/然后/我认为/我的推理是"等思维链措辞
-- [ ] Task 4：静态 import 检查（AC 10）
-- [ ] Task 5：编写单元测试（AC 11）
-  - [ ] 5.1 断言评分字段齐备性
-  - [ ] 5.2 断言证据化点评关联 source_refs
-  - [ ] 5.3 断言无禁用字段、无考点状态迁移字段
-  - [ ] 5.4 断言 confidence/audit_summary 符合约束
+- [x] Task 1：确认/复用 `AgentHarness` 抽象接口（AC 1）
+- [x] Task 2：实现 `EvaluatorAgentFakeHarness`（AC 2-9）
+  - [x] 2.1 新建 `superinterviewer/agents/evaluator_agent.py`
+  - [x] 2.2 从 `context` 中读取 `question_id`/`coverage_id`/当前回答片段 ID（若存在），回填评分骨架
+  - [x] 2.3 硬编码固定评分值/等级、固定点评模板池（至少 2 条不同措辞的证据化点评模板，含占位符待填充回答片段引用）、固定失分点模板、固定改进建议模板
+  - [x] 2.4 组装 `source_refs`，强制引用当前回答/题目/考点占位或真实 ID
+  - [x] 2.5 回填 `task_id`/`session_id`/`draft_id`/`created_at`
+- [x] Task 3：禁止字段与隐藏思维链防御性扫描（AC 6, 7）
+  - [x] 3.1 递归键扫描确认无禁用字段
+  - [x] 3.2 对硬编码文本模板做人工审查，确认不含"首先/然后/我认为/我的推理是"等思维链措辞
+- [x] Task 4：静态 import 检查（AC 10）
+- [x] Task 5：编写单元测试（AC 11）
+  - [x] 5.1 断言评分字段齐备性
+  - [x] 5.2 断言证据化点评关联 source_refs
+  - [x] 5.3 断言无禁用字段、无考点状态迁移字段
+  - [x] 5.4 断言 confidence/audit_summary 符合约束
 
 ## Dev Notes（开发说明）
 
@@ -146,16 +150,45 @@ superinterviewer/
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
 
 ### Debug Log References
 
-待实现时填写
+- 2026-07-05 14:16 预检 Verdict：`CONDITIONAL_GO`；P0：无；P1：无；P2：`PHASE-ISSUE-024`、`PHASE-ISSUE-025`、`fake_harness.py` 临时桩、`PHASE-ISSUE-001`。
+- Conditional Preflight Triage：
+  - `PHASE-ISSUE-024`：`IN_SCOPE_FOR_DEV`。本 Story 只产出 `AgentDraft(output_type=feedback)`，不进入 commit/runtime/storage 集成。
+  - `PHASE-ISSUE-025`：`IN_SCOPE_FOR_DEV`。本 Story 负责保证顶层与 content 内 `source_refs` 非空，并禁止越权 import。
+  - `fake_harness.py` 临时桩：`IN_SCOPE_FOR_DEV`。本 Story 不修改旧兼容桩，新增正式 `evaluator_agent.py`。
+  - `PHASE-ISSUE-001`：`DEFERRED_NON_BLOCKING`。仅在后续 done registration 触发，本轮只推进到 review。
+- 前置核对：`5-2-context-pack-builder`、`6-1-skill-loader-and-enforcement`、`0-4-agent-draft-schema`、`0-1-common-types-and-command-contracts`、`3-1-planner-agent-fake-harness`、`3-2-writer-agent-fake-harness` 在 Story / sprint / story-index 中均为 `done`，关键产物存在。
+- Red phase：`python -B -m unittest tests.test_evaluator_agent_fake_harness -q` 初次失败，原因是 `superinterviewer.agents.evaluator_agent` 不存在。
+- Green / regression：
+  - `python -B -m unittest tests.test_evaluator_agent_fake_harness -q`，4/4 OK。
+  - `python -B -m unittest tests.test_evaluator_agent_fake_harness tests.test_planner_agent_fake_harness tests.test_writer_agent_fake_harness tests.test_runtime_full_closed_loop tests.test_skill_loader tests.test_context_pack_builder -q`，34/34 OK。
+  - `python -B -m unittest discover -s tests -p 'test_*.py' -q`，157/157 OK。
+  - `python -B -m superinterviewer.contracts.validate`，`ok: true`。
+  - `python C:\Users\Administrator\.codex\plugins\cache\sisyphuslabs\omo\4.12.1\skills\programming\scripts\python\check-no-excuse-rules.py superinterviewer\agents\evaluator_agent.py tests\test_evaluator_agent_fake_harness.py`，no violations。
+  - LSP diagnostics：`superinterviewer/agents/evaluator_agent.py`、`tests/test_evaluator_agent_fake_harness.py` 均无 diagnostics。
 
 ### Completion Notes List
 
-待实现时填写
+- 复用既有 `AgentHarness` 协议，新增 `EvaluatorAgentFakeHarness.run(task, context, skill)`，固定输出 `agent_id="EvaluatorAgent"`、`output_type="feedback"`、`confidence="medium"`。
+- `content` 回填 `question_id`、`coverage_id`、后端/服务端软件工程占位评分、两条证据化点评、失分点、改进建议和 content 内 `source_refs`。
+- 证据化点评每条都绑定当前回答 source ref ID；ContextPack 缺少题目/回答/考点引用时使用占位引用并写入 warnings。
+- 补充边界：当只有 coverage 引用且其 `source_type=question` 时，不把 coverage 误当作当前题目引用。
+- 实现递归禁用字段扫描和隐藏思维链标记扫描；测试覆盖无状态迁移字段、无 `next_state` / `commit_intent` / `event_type` 等流程字段。
+- 静态 import 测试确认新增 agent 文件不 import `superinterviewer.storage`、`superinterviewer.tools`、`superinterviewer.runtime`。
+- 本轮未修改台账；建议台账状态变更：`PHASE-ISSUE-024` 本 Story 作用面 `RESOLVED_PENDING_REVIEW`，台账全局保持 `TRANSFERRED`；`PHASE-ISSUE-025` 本 Story 作用面 `RESOLVED_PENDING_REVIEW`，台账全局保持 `TRANSFERRED`；`PHASE-ISSUE-001` 保持 `OPEN` 并等后续 done registration 处理。
+- 2026-07-05 14:57 状态登记：采用复审报告 `_bmad-output/implementation-artifacts/audits/code-review/3-3-evaluator-agent-fake-harness-review-20260705-1446.md` 的 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done` 作为完成证据；代码提交 `fbde22870929dfb3b97b6ac1bed041349e7e6e52`；Story / sprint / story-index 已同步为 `done`；`PHASE-ISSUE-001` 保持 `OPEN`，`PHASE-ISSUE-024` / `PHASE-ISSUE-025` 保持 `TRANSFERRED`。
 
 ### File List
 
-待实现时填写
+- `superinterviewer/agents/evaluator_agent.py`
+- `tests/test_evaluator_agent_fake_harness.py`
+- `_bmad-output/implementation-artifacts/stories/3-3-evaluator-agent-fake-harness.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+
+### Change Log
+
+- 2026-07-05：实现 EvaluatorAgent fake harness，补 AC 2-10 单元测试与边界路径测试，完成 Conditional Preflight Triage 记录，并将 Story 状态推进到 `review`。
+- 2026-07-05：完成 `review -> done` 状态登记，引用复审 PASS / Done Eligibility YES / Allowed Status Transition 证据，修复 `story-index.md` 中 3-3 状态投影滞后 P2。

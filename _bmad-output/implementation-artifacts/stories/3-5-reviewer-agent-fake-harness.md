@@ -1,6 +1,10 @@
+---
+baseline_commit: cb6bbed9e6cf9230fa2ffd18f67d82003cf74087
+---
+
 # Story 3-5: ReviewerAgent fake harness（accepted/retryable_error/blocking_error 三态审查结果，覆盖 question/feedback/conflict/next_actions/report/story_card 六种输出类型）
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -54,24 +58,29 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：定义/复用 `ReviewerHarness` 抽象接口（AC 1）
-  - [ ] 1.1 在 `superinterviewer/agents/reviewer.py` 中定义 `ReviewerHarness.review(draft, context, skill) -> ReviewResult` 接口
-- [ ] Task 2：实现 `ReviewerAgentFakeHarness` 的通用骨架（AC 2, 3, 11, 12, 13, 14, 16）
-  - [ ] 2.1 实现 `policy_checks` 六项子字段的填充逻辑（每一项对应一类结构化检查，例如 `schema_valid` 复用 `context.validated_draft` 已完成的初检结果，`no_hidden_chain_of_thought` 用关键词黑名单粗略检查）
-  - [ ] 2.2 实现 `accepted_draft_hash` 的确定性哈希计算（`hashlib.sha256` 对 `draft` 规范化序列化结果）
-  - [ ] 2.3 实现禁用字段防御性兜底检查（AC 15）
-- [ ] Task 3：实现 `question` 类型判定分支（AC 4）
-- [ ] Task 4：实现 `feedback` 类型判定分支（AC 5）
-- [ ] Task 5：实现 `conflict` 类型判定分支（AC 6）
-- [ ] Task 6：实现 `next_actions` 类型判定分支（AC 7）
-- [ ] Task 7：实现 `report` 类型判定分支（AC 8）
-- [ ] Task 8：实现 `story_card` 类型判定分支（AC 9）
-- [ ] Task 9：实现 `retryable_error` 路径（AC 10）
-  - [ ] 9.1 区分"结构不完整（schema mismatch）"与"内容语义违反阻塞条件（blocking_error）"两类问题，前者走 `retryable_error`，后者走 `blocking_error`
-- [ ] Task 10：静态 import 检查（AC 16）
-- [ ] Task 11：编写单元测试（AC 17）
-  - [ ] 11.1 复用 `6-2-reviewer-requirement-fixtures` 产出的 `fixtures/reviewer_requirements/cases/*.json`（7 对 fixture 中除 `tool_result` 外的 6 对，本 Story 范围明确排除 `tool_result` 类型的判定，因为 `AgentTask.output_type` 枚举中不含 `tool_result`，该类型属于 EPIC 4 Tool Layer 的 `ToolResult` 审查场景，不在本 Story 的 6 类范围内）
-  - [ ] 11.2 每种类型分别断言 `decision` 正确、`issues` 标注命中的阻塞条件文本、`policy_checks` 六项齐备、`accepted_draft_hash` 条件约束正确
+- [x] Task 1：定义/复用 `ReviewerHarness` 抽象接口（AC 1）
+  - [x] 1.1 在 `superinterviewer/agents/reviewer.py` 中定义 `ReviewerHarness.review(draft, context, skill) -> ReviewResult` 接口
+- [x] Task 2：实现 `ReviewerAgentFakeHarness` 的通用骨架（AC 2, 3, 11, 12, 13, 14, 16）
+  - [x] 2.1 实现 `policy_checks` 六项子字段的填充逻辑（每一项对应一类结构化检查，例如 `schema_valid` 复用 `context.validated_draft` 已完成的初检结果，`no_hidden_chain_of_thought` 用关键词黑名单粗略检查）
+  - [x] 2.2 实现 `accepted_draft_hash` 的确定性哈希计算（`hashlib.sha256` 对 `draft` 规范化序列化结果）
+  - [x] 2.3 实现禁用字段防御性兜底检查（AC 15）
+- [x] Task 3：实现 `question` 类型判定分支（AC 4）
+- [x] Task 4：实现 `feedback` 类型判定分支（AC 5）
+- [x] Task 5：实现 `conflict` 类型判定分支（AC 6）
+- [x] Task 6：实现 `next_actions` 类型判定分支（AC 7）
+- [x] Task 7：实现 `report` 类型判定分支（AC 8）
+- [x] Task 8：实现 `story_card` 类型判定分支（AC 9）
+- [x] Task 9：实现 `retryable_error` 路径（AC 10）
+  - [x] 9.1 区分"结构不完整（schema mismatch）"与"内容语义违反阻塞条件（blocking_error）"两类问题，前者走 `retryable_error`，后者走 `blocking_error`
+- [x] Task 10：静态 import 检查（AC 16）
+- [x] Task 11：编写单元测试（AC 17）
+  - [x] 11.1 复用 `6-2-reviewer-requirement-fixtures` 产出的 `fixtures/reviewer_requirements/cases/*.json`（7 对 fixture 中除 `tool_result` 外的 6 对，本 Story 范围明确排除 `tool_result` 类型的判定，因为 `AgentTask.output_type` 枚举中不含 `tool_result`，该类型属于 EPIC 4 Tool Layer 的 `ToolResult` 审查场景，不在本 Story 的 6 类范围内）
+  - [x] 11.2 每种类型分别断言 `decision` 正确、`issues` 标注命中的阻塞条件文本、`policy_checks` 六项齐备、`accepted_draft_hash` 条件约束正确
+
+### Review Follow-ups（AI）
+
+- [x] P1-1（AC 5）：修复 feedback 空 `evidence_based_comments` 但带 `source_refs` 时被误判 `accepted` 的偏离；补失败测试并修正 `feedback_pass.json` 为每条评论绑定 `source_refs`。
+- [x] P1-2（AC 7）：修复 next_actions 将 `state_valid=False` 误标为 lifecycle 不匹配的问题；补失败测试并修正 next_actions pass/block fixture 使 lifecycle 匹配/不匹配路径真实可观察。
 
 ## Dev Notes（开发说明）
 
@@ -189,16 +198,57 @@ superinterviewer/
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
 
 ### Debug Log References
 
-待实现时填写
+- 2026-07-05 16:49：Skill 激活完成，`bmad-dev-story` workflow 无 prepend/append；项目配置语言被用户/AGENTS 中文要求覆盖。
+- 2026-07-05 16:49：Conditional Preflight Triage（条件预检分流）完成：Verdict=`CONDITIONAL_GO`；P0=无；P1=无；P2=`PF-3-5-P2-1`/`PF-3-5-P2-2`/`PF-3-5-P2-3`。
+- Story Issue IDs：`PHASE-ISSUE-018`=`IN_SCOPE_FOR_DEV`；`PHASE-ISSUE-001`=`DEFERRED_NON_BLOCKING`（done-registration 流程门禁）；`PHASE-ISSUE-024`=`DEFERRED_NON_BLOCKING`；`PHASE-ISSUE-025`=`DEFERRED_NON_BLOCKING`。
+- 前置核对：`6-2-reviewer-requirement-fixtures`、`0-7-review-result-schema`、`1-3-runtime-validation-gate`、`5-2-context-pack-builder` 的 Story Status 均为 `done`，关键产物实测存在。
+- Red：`python -B -m unittest tests.test_reviewer_agent_fake_harness -v` 初次失败，原因为 `superinterviewer.agents.reviewer` 尚不存在。
+- Green：新增 `ReviewerHarness` 与 `ReviewerAgentFakeHarness`，并将 `conflict_pass.json` 正向 fixture 从 `blocking_issue` 字段改为 `conflict_items[].evidence_refs` + `resolution_options[].impact_summary`。
+- 设计取舍：保留 `superinterviewer/agents/fake_harness.py` 中的临时 `FakeReviewerHarness` 不动，避免牵动 1-5 runtime full-loop 临时集成测试；3-5 的真实 fake reviewer 由 `superinterviewer/agents/reviewer.py` 提供。
+- 控制边界自检：新增代码无 `superinterviewer.runtime`、`superinterviewer.storage`、`superinterviewer.tools` import；`review()` 为纯函数，不提交事件、不写 `events.jsonl`/`state.json`。
+- LSP：`mcp__lsp.diagnostics` 对 `superinterviewer/agents/reviewer.py` 和 `tests/test_reviewer_agent_fake_harness.py` 均为 No diagnostics found。
+- LOC：`superinterviewer/agents/reviewer.py` 为 250 纯 LOC，处于 warning band（警戒带），未超过 250 上限。
+- 2026-07-05 18:13：审计修复门禁完成：使用报告 `_bmad-output/implementation-artifacts/audits/code-review/3-5-reviewer-agent-fake-harness-review-20260705-1724.md`，P0=0，P1=2，Done Eligibility=`NO`，两个 P1 均落在当前 Story 允许范围，无产品/架构/新增依赖/跨 Story 接口决策。
+- Red：`python -B -m unittest tests.test_reviewer_agent_fake_harness -v` 先失败 3 项，分别覆盖 P1-1 空 evidence comments 放行、feedback pass fixture 不合法、P1-2 `state_valid=False` 被误标 lifecycle mismatch。
+- Green：`_feedback_has_evidence` 改为缺少 `evidence_based_comments` 即不合格；`_next_actions_condition` 仅在 `context.current_session_state.lifecycle_state` 与 content 声明状态真实不一致时触发 lifecycle mismatch；`next_actions` fixture 改为显式当前状态匹配/不匹配。
+- 6-2 回归适配：`tests/test_reviewer_requirement.py` 将 `current_session_state` 作为可选 `review_context` 字段，并将“blocking fixture 必须有 policy_checks=false”收窄到非 lifecycle mismatch 场景，避免再次把 AC7 语义阻塞编码成 policy 失败。
+- 修复验证：`python -B -m unittest tests.test_reviewer_agent_fake_harness tests.test_reviewer_requirement -v` 11/11 通过；`python -B -m unittest discover -s tests -p "test_*.py" -q` 167/167 通过；`python -B -m superinterviewer.contracts.validate` ok；`check-no-excuse-rules.py` no violations；`mcp__lsp.diagnostics` 对 3 个 Python 文件均 No diagnostics found；`git diff --check` exit 0（仅 CRLF warning）。
+- 本轮 P2 处置：17 项 P2 已全部复核并按审计报告 disposition 保留，未在本次 P1 修复阶段主动处理；`story-index.md` 不在本次实现修复范围。
 
 ### Completion Notes List
 
-待实现时填写
+- 实现 `ReviewerAgentFakeHarness.review(draft, context, skill)`，按 `ReviewerRequirementRegistry.get(output_type).blocking_conditions` 驱动六类输出的结构化审查。
+- 覆盖三态：`accepted` 时填充 `sha256:<digest>` 的 `accepted_draft_hash`；schema mismatch 且无语义阻塞时返回 `retryable_error`；命中阻塞条件或禁用字段时返回 `blocking_error`。
+- `policy_checks` 始终填充 `schema_valid`、`source_refs_valid`、`privacy_valid`、`state_valid`、`domain_scope_valid`、`no_hidden_chain_of_thought` 六项布尔字段。
+- `PHASE-ISSUE-018` 处理方式：三态可观察样例由 `tests/test_reviewer_agent_fake_harness.py` 的 6×2 fixture 驱动测试 + retryable_error 测试覆盖；阻塞原因呈现方式为 `ReviewResult.issues` 承载阻塞条件文本，`required_changes` 承载可修复建议，不新增 `blocking_reason` 字段。
+- 隐藏思维链处理：fake harness 只扫描最终结构化文本中的黑名单特征，不接收、依赖或回显隐藏推理字段。
+- `conflict_pass.json` 正向 fixture 修正为不携带 `blocking_issue`，避免与 3-5 AC 6 冲突；`tests.test_reviewer_requirement` 已回归通过。
+- P1-1 修复：`superinterviewer/agents/reviewer.py` 不再用顶层 `source_refs` 兜底空 `evidence_based_comments`；`tests/test_reviewer_agent_fake_harness.py` 增加空评论但有来源引用仍 blocking 的断言；`feedback_pass.json` 增加带 `source_refs` 的 evidence comment。
+- P1-2 修复：`next_actions` lifecycle mismatch 只由当前状态与声明状态真实不一致触发；新增 `state_valid=False` 但 lifecycle 匹配时不得报告 mismatch 的断言；`next_actions_pass.json` / `next_actions_block_state_mismatch.json` 显式携带匹配/不匹配的 `current_session_state.lifecycle_state`。
+- 本次只修审计报告列出的 2 个 P1；未修 P2，Remaining P2 按修复报告 `_bmad-output/implementation-artifacts/audits/fixes/3-5-reviewer-agent-fake-harness-fix-20260705-1813.md` 登记。
+- Suggested Ledger Status Changes（建议台账状态变更）：`PHASE-ISSUE-018` 建议 `OPEN -> RESOLVED_PENDING_REVIEW`；`PHASE-ISSUE-001` 保持 `OPEN` 到 done-registration；`PHASE-ISSUE-024`/`PHASE-ISSUE-025` 保持 `TRANSFERRED`，3-5 范围内仅登记“不碰 commit/runtime/storage、产出真实 ReviewResult、无越权 import”的证据。
+- Verification（验证）：`python -B -m unittest tests.test_reviewer_agent_fake_harness tests.test_reviewer_requirement -v` 8/8 通过；`python -B -m superinterviewer.contracts.validate` ok；`python -B -m unittest discover -s tests -p "test_*.py" -q` 164/164 通过；`mcp__lsp.diagnostics` 对新增 Python 文件无诊断；`check-no-excuse-rules.py` no violations；`git diff --check` exit 0（仅 CRLF warning）；新增 Python 文件 trailing whitespace 检查无命中。
+- 状态登记：采用复审报告 `_bmad-output/implementation-artifacts/audits/code-review/3-5-reviewer-agent-fake-harness-re-review-20260705-1827.md` 的 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done` 作为 done gate；代码提交 `780ac997930be7f8e97da838c9db64d1d2fd5cf4` 已先行完成；本次登记同步 Story / sprint / story-index / ledger。
 
 ### File List
 
-待实现时填写
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/implementation-artifacts/stories/3-5-reviewer-agent-fake-harness.md`
+- `superinterviewer/agents/reviewer.py`
+- `superinterviewer/skills/fixtures/reviewer_requirements/cases/conflict_pass.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/cases/feedback_pass.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/cases/next_actions_pass.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/cases/next_actions_block_state_mismatch.json`
+- `tests/test_reviewer_agent_fake_harness.py`
+- `tests/test_reviewer_requirement.py`
+- `_bmad-output/implementation-artifacts/audits/fixes/3-5-reviewer-agent-fake-harness-fix-20260705-1813.md`
+
+### Change Log
+
+- 2026-07-05：实现 ReviewerAgent fake harness，补 6 类输出的 accepted/blocking fixture 驱动测试、retryable_error 路径、禁用字段兜底、hidden chain-of-thought（隐藏思维链）不回显检查、import 边界检查，并推进 Story 到 `review`。
+- 2026-07-05：修复审计 P1-1/P1-2，补 feedback evidence comments 与 next_actions lifecycle mismatch 红绿测试，生成修复报告，Story 保持 `review`。
+- 2026-07-05：完成 `review -> done` 状态登记；先提交已复审通过的代码变更 `780ac997930be7f8e97da838c9db64d1d2fd5cf4`，再同步 Story、sprint、story-index、ledger 与 done-registration 报告。

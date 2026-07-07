@@ -1,6 +1,10 @@
+---
+baseline_commit: ff2c55043a22ccad9d5dafa7212243cb8c28e65c
+---
+
 # Story 1-1: StateGuard 三态生命周期与阻塞判定
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -26,19 +30,19 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：定义 `StateDecision` 枚举与 `StateGuard` 契约接口（AC: 11, 12, 13）
-  - [ ] 1.1 定义 `StateDecision`（`Allowed` / `Blocked` / `ReadOnly`）
-  - [ ] 1.2 定义 `StateGuard.evaluate(command: SessionCommand, state: SessionState) -> StateDecision` 签名（纯函数，无隐藏内部状态）
-- [ ] Task 2：实现三态与 blocking_issue 输入合法性校验（AC: 1, 2）
-- [ ] Task 3：实现 command_role × lifecycle_state × blocking_issue 判定表（AC: 3, 4, 5, 6, 7, 8, 9, 10）
-  - [ ] 3.1 实现 `blocking_issue=fact_conflict` 优先规则（先于 lifecycle_state 判断继续模拟/报告生成类命令）
-  - [ ] 3.2 实现只读命令的无条件 `ReadOnly` 短路判定
-  - [ ] 3.3 实现报告生成命令的 `lifecycle_state` 判定分支（`in_progress`→Blocked，`pending_report`+`blocking_issue=null`→Allowed，`completed`→Blocked）
-  - [ ] 3.4 实现创建会话候选命令与冲突处理候选命令的判定分支
-- [ ] Task 4：编写单元测试覆盖全部 AC（AC: 全部）
-  - [ ] 4.1 覆盖三态 × blocking_issue 的组合矩阵（至少覆盖 3×2=6 种基础组合，叠加 7 类 command_role）
-  - [ ] 4.2 覆盖非法 `lifecycle_state`/`blocking_issue` 输入拒绝路径
-  - [ ] 4.3 覆盖确定性（同输入两次调用结果一致）与无副作用（不产生任何文件写入）断言
+- [x] Task 1：定义 `StateDecision` 枚举与 `StateGuard` 契约接口（AC: 11, 12, 13）
+  - [x] 1.1 定义 `StateDecision`（`Allowed` / `Blocked` / `ReadOnly`）
+  - [x] 1.2 定义 `StateGuard.evaluate(command: SessionCommand, state: SessionState) -> StateDecision` 签名（纯函数，无隐藏内部状态）
+- [x] Task 2：实现三态与 blocking_issue 输入合法性校验（AC: 1, 2）
+- [x] Task 3：实现 command_role × lifecycle_state × blocking_issue 判定表（AC: 3, 4, 5, 6, 7, 8, 9, 10）
+  - [x] 3.1 实现 `blocking_issue=fact_conflict` 优先规则（先于 lifecycle_state 判断继续模拟/报告生成类命令）
+  - [x] 3.2 实现只读命令的无条件 `ReadOnly` 短路判定
+  - [x] 3.3 实现报告生成命令的 `lifecycle_state` 判定分支（`in_progress`→Blocked，`pending_report`+`blocking_issue=null`→Allowed，`completed`→Blocked）
+  - [x] 3.4 实现创建会话候选命令与冲突处理候选命令的判定分支
+- [x] Task 4：编写单元测试覆盖全部 AC（AC: 全部）
+  - [x] 4.1 覆盖三态 × blocking_issue 的组合矩阵（至少覆盖 3×2=6 种基础组合，叠加 7 类 command_role）
+  - [x] 4.2 覆盖非法 `lifecycle_state`/`blocking_issue` 输入拒绝路径
+  - [x] 4.3 覆盖确定性（同输入两次调用结果一致）与无副作用（不产生任何文件写入）断言
 
 ## Dev Notes（开发说明）
 
@@ -145,20 +149,63 @@ superinterviewer/
 
 说明：参考质量基准文件 `_bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/stories/E-01/E-01_story.md` 在当前工作区中不存在，改为严格对齐同批已存在的 `0-1-common-types-and-command-contracts.md`、`0-5-tool-request-result-schema.md`、`2-1-event-store-append.md` 三份 Story 的章节结构与引用格式作为质量基准。
 
+## Change Log
+
+- 2026-07-03：实现 StateGuard 三态判定、fact_conflict 正交阻塞规则、PHASE-ISSUE-006 正向 fixture 和标准库 unittest 覆盖，并将 Story 状态推进到 `review`。
+- 2026-07-03：状态登记完成。复审 `Verdict=PASS`、`Done Eligibility=YES`，按 `status-registration-only` 将 Story、`sprint-status.yaml` 与 `story-index.md` 同步为 `done`；登记报告见 `_bmad-output/implementation-artifacts/audits/status/1-1-state-guard-done-registration-20260703-2020.md`。
+
 ## Dev Agent Record（开发代理记录）
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
+
+### Conditional Preflight Triage
+
+- Preflight Verdict：`CONDITIONAL_GO`
+- P0：无。
+- P1：无。
+- P2：`PHASE-ISSUE-006`。
+- Story Issue IDs：`PHASE-ISSUE-006`。
+- Process Gate：`PHASE-ISSUE-001` 为 done registration 阶段门禁，本次仅到 `review`，分类为 `DEFERRED_NON_BLOCKING`。
+- `PHASE-ISSUE-006` 分类：`IN_SCOPE_FOR_DEV`。来源为 phase issue ledger，归属 `1-1-state-guard`，触发时机包含 preflight/dev/review；采用补 `in_progress + fact_conflict` 正向 fixture 与组合矩阵测试路径闭合，无需产品签字、架构决策或新增依赖。
+- 阻塞类分类：无。
+
+### Issue Handling Summary
+
+- `PHASE-ISSUE-006`：已处理为 `RESOLVED_PENDING_REVIEW` 建议状态。证据为 `superinterviewer/contracts/fixtures/session_state_valid.json` 中 `session_20260703_fact_conflict` 正向样例、`tests/test_state_guard.py` 中 `test_fact_conflict_blocks_progress_and_report_when_fixture_loaded`，以及 `tests.test_session_state_fixtures` 对该 fixture 的既有 schema/validator 覆盖。
+- `PHASE-ISSUE-001`：未处理，分类为 `DEFERRED_NON_BLOCKING`。后续 Story `done registration` 必须引用该 Issue 并写明采用的 review/re-review 证据标准。
+- 未处理其他 Story 的台账问题，未直接修改 `phase-issue-ledger.md`。
 
 ### Debug Log References
 
-待实现时填写
+- `python -B -m unittest tests.test_state_guard`：红灯 1，失败原因为 `ModuleNotFoundError: No module named 'superinterviewer.runtime'`。
+- `python -B -m unittest tests.test_state_guard`：红灯 2，失败原因为 `PHASE-ISSUE-006 fixture is missing`。
+- `python -B -m unittest tests.test_state_guard`：7 个测试通过。
+- `python -B -m unittest tests.test_session_state_fixtures`：2 个测试通过，证明新增正向 fixture 仍通过 SessionState validator stub。
+- `python -m json.tool superinterviewer\contracts\fixtures\session_state_valid.json`：JSON 可解析。
+- `python -B -m unittest discover`：66 个测试通过。
+- `python -m py_compile superinterviewer\runtime\state_guard.py superinterviewer\runtime\__init__.py tests\test_state_guard.py`：通过。
+- `Select-String -Path superinterviewer\runtime\state_guard.py,tests\test_state_guard.py -Pattern "Any|type: ignore|pyright: ignore|except Exception|except BaseException|import asyncio|pandas|cast\(|# noqa|ValueError\("`：无命中。
+- 有效代码行检查：`state_guard.py` 97 行，`test_state_guard.py` 152 行，`runtime/__init__.py` 7 行，均低于 250 行上限。
+- LSP diagnostics：工具连接返回 `Transport closed`，未能取得诊断；已用 `py_compile`、focused tests、完整 unittest 和禁用模式扫描替代验证。
 
 ### Completion Notes List
 
-待实现时填写
+- 已新增 `StateDecision` 封闭枚举，仅输出 `Allowed` / `Blocked` / `ReadOnly`。
+- 已新增纯函数式 `StateGuard.evaluate`，不读写 `events.jsonl`、`state.json`，不调用 Agent/Tool/Memory，不保留跨调用可变状态。
+- 已实现非法 `lifecycle_state` 与 `blocking_issue` 拒绝路径，抛出结构化 `StateGuardConfigError`。
+- 已按 0-1 已完成契约的真实 `command_role` token 对齐：`submit_answer_candidate`、`read_only_menu`、`finish_intent`、`exit_or_resume_display`。Story 文本中的旧 token 未用于生产代码，待 1-2 落地时回归确认命名是否调整。
+- 已实现 fact_conflict 优先阻塞回答提交、结束意图和报告请求；冲突处理与创建会话允许；只读菜单与退出/恢复展示始终 `ReadOnly`。
+- 已补 `in_progress + fact_conflict` 正向 fixture，闭合 `PHASE-ISSUE-006` 的可执行证据要求。
+- 未新增依赖，未修改 `command_router.py`、`validation_gate.py`、`commit.py`、`runtime.py`，未处理其他 Story 的台账问题。
+- 状态登记已完成：`PHASE-ISSUE-006` 台账证据回写为 `RESOLVED`，`PHASE-ISSUE-001` 证据标准已在 done-registration 报告中声明；未修改产品代码或测试。
 
 ### File List
 
-待实现时填写
+- `_bmad-output/implementation-artifacts/stories/1-1-state-guard.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `superinterviewer/runtime/__init__.py`
+- `superinterviewer/runtime/state_guard.py`
+- `superinterviewer/contracts/fixtures/session_state_valid.json`
+- `tests/test_state_guard.py`

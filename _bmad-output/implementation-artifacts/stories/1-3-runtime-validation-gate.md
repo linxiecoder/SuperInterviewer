@@ -1,6 +1,6 @@
 # Story 1-3: RuntimeValidationGate（AgentDraft/ToolResult/ReviewResult 结构/来源/隐私/状态初检）
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -25,21 +25,21 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：实现 `validate_agent_draft(draft: AgentDraft) -> ValidationResult`（AC: 1, 2, 3, 4）
-  - [ ] 1.1 禁止字段检测（5 个禁用键名的存在性扫描，覆盖顶层与 `content` 内）
-  - [ ] 1.2 必需字段完整性 + 枚举校验（`agent_id` 7 类、`output_type` 7 类、`confidence` 3 类）
-  - [ ] 1.3 `source_refs` 非空 + `SourceRef` 结构初检
-  - [ ] 1.4 隐藏思维链关键字段扫描
-- [ ] Task 2：实现 `validate_tool_result(result: ToolResult) -> ValidationResult`（AC: 5, 6）
-  - [ ] 2.1 禁止字段检测（`event_type`、`state_change`、`DomainEvent`）
-  - [ ] 2.2 `status` 枚举校验 + `source_refs` 条件校验
-- [ ] Task 3：实现 `validate_review_result(result: ReviewResult) -> ValidationResult`（AC: 7, 8, 9）
-  - [ ] 3.1 必需字段完整性 + `decision` 枚举校验
-  - [ ] 3.2 `policy_checks` 6 子字段结构校验
-  - [ ] 3.3 `decision=accepted` 与 `policy_checks.state_valid` 一致性交叉校验
-- [ ] Task 4：定义统一的 `ValidationResult` 返回类型（AC: 10, 11）
-  - [ ] 4.1 至少包含 `valid: bool`、`reason: str | None`、`violated_field: str | None`
-- [ ] Task 5：编写单元测试覆盖全部 AC（AC: 全部）
+- [x] Task 1：实现 `validate_agent_draft(draft: AgentDraft) -> ValidationResult`（AC: 1, 2, 3, 4）
+  - [x] 1.1 禁止字段检测（5 个禁用键名的存在性扫描，覆盖顶层与 `content` 内）
+  - [x] 1.2 必需字段完整性 + 枚举校验（`agent_id` 7 类、`output_type` 7 类、`confidence` 3 类）
+  - [x] 1.3 `source_refs` 非空 + `SourceRef` 结构初检
+  - [x] 1.4 隐藏思维链关键字段扫描
+- [x] Task 2：实现 `validate_tool_result(result: ToolResult) -> ValidationResult`（AC: 5, 6）
+  - [x] 2.1 禁止字段检测（`event_type`、`state_change`、`DomainEvent`）
+  - [x] 2.2 `status` 枚举校验 + `source_refs` 条件校验
+- [x] Task 3：实现 `validate_review_result(result: ReviewResult) -> ValidationResult`（AC: 7, 8, 9）
+  - [x] 3.1 必需字段完整性 + `decision` 枚举校验
+  - [x] 3.2 `policy_checks` 6 子字段结构校验
+  - [x] 3.3 `decision=accepted` 与 `policy_checks.state_valid` 一致性交叉校验
+- [x] Task 4：定义统一的 `ValidationResult` 返回类型（AC: 10, 11）
+  - [x] 4.1 至少包含 `valid: bool`、`reason: str | None`、`violated_field: str | None`
+- [x] Task 5：编写单元测试覆盖全部 AC（AC: 全部）
 
 ## Dev Notes（开发说明）
 
@@ -138,20 +138,46 @@ superinterviewer/
 
 说明：参考质量基准文件 `_bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/stories/E-01/E-01_story.md` 在当前工作区中不存在，改为严格对齐同批已存在的 `0-5-tool-request-result-schema.md`、`1-1-state-guard.md`、`1-2-command-router.md` 三份 Story 的章节结构与引用格式作为质量基准。
 
+## Change Log
+
+- 2026-07-03 23:45：实现 RuntimeValidationGate、单元测试和预检台账闭环记录；Story 状态推进到 `review`。
+- 2026-07-04 00:11：状态登记采用复审报告 `_bmad-output/implementation-artifacts/audits/code-review/1-3-runtime-validation-gate-review-20260704-0003.md` 的 `PASS`、`Done Eligibility=YES`、`Allowed Status Transition=review -> done` 作为完成证据；同步 Story、sprint-status、story-index 与台账后登记为 `done`。
+
 ## Dev Agent Record（开发代理记录）
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
 
 ### Debug Log References
 
-待实现时填写
+- Conditional Preflight Triage：Preflight Verdict = `CONDITIONAL_GO`；P0 = 无；P1 = 无；P2 = `PHASE-ISSUE-008`、`PHASE-ISSUE-017`；阻塞类分类为空，允许进入实现。
+- Story Issue IDs：`PHASE-ISSUE-008`、`PHASE-ISSUE-017`。
+- Issue 分类：`PHASE-ISSUE-008` = `IN_SCOPE_FOR_DEV`，在 Task 1.4 与测试中闭环；`PHASE-ISSUE-017` = `IN_SCOPE_FOR_DEV`，按本 Story AC7/AC8/AC9 采用文档软约束处理，不新增 retry/blocking 语义运行时判定。
+- 前置核对：`0-4-agent-draft-schema`、`0-5-tool-request-result-schema`、`0-7-review-result-schema` 在 `sprint-status.yaml`、Story 正文和 `story-index.md` 中均为 `done`；对应 schema、validator、fixture、测试产物存在。
+- 红灯验证：`python -B -m unittest tests.test_runtime_validation_gate -q` 首次失败，原因是缺少 `superinterviewer.runtime.validation_gate` 模块。
+- 绿灯验证：`python -B -m unittest tests.test_runtime_validation_gate -q`，14 tests passed。
+- 回归验证：`python -B -m unittest discover -q`，87 tests passed。
+- 编译验证：`python -B -m compileall superinterviewer tests -q`，通过。
+- 空白检查：`git diff --check`，通过；仅有既有 LF/CRLF 工作树提示。
+- 代码质量扫描：`rg -n "Any|type: ignore|pyright: ignore|except Exception|except BaseException|import asyncio|pandas|cast\(" superinterviewer\runtime\validation_gate.py tests\test_runtime_validation_gate.py`，无命中。
+- LSP diagnostics：`superinterviewer/runtime/validation_gate.py` 与 `tests/test_runtime_validation_gate.py` 均为 No diagnostics found。
+- Pure LOC：`superinterviewer/runtime/validation_gate.py` = 233，处于 200-250 warning band 但未超过 250；`tests/test_runtime_validation_gate.py` = 182。
 
 ### Completion Notes List
 
-待实现时填写
+- 实现 `ValidationResult` 冻结 dataclass，返回面只包含 `valid`、`reason`、`violated_field`，不返回 `next_action`、`transition` 或 `state_change`。
+- 新增 `RuntimeValidationGate` 与三个独立入口：`validate_agent_draft`、`validate_tool_result`、`validate_review_result`，三类校验无共享可变状态。
+- `AgentDraft` 校验复用 `agent_draft.schema.json` 与 `common_types.schema.json` 中的必填字段、枚举和 `SourceRef` 定义；实现禁止字段、source_refs 非空、SourceRef 结构和隐藏思维链结构化键名/显式标签检测。
+- `ToolResult` 与 `ReviewResult` 基础结构委托既有 contract validator；Runtime 层只补 `status=ok` 的非空 `source_refs` 条件检查，以及 `decision=accepted` 与 `policy_checks.state_valid=false` 的一致性拒绝。
+- `PHASE-ISSUE-008` 处理方式：`RESOLVED_PENDING_REVIEW` 建议；证据为 `test_validate_agent_draft_rejects_hidden_chain_of_thought_markers_when_text_or_keys_expose_them` 与 `validation_gate.py` 的结构化隐藏思维链检测。
+- `PHASE-ISSUE-017` 处理方式：`RESOLVED_PENDING_REVIEW` 建议；本 Story 不扩展 retry/blocking 语义运行时校验，采用 0-7 文档软约束和当前 ReviewResult 结构/枚举校验，避免越过 ReviewerAgent/Runtime 集成职责。
+- 未新增依赖；未修改 `runtime/state_guard.py`、`runtime/command_router.py`、`runtime/commit.py`、`runtime/runtime.py`；未写 `events.jsonl` 或 `state.json`；未调用 Agent、Tool、Memory 或 EventStore。
+- 状态登记：复审 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done`；P2-4 台账回写与 P2-5 story-index 同步已在登记阶段完成；剩余 P2 按复审 disposition 留到 wave 收尾或集成前处理；登记报告见 `_bmad-output/implementation-artifacts/audits/status/1-3-runtime-validation-gate-done-registration-20260704-0011.md`。
 
 ### File List
 
-待实现时填写
+- `_bmad-output/implementation-artifacts/stories/1-3-runtime-validation-gate.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `superinterviewer/runtime/validation_gate.py`
+- `tests/test_runtime_validation_gate.py`

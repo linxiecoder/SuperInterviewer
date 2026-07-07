@@ -4,7 +4,7 @@ baseline_commit: NO_VCS
 
 # Story 0-3: SessionState / state.json 结构定义
 
-Status: review
+Status: done
 
 ## Story
 
@@ -140,6 +140,7 @@ superinterviewer/
 ## Change Log
 
 - 2026-07-02：实现 0-3 SessionState / state.json schema、成功/失败 fixtures（样例数据）和标准库 unittest（单元测试）契约校验，并将 Story 状态推进到 `review`。
+- 2026-07-02：状态登记：基于复审 PASS、无 P0/P1 与 P2 非阻塞分类，将 Story 状态登记为 `done`。
 
 ## Dev Agent Record（开发代理记录）
 
@@ -173,6 +174,7 @@ GPT-5 Codex
 - 已提供 2 条成功 fixture，覆盖进行中状态与已完成并生成报告状态。
 - 已提供 4 条失败 fixture，覆盖非法生命周期、完成态阻塞冲突、报告状态与生命周期不一致、非法阻塞标记。
 - 已提供最小 validator stub（校验器桩）说明，并用标准库测试函数覆盖字段、枚举和跨字段一致性校验；未实现 EventStore replay（事件重放）、StateGuard（状态守卫）、CLI 展示、Agent 输出或 Tool 执行。
+- 状态登记已完成：复审报告 `_bmad-output/implementation-artifacts/audits/code-review/0-3-session-state-schema-review-20260702-2003.md` Verdict 为 `PASS`，未发现 P0/P1；唯一 P2 为 `story-index.md` 状态索引漂移，已分类为不阻塞 done registration（完成登记）。
 
 ### File List
 

@@ -1,6 +1,10 @@
+---
+baseline_commit: 138fec1dbc18597abacc5308401875a595979ef3
+---
+
 # Story 7-1: CLI Shell（RawCommand parser + CliViewModel renderer，使用 fake Runtime 返回固定 CliViewModel）
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -41,28 +45,28 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：搭建 `fake_runtime.py`（AC: 15, 16, 17）
-  - [ ] 1.1 定义与真实 `SuperInterviewerRuntime.handle_raw_command(raw: RawCommand) -> CliViewModel` 完全一致的函数签名，便于 7-2 无痛替换
-  - [ ] 1.2 为 FR-8 五种状态各构造一个固定 `CliViewModel` 返回值（复用/对齐 0-8 fixtures）
-  - [ ] 1.3 实现一个最小的"命令 -> 固定返回值"映射表，使冒烟测试中的 4 步操作（创建会话/回答/查看阻塞菜单/请求报告）依次返回对应状态的 `CliViewModel`
-- [ ] Task 2：实现 `parser.py`（AC: 1-6）
-  - [ ] 2.1 实现 7 类意图的输入识别与 `RawCommand` 构造（严格复用 Story 0-1 定义的字段名与枚举 token，不重新定义）
-  - [ ] 2.2 实现输入校验与拒绝路径（非法输入返回明确错误）
-  - [ ] 2.3 实现多行回答的原文搬运（不做内容处理）
-- [ ] Task 3：实现 `renderer.py`（AC: 7-14）
-  - [ ] 3.1 实现 `/menu` 状态感知渲染：五种状态分别渲染（无活跃模拟/in_progress/fact_conflict/pending_report/completed）
-  - [ ] 3.2 实现防御性渲染：`blocking_issue=fact_conflict` 时即使 `allowed_actions` 异常也强制收窄展示集合
-  - [ ] 3.3 实现禁止字段检测与拒绝渲染
-  - [ ] 3.4 实现 `message`、`current_question`、`feedback_summary`、`report_path`、`story_deposit_summary` 等字段的渲染
-- [ ] Task 4：搭建冒烟测试用最小 session loop 骨架（AC: 16, 17, 18）
-  - [ ] 4.1 仅用于本 Story 内部驱动 parser -> fake_runtime -> renderer 三段串联，不实现真实交互循环（真实交互循环是 7-2 的范围）
-  - [ ] 4.2 明确标注该骨架为"临时冒烟测试驱动代码，7-2 将替换其内部 Runtime 调用为真实实现，不替换 parser/renderer"
-- [ ] Task 5：编写单元测试（AC: 全部）
-  - [ ] 5.1 覆盖 parser 的 7 类意图解析与非法输入拒绝
-  - [ ] 5.2 覆盖 renderer 的 5 种 `/menu` 状态渲染
-  - [ ] 5.3 覆盖 `/done`、多行回答、`/exit` 分别只产生对应 `RawCommand` 且不触发任何写操作
-  - [ ] 5.4 覆盖禁止字段防御性拒绝渲染
-  - [ ] 5.5 编写端到端冒烟测试（创建会话->回答一题->查看阻塞菜单->请求报告）
+- [x] Task 1：搭建 `fake_runtime.py`（AC: 15, 16, 17）
+  - [x] 1.1 定义与真实 `SuperInterviewerRuntime.handle_raw_command(raw: RawCommand) -> CliViewModel` 完全一致的函数签名，便于 7-2 无痛替换
+  - [x] 1.2 为 FR-8 五种状态各构造一个固定 `CliViewModel` 返回值（复用/对齐 0-8 fixtures）
+  - [x] 1.3 实现一个最小的"命令 -> 固定返回值"映射表，使冒烟测试中的 4 步操作（创建会话/回答/查看阻塞菜单/请求报告）依次返回对应状态的 `CliViewModel`
+- [x] Task 2：实现 `parser.py`（AC: 1-6）
+  - [x] 2.1 实现 7 类意图的输入识别与 `RawCommand` 构造（严格复用 Story 0-1 定义的字段名与枚举 token，不重新定义）
+  - [x] 2.2 实现输入校验与拒绝路径（非法输入返回明确错误）
+  - [x] 2.3 实现多行回答的原文搬运（不做内容处理）
+- [x] Task 3：实现 `renderer.py`（AC: 7-14）
+  - [x] 3.1 实现 `/menu` 状态感知渲染：五种状态分别渲染（无活跃模拟/in_progress/fact_conflict/pending_report/completed）
+  - [x] 3.2 实现防御性渲染：`blocking_issue=fact_conflict` 时即使 `allowed_actions` 异常也强制收窄展示集合
+  - [x] 3.3 实现禁止字段检测与拒绝渲染
+  - [x] 3.4 实现 `message`、`current_question`、`feedback_summary`、`report_path`、`story_deposit_summary` 等字段的渲染
+- [x] Task 4：搭建冒烟测试用最小 session loop 骨架（AC: 16, 17, 18）
+  - [x] 4.1 仅用于本 Story 内部驱动 parser -> fake_runtime -> renderer 三段串联，不实现真实交互循环（真实交互循环是 7-2 的范围）
+  - [x] 4.2 明确标注该骨架为"临时冒烟测试驱动代码，7-2 将替换其内部 Runtime 调用为真实实现，不替换 parser/renderer"
+- [x] Task 5：编写单元测试（AC: 全部）
+  - [x] 5.1 覆盖 parser 的 7 类意图解析与非法输入拒绝
+  - [x] 5.2 覆盖 renderer 的 5 种 `/menu` 状态渲染
+  - [x] 5.3 覆盖 `/done`、多行回答、`/exit` 分别只产生对应 `RawCommand` 且不触发任何写操作
+  - [x] 5.4 覆盖禁止字段防御性拒绝渲染
+  - [x] 5.5 编写端到端冒烟测试（创建会话->回答一题->查看阻塞菜单->请求报告）
 
 ## Dev Notes（开发说明）
 
@@ -173,16 +177,64 @@ superinterviewer/
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
+
+### Conditional Preflight Triage
+
+- Preflight Verdict：`CONDITIONAL_GO`
+- P0：无
+- P1：无
+- P2 / ProductDecision：
+  - `PHASE-ISSUE-007`：`IN_SCOPE_FOR_DEV`。来源为 phase issue ledger，归属 `7-1-cli-shell-fake-runtime`；修复范围落在 `renderer.py`、`fake_runtime.py`、`tests/test_cli_shell_fake_runtime.py` 和本 Story Dev Agent Record。处理方式：实现 `blocking_issue=fact_conflict` 菜单强制收窄，并记录冲突态一屏样张。
+  - `PHASE-ISSUE-019`：`IN_SCOPE_FOR_DEV`。来源为 phase issue ledger，归属 `7-1-cli-shell-fake-runtime`；修复范围落在 `fake_runtime.py`、`renderer.py`、`tests/test_cli_shell_fake_runtime.py` 和本 Story Dev Agent Record。处理方式：fake Runtime 产出五种 FR-8 状态固定 `CliViewModel` 样例，测试验证 `allowed_actions[].reason`、`source_refs.summary`、`card_paths`、`message` 可观察渲染路径。
+- Story Issue IDs：`PHASE-ISSUE-007`、`PHASE-ISSUE-019`
+- 非本 Story 门禁：`PHASE-ISSUE-001` 为 `PROCESS-GATE-ALL` done-registration 证据标准门禁，本次仅记录为后续 `DEFERRED_NON_BLOCKING`，不修改台账。
+
+### Preflight Closure Task Evidence
+
+- `PHASE-ISSUE-007` 冲突态样张：
+
+```text
+SuperInterviewer CLI
+消息: 存在事实冲突，已暂停继续模拟和报告生成。
+- 处理冲突: 先处理冲突后才能继续模拟
+- 查看证据: 存在事实冲突，需要先核对证据
+- 结束模拟: 允许用户退出当前受阻流程
+```
+
+- `PHASE-ISSUE-019` 一屏样张证据：`sample_view_model("no_active" | "in_progress" | "fact_conflict" | "pending_report" | "completed")` 全部通过 `validate_cli_view_model`，`render_menu` 覆盖五种状态的允许动作和禁止动作断言。
+- 建议台账状态变更：
+  - `PHASE-ISSUE-007`: `OPEN -> RESOLVED_PENDING_REVIEW`
+  - `PHASE-ISSUE-019`: `OPEN -> RESOLVED_PENDING_REVIEW`
+  - `PHASE-ISSUE-001`: 保持 `OPEN`，后续 done-registration 继续逐 Story 检查
 
 ### Debug Log References
 
-待实现时填写
+- Red：`python -m unittest tests.test_cli_shell_fake_runtime -q` 初次失败，原因为 `ModuleNotFoundError: No module named 'superinterviewer.cli'`，确认测试先于实现。
+- Focused：`python -m unittest tests.test_cli_shell_fake_runtime -q`，14 tests OK。
+- Adjacent regression：`python -m unittest tests.test_cli_shell_fake_runtime tests.test_cli_view_model_contract tests.test_command_router -q`，29 tests OK。
+- Full regression：`python -m unittest discover -s tests -p "test_*.py" -q`，212 tests OK。
+- Contract validation：`python -m superinterviewer.contracts.validate`，`ok=true`。
+- Code quality：`python C:\Users\Administrator\.codex\plugins\cache\sisyphuslabs\omo\4.12.1\skills\programming\scripts\python\check-no-excuse-rules.py superinterviewer\cli\parser.py superinterviewer\cli\fake_runtime.py superinterviewer\cli\renderer.py superinterviewer\cli\session_loop.py tests\test_cli_shell_fake_runtime.py`，no violations。
+- LSP：`mcp__lsp.diagnostics` on `superinterviewer\cli` and `tests\test_cli_shell_fake_runtime.py`，No diagnostics found。
+- Diff hygiene：`git diff --check` only reported existing CRLF normalization warnings, no substantive whitespace defect.
+- Pure LOC：`parser.py` 95、`fake_runtime.py` 138、`renderer.py` 180、`session_loop.py` 11、`tests/test_cli_shell_fake_runtime.py` 156，全部低于 200。
 
 ### Completion Notes List
 
-待实现时填写
+- `parser.py` 实现 7 类 RawCommand intent：`create_session`、`submit_answer`、`menu`、`done`、`exit`、`resolve_conflict`、`generate_report`；多行回答原文搬运，不清洗、不评分、不落盘；未知输入抛出 `ParseError`。
+- `fake_runtime.py` 保持 `handle_raw_command(raw: RawCommand) -> CliViewModel` 形状，使用 full fake 查表策略，不 import `runtime/`、`storage/`、`agents/`、`tools/`、`skills/` 或 `context/`。
+- `renderer.py` 实现 FR-8 五种菜单状态；`fact_conflict` 强制只渲染 `handle_conflict`、`view_evidence`、`end_session`；递归拒绝 `event_type`、`state_change`、`DomainEvent`、`hidden_chain_of_thought` 等禁止字段。
+- `session_loop.py` 仅提供 7-1 冒烟测试驱动：单条输入 -> parser -> fake Runtime -> renderer；真实交互循环仍留给 7-2。
+- 后写自检：文件职责可一词命名（parser/fake runtime/renderer/smoke driver/tests）；未新增依赖；无 `Any`、`cast`、`type: ignore`；动态 JSON `match` 已用 `# noqa: MATCH_OK` 标注边界；测试覆盖会在回退实现时失败。
+- 状态登记：2026-07-06 15:23 依据 `_bmad-output/implementation-artifacts/audits/code-review/7-1-cli-shell-fake-runtime-review-20260706-1506.md` 的 `Verdict：PASS`、`Done Eligibility：YES`、`Allowed Status Transition：review -> done` 完成 `review -> done`；当前 Story 代码提交为 `8f507df story(7-1-cli-shell-fake-runtime): implement reviewed changes`；P2-1/P2-2 已在登记阶段处理，P2-3/P2-4 保留 `fix-before-integration`，P2-5/P2-6/P2-7 保留 `defer`。
 
 ### File List
 
-待实现时填写
+- `superinterviewer/cli/parser.py`
+- `superinterviewer/cli/fake_runtime.py`
+- `superinterviewer/cli/renderer.py`
+- `superinterviewer/cli/session_loop.py`
+- `tests/test_cli_shell_fake_runtime.py`
+- `_bmad-output/implementation-artifacts/stories/7-1-cli-shell-fake-runtime.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`

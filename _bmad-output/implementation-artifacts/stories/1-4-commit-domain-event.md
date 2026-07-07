@@ -1,6 +1,10 @@
+---
+baseline_commit: ff2c55043a22ccad9d5dafa7212243cb8c28e65c
+---
+
 # Story 1-4: commit_domain_event 唯一状态提交入口
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -22,19 +26,19 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：实现 `StateCommitAdapter`（内部、不对外暴露）（AC: 6, 9）
-  - [ ] 1.1 定义 `StateCommitAdapter.to_domain_event(draft: AgentDraft, review: ReviewResult, ...) -> DomainEvent` 的最小签名（具体字段映射规则可留待 EPIC 3 落地后细化，本 Story 只需保证结构存在且不对外暴露）
-- [ ] Task 2：实现 `commit_domain_event(event: DomainEvent, ...) -> SessionState`（AC: 1, 2, 3, 4, 5, 7, 8）
-  - [ ] 2.1 二次调用 `StateGuard.evaluate`（复用 Story 1-1 产出，import 而非重新实现）
-  - [ ] 2.2 二次禁止字段防线校验（复用或参照 Story 1-3 的禁止字段列表，避免重复定义两套不一致的枚举）
-  - [ ] 2.3 调用底层 `append_event`（复用 Story 2-1 产出）
-  - [ ] 2.4 调用 `rebuild_state`（复用 Story 2-2 产出）
-  - [ ] 2.5 异常路径处理：任一步骤失败时向上抛出明确异常，不执行后续步骤
-- [ ] Task 3：编写模块级 import 边界检查/文档（AC: 1）
-  - [ ] 3.1 在 Dev Notes / 代码注释中明确声明："只有 `commit.py` 允许调用 `WorkspaceStore.append_event`"
-- [ ] Task 4：编写单元测试覆盖全部 AC（AC: 全部）
-  - [ ] 4.1 使用 fake `StateGuard`（返回可控的 Allowed/Blocked）与真实（或 Story 2-1/2-2 提供的）`append_event`/`rebuild_state` 组合测试
-  - [ ] 4.2 覆盖二次 StateGuard 拒绝路径、DomainEvent 禁止字段拒绝路径、底层 append_event 校验失败路径
+- [x] Task 1：实现 `StateCommitAdapter`（内部、不对外暴露）（AC: 6, 9）
+  - [x] 1.1 定义 `StateCommitAdapter.to_domain_event(draft: AgentDraft, review: ReviewResult, ...) -> DomainEvent` 的最小签名（具体字段映射规则可留待 EPIC 3 落地后细化，本 Story 只需保证结构存在且不对外暴露）
+- [x] Task 2：实现 `commit_domain_event(event: DomainEvent, ...) -> SessionState`（AC: 1, 2, 3, 4, 5, 7, 8）
+  - [x] 2.1 二次调用 `StateGuard.evaluate`（复用 Story 1-1 产出，import 而非重新实现）
+  - [x] 2.2 二次禁止字段防线校验（复用或参照 Story 1-3 的禁止字段列表，避免重复定义两套不一致的枚举）
+  - [x] 2.3 调用底层 `append_event`（复用 Story 2-1 产出）
+  - [x] 2.4 调用 `rebuild_state`（复用 Story 2-2 产出）
+  - [x] 2.5 异常路径处理：任一步骤失败时向上抛出明确异常，不执行后续步骤
+- [x] Task 3：编写模块级 import 边界检查/文档（AC: 1）
+  - [x] 3.1 在 Dev Notes / 代码注释中明确声明："只有 `commit.py` 允许调用 `WorkspaceStore.append_event`"
+- [x] Task 4：编写单元测试覆盖全部 AC（AC: 全部）
+  - [x] 4.1 使用 fake `StateGuard`（返回可控的 Allowed/Blocked）与真实（或 Story 2-1/2-2 提供的）`append_event`/`rebuild_state` 组合测试
+  - [x] 4.2 覆盖二次 StateGuard 拒绝路径、DomainEvent 禁止字段拒绝路径、底层 append_event 校验失败路径
 
 ## Dev Notes（开发说明）
 
@@ -141,20 +145,52 @@ superinterviewer/
 
 说明：参考质量基准文件 `_bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/stories/E-01/E-01_story.md` 在当前工作区中不存在，改为严格对齐同批已存在的 `2-1-event-store-append.md`、`1-1-state-guard.md`、`1-3-runtime-validation-gate.md` 三份 Story 的章节结构与引用格式作为质量基准。
 
+## Change Log
+
+- 2026-07-04 00:35：实现 `commit_domain_event` 最小提交编排、私有 `_StateCommitAdapter`、对应 unittest，并将 Story 状态推进到 `review`。
+- 2026-07-04 00:52：完成 done 状态登记；引用复审报告 `1-4-commit-domain-event-review-20260704-0046.md` 的 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done`，并同步 Story、sprint-status、story-index 与台账状态。
+
 ## Dev Agent Record（开发代理记录）
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
 
 ### Debug Log References
 
-待实现时填写
+- Conditional Preflight Triage：Preflight Verdict = `GO`；P0 = 无；P1 = 无；P2 = `PHASE-ISSUE-005`（预检已闭合，不阻塞 dev）；非阻断记录 = `PHASE-ISSUE-001`（done-registration 阶段门禁）。
+- Story Issue IDs：`PHASE-ISSUE-005`、`PHASE-ISSUE-001`。
+- Issue 分类：`PHASE-ISSUE-005` = `IN_SCOPE_FOR_DEV`，本 Story 通过 preflight 矩阵证据、禁止字段防线测试和 Dev Agent Record 记录闭环；`PHASE-ISSUE-001` = `DEFERRED_NON_BLOCKING`，留待 done-registration 引用 review/re-review 证据标准。
+- 阻塞类分类：`BLOCKED_PRODUCT_DECISION_REQUIRED` = 无；`BLOCKED_SCOPE_EXPANSION_REQUIRED` = 无；`BLOCKED_DEPENDENCY_APPROVAL_REQUIRED` = 无。
+- 前置核对：`0-1` 到 `0-8`、`1-1`、`1-2`、`1-3` 在 Story 正文与 sprint-status 中均为 `done`；各 Story File List 产物均存在；`superinterviewer/storage/` 当前不存在，按 Story 允许的 2-1/2-2 软依赖选项 (b) 使用 `WorkspaceStore` Protocol 和 unittest fake 壳层。
+- 允许修改范围：产品代码只新增 `superinterviewer/runtime/commit.py`；对应测试新增 `tests/test_commit_domain_event.py`；仅更新本 Story 允许区域与 `sprint-status.yaml` 中目标 Story 状态。
+- 红灯验证：`python -m unittest tests.test_commit_domain_event` 首次失败，原因是缺少 `superinterviewer.runtime.commit` 模块。
+- 绿灯验证：`python -B -m unittest tests.test_commit_domain_event -q`，7 tests passed。
+- 相关回归：`python -B -m unittest tests.test_commit_domain_event tests.test_state_guard tests.test_domain_event_contract tests.test_session_state_contract tests.test_runtime_validation_gate -q`，38 tests passed。
+- 全量回归：`python -B -m unittest discover -q`，94 tests passed。
+- 编译验证：`python -B -m compileall superinterviewer tests -q`，通过。
+- 空白检查：`git diff --check -- superinterviewer\runtime\commit.py tests\test_commit_domain_event.py _bmad-output\implementation-artifacts\stories\1-4-commit-domain-event.md _bmad-output\implementation-artifacts\sprint-status.yaml`，通过；仅提示既有 `sprint-status.yaml` LF/CRLF 工作树转换。
+- 代码质量扫描：`rg -n "Any|type: ignore|pyright: ignore|except Exception|except BaseException|import asyncio|pandas|cast\(" superinterviewer\runtime\commit.py tests\test_commit_domain_event.py`，无命中。
+- LSP diagnostics：`superinterviewer/runtime/commit.py` 与 `tests/test_commit_domain_event.py` 均为 No diagnostics found。
+- Pure LOC：`superinterviewer/runtime/commit.py` = 136；`tests/test_commit_domain_event.py` = 163。
 
 ### Completion Notes List
 
-待实现时填写
+- 实现 `DomainEvent`、`CommitRequest`、`WorkspaceStore`、`SessionCommand`、`SessionState` 与 `CommitRejectedError` 的最小 typed surface（类型化接口面），没有新增依赖。
+- 实现私有 `_StateCommitAdapter` 作为 accepted review evidence（已接受评审证据）断言钩子；不导出 `StateCommitAdapter`，避免 Agent/Tool/CLI 直接依赖内部适配器。
+- `commit_domain_event` 执行顺序为：accepted review evidence 校验 -> Story 1-1 `StateGuard.evaluate` 二次守卫 -> payload 递归禁止字段防线 -> `WorkspaceStore.append_event` -> `WorkspaceStore.rebuild_state`。
+- 拒绝路径通过 typed exception（类型化异常）返回明确原因；StateGuard 拒绝、缺少 accepted review evidence、payload 含禁止字段、append 失败均不会触发 rebuild。
+- 禁止字段列表与 `agent_draft.schema.json` 的 `x-forbidden-fields` 保持一致，并由 `test_forbidden_payload_fields_match_runtime_validation_contract` 防止漂移。
+- import 边界通过模块 docstring 和 `test_commit_module_is_only_append_event_import_boundary` 记录：`agents/`、`tools/`、`cli/`、`context/` 不得直接调用 `append_event`。
+- PHASE-ISSUE-005 处理方式建议：`RESOLVED_PENDING_REVIEW`；证据为本 Story preflight 矩阵核对、`commit.py` 禁止字段防线、`tests/test_commit_domain_event.py` 覆盖和本 Dev Agent Record。
+- PHASE-ISSUE-001 处理方式建议：`DEFERRED`；后续 done-registration 必须引用本 Issue 并写明采用的 review/re-review 证据标准。
+- 本次未修改 `phase-issue-ledger.md`，因为 Story 允许修改路径未包含台账文件，且用户规则要求默认只输出建议台账状态变更。
+- 状态登记（2026-07-04 00:52）：复审报告 `1-4-commit-domain-event-review-20260704-0046.md` 已确认 `PASS`、`Done Eligibility=YES`、`Allowed Status Transition=review -> done`，P0/P1 为无；P2-7 story-index 滞后与 P2-8 台账回写已在登记范围内处理。
+- 状态登记（2026-07-04 00:52）：`PHASE-ISSUE-005` 已按复审证据关闭为 `CLOSED`；`PHASE-ISSUE-001` 作为 `PROCESS-GATE-ALL` 保持 `OPEN`，本次登记报告已写明采用该复审报告作为完成证据标准。
 
 ### File List
 
-待实现时填写
+- `_bmad-output/implementation-artifacts/stories/1-4-commit-domain-event.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `superinterviewer/runtime/commit.py`
+- `tests/test_commit_domain_event.py`

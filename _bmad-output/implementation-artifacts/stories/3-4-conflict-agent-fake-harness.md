@@ -1,6 +1,10 @@
+---
+baseline_commit: fbde22870929dfb3b97b6ac1bed041349e7e6e52
+---
+
 # Story 3-4: ConflictAgent fake harness（冲突项、证据、处理选项候选草稿）
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -26,23 +30,23 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：确认/复用 `AgentHarness` 抽象接口（AC 1）
-- [ ] Task 2：实现 `ConflictAgentFakeHarness`（AC 2-6, 8, 9）
-  - [ ] 2.1 新建 `superinterviewer/agents/conflict_agent.py`
-  - [ ] 2.2 从 `context` 中读取是否携带冲突信号标记（若 `ContextPack` 提供了此类字段；若上游契约未定义，Dev Agent 可自行约定一个最小判定方式，如检测 `context` 中是否存在多个互斥事实片段，并在 Dev Agent Record 中记录约定）
-  - [ ] 2.3 "有冲突信号"分支：硬编码固定的冲突项模板（含占位符待填充具体事实片段引用）、固定的处理选项模板（至少 2 个选项，如"保留最新回答为准"与"标记为需要用户澄清"），每个选项都附带固定的 `impact_summary` 文本
-  - [ ] 2.4 "无冲突信号"分支：返回空数组结果 + `warnings` 声明
-  - [ ] 2.5 组装 `source_refs`，确保片段化引用形态（复用传入 `ContextPack` 中已片段化的 `source_refs`，不自行读取完整原文）
-  - [ ] 2.6 回填 `task_id`/`session_id`/`draft_id`/`created_at`
-- [ ] Task 3：禁止字段与 blocking_issue 防御性扫描（AC 6, 7）
-  - [ ] 3.1 递归键扫描确认无禁用字段
-  - [ ] 3.2 专门断言返回值中不存在 `blocking_issue` 或任何形似"设置阻塞"语义的字段名
-- [ ] Task 4：静态 import 检查（AC 10）
-- [ ] Task 5：编写单元测试（AC 11）
-  - [ ] 5.1 "有冲突信号" fixture：断言冲突项、处理选项、影响说明、证据引用齐备
-  - [ ] 5.2 "无冲突信号" fixture：断言空数组结果 + warnings 声明
-  - [ ] 5.3 断言任何场景下都不出现 `blocking_issue` 字段
-  - [ ] 5.4 断言无禁用字段
+- [x] Task 1：确认/复用 `AgentHarness` 抽象接口（AC 1）
+- [x] Task 2：实现 `ConflictAgentFakeHarness`（AC 2-6, 8, 9）
+  - [x] 2.1 新建 `superinterviewer/agents/conflict_agent.py`
+  - [x] 2.2 从 `context` 中读取是否携带冲突信号标记（若 `ContextPack` 提供了此类字段；若上游契约未定义，Dev Agent 可自行约定一个最小判定方式，如检测 `context` 中是否存在多个互斥事实片段，并在 Dev Agent Record 中记录约定）
+  - [x] 2.3 "有冲突信号"分支：硬编码固定的冲突项模板（含占位符待填充具体事实片段引用）、固定的处理选项模板（至少 2 个选项，如"保留最新回答为准"与"标记为需要用户澄清"），每个选项都附带固定的 `impact_summary` 文本
+  - [x] 2.4 "无冲突信号"分支：返回空数组结果 + `warnings` 声明
+  - [x] 2.5 组装 `source_refs`，确保片段化引用形态（复用传入 `ContextPack` 中已片段化的 `source_refs`，不自行读取完整原文）
+  - [x] 2.6 回填 `task_id`/`session_id`/`draft_id`/`created_at`
+- [x] Task 3：禁止字段与 blocking_issue 防御性扫描（AC 6, 7）
+  - [x] 3.1 递归键扫描确认无禁用字段
+  - [x] 3.2 专门断言返回值中不存在 `blocking_issue` 或任何形似"设置阻塞"语义的字段名
+- [x] Task 4：静态 import 检查（AC 10）
+- [x] Task 5：编写单元测试（AC 11）
+  - [x] 5.1 "有冲突信号" fixture：断言冲突项、处理选项、影响说明、证据引用齐备
+  - [x] 5.2 "无冲突信号" fixture：断言空数组结果 + warnings 声明
+  - [x] 5.3 断言任何场景下都不出现 `blocking_issue` 字段
+  - [x] 5.4 断言无禁用字段
 
 ## Dev Notes（开发说明）
 
@@ -150,16 +154,42 @@ superinterviewer/
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
 
 ### Debug Log References
 
-待实现时填写
+- 2026-07-05 15:16：读取 Story、`sprint-status.yaml`、预检报告和 phase issue ledger 全文；从台账本体核对 `PHASE-ISSUE-001`、`PHASE-ISSUE-024`、`PHASE-ISSUE-025`，`PHASE-ISSUE-014` 仅阻塞真实模型切换，不命中本 fake harness 范围。
+- 2026-07-05 15:16：Conditional Preflight Triage：`Verdict=CONDITIONAL_GO`；P0 无；P1 `P1-REF-1` 为陈旧 `fake_provider.py` 引用，分类 `IN_SCOPE_FOR_DEV`，沿用 3-3 范式；P2 `PHASE-ISSUE-024` / `PHASE-ISSUE-025` 分类 `IN_SCOPE_FOR_DEV`，`PHASE-ISSUE-001` 分类 `DEFERRED_NON_BLOCKING`，`P2-DOC-1` 分类 `IN_SCOPE_FOR_DEV`。
+- 2026-07-05 15:16：再次核对前置 Story：`0-1`、`0-4`、`3-1`、`3-2`、`3-3`、`5-2`、`6-1` 在 `sprint-status.yaml` 与 Story 文件中均为 `done`；关键产物 `superinterviewer/context/context_pack_builder.py`、`superinterviewer/skills/loader.py`、`superinterviewer/contracts/agent_draft.schema.json`、`superinterviewer/agents/harness.py`、`planner_agent.py`、`writer_agent.py`、`evaluator_agent.py` 及对应测试文件均存在。
+- 2026-07-05 15:16：CodeGraph 回读 `AgentHarness`、`EvaluatorAgentFakeHarness`、`ContextPack`、`SourceRef` 现状；确认本 Story 复用 `superinterviewer/agents/harness.py`，不新增 `fake_provider.py`。
+- 2026-07-05 15:17：红阶段新增 `tests/test_conflict_agent_fake_harness.py`，运行 `python -B -m unittest tests.test_conflict_agent_fake_harness -q`，预期失败：`ModuleNotFoundError: No module named 'superinterviewer.agents.conflict_agent'`。
+- 2026-07-05 15:18：绿阶段新增 `superinterviewer/agents/conflict_agent.py`；聚焦测试 `python -B -m unittest tests.test_conflict_agent_fake_harness -q` 通过，`Ran 3 tests ... OK`。
+- 2026-07-05 15:19：Agent fake harness 簇测试 `python -B -m unittest tests.test_planner_agent_fake_harness tests.test_writer_agent_fake_harness tests.test_evaluator_agent_fake_harness tests.test_conflict_agent_fake_harness -q` 通过，`Ran 14 tests ... OK`。
+- 2026-07-05 15:19：LSP diagnostics 对 `superinterviewer/agents/conflict_agent.py` 与 `tests/test_conflict_agent_fake_harness.py` 均为 `No diagnostics found`。
+- 2026-07-05 15:19：no-excuse 规则检查通过：`no violations in 2 file(s)`；纯代码行数：`conflict_agent.py=119`、`tests/test_conflict_agent_fake_harness.py=154`。
+- 2026-07-05 15:19：全量回归 `python -B -m unittest discover -s tests -p "test_*.py" -q` 通过，`Ran 160 tests ... OK`；契约 fixture 校验 `python -B -m superinterviewer.contracts.validate` 返回 `"ok": true`；`git diff --check` 退出 0，仅报告既有 CRLF 警告。
 
 ### Completion Notes List
 
-待实现时填写
+- 实现 `ConflictAgentFakeHarness`，符合共享 `AgentHarness.run(task, context, skill) -> AgentDraft` 签名，固定输出 `agent_id="ConflictAgent"` 与 `output_type="conflict"`。
+- 冲突信号判定约定：`ContextPack.facts` 中存在 `fact_type="conflict_status"` 即视为 fake harness 有冲突信号；无该事实类型时返回 `conflict_items=[]`、`resolution_options=[]`，并在 `warnings` 中声明 `fake harness 未执行真实冲突检测，此为占位空结果`。
+- 有冲突信号时返回固定冲突候选和两个处理选项；每个 `conflict_items[].evidence_refs` 使用传入 `ContextPack` 已片段化 `SourceRef`，每个 `resolution_options[].impact_summary` 非空。
+- 顶层 `AgentDraft.source_refs` 与 `content.source_refs` 均来自 `ContextPack.source_refs` 或 facts 内 `source_refs`；缺少传入引用时使用片段化占位 `SourceRef`，不读取完整原文。
+- 递归扫描禁止 `next_state`、`state_change`、`transition`、`commit_intent`、`event_type`，并额外禁止 `blocking_issue`、`blocking_flag`、`set_blocking`、`set_blocking_issue`、`fact_conflict_flag` 等阻塞语义字段。
+- 本 Story 未新增依赖，未触碰 `superinterviewer/storage/`、`superinterviewer/tools/`、`superinterviewer/runtime/`，未实现 RuntimeValidationGate、StateGuard 或 ReviewerAgent 逻辑。
+- Story Issue IDs：`PHASE-ISSUE-024`、`PHASE-ISSUE-025`、`PHASE-ISSUE-001`。
+- Issue 处理方式：`PHASE-ISSUE-024` 在 3-4 范围内以“不进入 commit/runtime/storage、只产出 AgentDraft”证据闭合到 `RESOLVED_PENDING_REVIEW`，全局剩余集成子项建议继续 `TRANSFERRED`；`PHASE-ISSUE-025` 在 3-4 范围内以顶层/content `source_refs` 非空、无越权 import 证据闭合到 `RESOLVED_PENDING_REVIEW`，全局子项 (a)/(c) 建议继续 `TRANSFERRED`；`PHASE-ISSUE-001` 本轮只推进到 `review`，建议 `DEFERRED` 到后续 done registration。
+- 建议台账状态变更：不直接修改台账；建议后续 review/done registration 在 `PHASE-ISSUE-024`、`PHASE-ISSUE-025` 追加 3-4 证据记录，状态保持 `TRANSFERRED -> TRANSFERRED`；`PHASE-ISSUE-001` 保持 `OPEN -> OPEN`。
+- 2026-07-05 16:08 状态登记：采用复审报告 `_bmad-output/implementation-artifacts/audits/code-review/3-4-conflict-agent-fake-harness-review-20260705-1552.md` 的 `PASS` / `Done Eligibility: YES` / `Allowed Status Transition: review -> done` 作为完成证据标准；代码提交 `cb6bbed9e6cf9230fa2ffd18f67d82003cf74087`；`PHASE-ISSUE-001` 保持 `OPEN -> OPEN`，`PHASE-ISSUE-024` / `PHASE-ISSUE-025` 保持 `TRANSFERRED -> TRANSFERRED`。
 
 ### File List
 
-待实现时填写
+- `superinterviewer/agents/conflict_agent.py`
+- `tests/test_conflict_agent_fake_harness.py`
+- `_bmad-output/implementation-artifacts/stories/3-4-conflict-agent-fake-harness.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+
+### Change Log
+
+- 2026-07-05 15:19：实现 Story 3-4 ConflictAgent fake harness，并将 Story/sprint 状态推进到 `review`。
+- 2026-07-05 16:08：状态登记完成，Story/sprint/story-index 同步为 `done`；本次登记报告 `_bmad-output/implementation-artifacts/audits/status/3-4-conflict-agent-fake-harness-done-registration-20260705-1608.md`。

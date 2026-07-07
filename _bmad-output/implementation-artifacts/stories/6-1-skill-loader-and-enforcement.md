@@ -1,6 +1,10 @@
+---
+baseline_commit: 9f5dbd233e2acc513192c572756bb30d13955333
+---
+
 # Story 6-1: SkillLoader 加载与 SkillContract 版本/输入输出 schema/allowed_agents 强制校验
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -24,19 +28,19 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks
 
-- [ ] Task 1：实现 `SkillLoader`（对应 AC 1-3）
-  - [ ] 1.1 定义本地技能注册表加载方式（读取 `superinterviewer/skills/fixtures/registry/*.json` 或等价结构），复用 0-6-skill-contract-schema 提供的 `SkillContract` 数据类/JSON Schema，不重新定义字段。
-  - [ ] 1.2 实现 `load(skill_id)`：查不到时抛出 `SkillNotFoundError`；查到但 `version` 与调用方期望不符时抛出 `SkillVersionMismatchError`；必需字段缺失时抛出 `SkillContractIncompleteError`。
-  - [ ] 1.3 为以上三类错误编写对应 fixture（`fixtures/skill_loader/version_mismatch.json`、`missing_required_field.json`、`skill_not_found` 场景无需 fixture 文件，直接测试未注册 ID）。
-- [ ] Task 2：实现 `SkillContractEnforcer.check_allowed_agent`（对应 AC 4）
-  - [ ] 2.1 输入 `AgentTask.agent_id` 与 `SkillContract.allowed_agents`，返回结构化 `EnforcementResult`（`allowed: bool`、`reason: str | None`）。
-  - [ ] 2.2 fixture：`fixtures/skill_loader/disallowed_agent.json`（`agent_id` 不在 `allowed_agents` 中）与一个合法通过场景。
-- [ ] Task 3：实现 `SkillContractEnforcer.check_output_schema`（对应 AC 5）
-  - [ ] 3.1 使用 0-6 提供的 JSON Schema 校验库（如 `jsonschema`）对 `AgentDraft.content` 做结构校验。
-  - [ ] 3.2 校验失败时返回 `EnforcementResult(allowed=False, reason="output_schema_mismatch")`，不抛异常中断进程（因为这是 `retryable_error`，由 Runtime 决定重试，不是配置错误）。
-  - [ ] 3.3 fixture：`fixtures/skill_loader/output_schema_mismatch.json`（`AgentDraft.content` 缺少必需字段或类型错误）。
-- [ ] Task 4：编写单元测试覆盖 AC 1-9，确认无越权 import（可用静态检查或 code review 方式）。
-- [ ] Task 5：在 Dev Notes 中明确记录本 Story 与 6-2、6-3~6-9 的边界，避免后续 Story 误以为 6-1 已经定义了具体 Skill 内容。
+- [x] Task 1：实现 `SkillLoader`（对应 AC 1-3）
+  - [x] 1.1 定义本地技能注册表加载方式（读取 `superinterviewer/skills/fixtures/registry/*.json` 或等价结构），复用 0-6-skill-contract-schema 提供的 `SkillContract` 数据类/JSON Schema，不重新定义字段。
+  - [x] 1.2 实现 `load(skill_id)`：查不到时抛出 `SkillNotFoundError`；查到但 `version` 与调用方期望不符时抛出 `SkillVersionMismatchError`；必需字段缺失时抛出 `SkillContractIncompleteError`。
+  - [x] 1.3 为以上三类错误编写对应 fixture（`fixtures/skill_loader/version_mismatch.json`、`missing_required_field.json`、`skill_not_found` 场景无需 fixture 文件，直接测试未注册 ID）。
+- [x] Task 2：实现 `SkillContractEnforcer.check_allowed_agent`（对应 AC 4）
+  - [x] 2.1 输入 `AgentTask.agent_id` 与 `SkillContract.allowed_agents`，返回结构化 `EnforcementResult`（`allowed: bool`、`reason: str | None`）。
+  - [x] 2.2 fixture：`fixtures/skill_loader/disallowed_agent.json`（`agent_id` 不在 `allowed_agents` 中）与一个合法通过场景。
+- [x] Task 3：实现 `SkillContractEnforcer.check_output_schema`（对应 AC 5）
+  - [x] 3.1 使用 0-6 提供的 JSON Schema 校验库（如 `jsonschema`）对 `AgentDraft.content` 做结构校验。
+  - [x] 3.2 校验失败时返回 `EnforcementResult(allowed=False, reason="output_schema_mismatch")`，不抛异常中断进程（因为这是 `retryable_error`，由 Runtime 决定重试，不是配置错误）。
+  - [x] 3.3 fixture：`fixtures/skill_loader/output_schema_mismatch.json`（`AgentDraft.content` 缺少必需字段或类型错误）。
+- [x] Task 4：编写单元测试覆盖 AC 1-9，确认无越权 import（可用静态检查或 code review 方式）。
+- [x] Task 5：在 Dev Notes 中明确记录本 Story 与 6-2、6-3~6-9 的边界，避免后续 Story 误以为 6-1 已经定义了具体 Skill 内容。
 
 ## Dev Notes
 
@@ -99,24 +103,64 @@ Status: ready-for-dev
 - `_bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/epics_v2-1.md` 第 162-191 行（EPIC 6 完整定义，尤其第 175 行 Control Boundary 与第 176-181 行 Acceptance Criteria）。
 - `_bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/execution_graph.md` 第 44-52 行（L3 节点表，L3.S1/L3.S2）、第 245-254 行（Bottleneck Nodes 表，L3.S2 行）。
 
+## Change Log
+
+- 2026-07-04 18:54：实现 `SkillLoader`、`SkillContractEnforcer`、结构化错误、5 类 fixture 与 unittest 覆盖；Story 与 sprint-status 推进到 `review`。
+- 2026-07-04 20:08：基于复审 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done` 完成状态登记；代码提交 `8af0e9c3d32e7119a4a943a6e087c33f3fc78e73`。
+
 ## Dev Agent Record
 
 ### Context Reference
 
-- 待开发阶段填写（本 Story 由 create-story 批量生成，尚未进入 dev-story 阶段）。
+- Story：`_bmad-output/implementation-artifacts/stories/6-1-skill-loader-and-enforcement.md`
+- Sprint：`_bmad-output/implementation-artifacts/sprint-status.yaml`
+- Preflight：`_bmad-output/implementation-artifacts/audits/preflight/6-1-skill-loader-and-enforcement-preflight-20260704-1840.md`
+- Ledger：`_bmad-output/implementation-artifacts/audits/phase/phase-issue-ledger.md`
+- 前置核对：`0-6-skill-contract-schema` 在 Story / sprint / story-index 中均为 `done`，声明产物 `skill_contract.schema.json`、`skill_contract_validate.py`、7 个成功 fixture、2 个失败 fixture 和 3 个测试文件均存在。
 
 ### Agent Model Used
 
-- 待填写。
+GPT-5 Codex
 
 ### Debug Log
 
-- 待填写。
+- 已读取 Story、`sprint-status.yaml`、preflight、phase issue ledger 全文，并再次核对前置 `0-6-skill-contract-schema` 状态与产物。
+- Conditional Preflight Triage：Verdict=`GO`；P0=`无`；P1=`无`；P2=`P2-1 fixture skill_id 命名与 0-6 schema enum 张力`；Story Issue IDs=`无`；P2-1 分类为 `IN_SCOPE_FOR_DEV`；阻塞类分类为空。
+- 红阶段：`python -B -m unittest tests.test_skill_loader -q` 先因 `ModuleNotFoundError: No module named 'superinterviewer.skills.enforcement'` 失败，确认测试指向缺失实现。
+- 绿阶段：新增 `superinterviewer/skills/errors.py`、`loader.py`、`enforcement.py`，并补齐 `superinterviewer/skills/fixtures/registry/` 与 `fixtures/skill_loader/` 占位 fixture。
+- `python -B -m unittest tests.test_skill_loader -q`：8/8 通过。
+- `python -B -m unittest tests.test_skill_loader tests.test_skill_contract tests.test_skill_contract_fixtures tests.test_skill_contract_validation -q`：14/14 通过。
+- `python -B -m superinterviewer.contracts.validate`：`ok: true`。
+- `python -B -m compileall superinterviewer tests -q`：通过。
+- `python -B -m unittest discover -s tests -p "test_*.py" -q`：141/141 通过。
+- LSP diagnostics：`superinterviewer/skills/errors.py`、`loader.py`、`enforcement.py`、`tests/test_skill_loader.py` 均为 No diagnostics found。
+- `git diff --check`：通过；仅有既有 LF/CRLF 工作树提示。
+- 禁用逃逸模式扫描：`Any`、`type: ignore`、`pyright: ignore`、`except Exception`、`except BaseException`、`import asyncio`、`pandas`、`cast(` 无命中。
+- pure LOC：`errors.py` 20、`loader.py` 56、`enforcement.py` 100、`tests/test_skill_loader.py` 124，均低于 250 上限。
 
 ### Completion Notes
 
-- 待填写。
+- `SkillLoader` 默认读取 `superinterviewer/skills/fixtures/registry/*.json`，按 `skill_id` 返回唯一匹配的占位 `SkillContract` 字典；未注册时抛 `SkillNotFoundError`，版本不匹配时抛 `SkillVersionMismatchError`，缺少 0-6 定义的顶层必需字段时抛 `SkillContractIncompleteError`。
+- `SkillContractEnforcer.check_allowed_agent` 是纯校验函数，只读取 `AgentTask.agent_id` 和 `contract.allowed_agents`，越权时返回 `EnforcementResult(allowed=False, reason="agent_not_allowed")`，不调用 Agent、不写事件、不写状态。
+- `SkillContractEnforcer.check_output_schema` 是纯校验函数，只校验 `AgentDraft.content` 与 `contract.output_schema.content_schema` 的结构匹配；不匹配时返回 `EnforcementResult(allowed=False, reason="output_schema_mismatch", signal="retryable_error")`，由 Runtime 后续决定是否重试。
+- P2-1 处理决策：6-1 的测试 fixture 使用 `fixture_skill_v1`，放在 `superinterviewer/skills/fixtures/` 自有目录，并显式 `PLACEHOLDER_ONLY`；该 fixture 不冒充 0-6 的 7 个真实内置 Skill 内容。实现复用 0-6 `SKILL_CONTRACT_FIELDS` 作为顶层必需字段来源，不在 6-1 扩展 0-6 enum。
+- 本 Story 未新增依赖，未触碰 `superinterviewer/storage/`、`superinterviewer/tools/`、`superinterviewer/runtime/` 或 `superinterviewer/agents/` 实现文件。
+- Story Issue IDs：无。`PHASE-ISSUE-001` 属于 `PROCESS-GATE-ALL`，仅在后续 done-registration 阶段触发；本次不直接修改台账。
+- Issue Handling Summary：P2-1 已通过 fixture 命名决策、占位内容边界和测试证据处理为 `RESOLVED_PENDING_REVIEW`；无当前 Story 台账 Issue 需要关闭。
+- Suggested Ledger Status Changes：无直接台账写入建议；`PHASE-ISSUE-001` 保持 `OPEN`，待 6-1 后续 done-registration 按复审 PASS / Done Eligibility=YES / Allowed Status Transition=review -> done 证据标准逐次登记。
+- Status Registration：2026-07-04 20:08 已采用复审报告 `_bmad-output/implementation-artifacts/audits/code-review/6-1-skill-loader-and-enforcement-re-review-20260704-1953.md` 的 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done` 作为完成证据标准；`PHASE-ISSUE-001` 保持 `OPEN` 作为跨 Story 门禁，当前 Story 证据标准已登记，非阻断。
 
 ### File List
 
-- 待填写。
+- `_bmad-output/implementation-artifacts/stories/6-1-skill-loader-and-enforcement.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `superinterviewer/skills/errors.py`
+- `superinterviewer/skills/loader.py`
+- `superinterviewer/skills/enforcement.py`
+- `superinterviewer/skills/fixtures/registry/fixture_skill_v1.json`
+- `superinterviewer/skills/fixtures/skill_loader/valid_contract.json`
+- `superinterviewer/skills/fixtures/skill_loader/version_mismatch.json`
+- `superinterviewer/skills/fixtures/skill_loader/missing_required_field.json`
+- `superinterviewer/skills/fixtures/skill_loader/disallowed_agent.json`
+- `superinterviewer/skills/fixtures/skill_loader/output_schema_mismatch.json`
+- `tests/test_skill_loader.py`

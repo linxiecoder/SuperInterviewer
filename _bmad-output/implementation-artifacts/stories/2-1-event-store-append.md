@@ -1,6 +1,10 @@
+---
+baseline_commit: ff2c55043a22ccad9d5dafa7212243cb8c28e65c
+---
+
 # Story 2-1: EventStore append-only 事件追加
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -13,7 +17,7 @@ Status: ready-for-dev
 1. **只追加不覆盖**：对已存在 `events.jsonl` 的会话追加一条合法 `DomainEvent` 后，文件只新增一行，此前所有行的内容与顺序保持字节级不变。
 2. **event_id 全局唯一**：尝试追加一个 `event_id` 与文件中已存在事件相同的事件时，写入被拒绝并抛出明确异常，文件内容不变。
 3. **sequence 严格递增且不连续时拒绝**：尝试追加 `sequence` 不等于「当前会话最后一条事件 `sequence` + 1」的事件时（包括跳号、重复号、回退号），写入被拒绝，文件内容不变。
-4. **event_type 必须来自允许枚举**：尝试追加 `event_type` 不在 15 种允许枚举（`resume_registered`、`job_registered`、`session_created`、`coverage_plan_generated`、`question_created`、`answer_submitted`、`feedback_generated`、`conflict_detected`、`conflict_resolved`、`next_actions_generated`、`session_ended`、`report_generated`、`story_candidate_added`、`story_card_upserted`、`story_card_confirmed`、`runtime_error_recorded`）之内的事件时，写入被拒绝。
+4. **event_type 必须来自允许枚举**：尝试追加 `event_type` 不在 16 种允许枚举（`resume_registered`、`job_registered`、`session_created`、`coverage_plan_generated`、`question_created`、`answer_submitted`、`feedback_generated`、`conflict_detected`、`conflict_resolved`、`next_actions_generated`、`session_ended`、`report_generated`、`story_candidate_added`、`story_card_upserted`、`story_card_confirmed`、`runtime_error_recorded`）之内的事件时，写入被拒绝。
 5. **payload 必须匹配对应 event_type 的 payload 结构**：至少针对 3 种不同 event_type（例如 `session_created`、`answer_submitted`、`report_generated`）验证：当 payload 缺少必需字段或字段类型错误时，写入被拒绝。
 6. **`report_generated` 幂等拒绝重复**：对同一 `session_id`，若历史事件中已存在一条 `report_generated`（即 `state.json` 逻辑上 `report.generated_event_id` 非空，或等价地历史事件流中已出现过 `report_generated`），再次追加 `report_generated` 事件时必须被拒绝，不产生第二条 `report_generated` 记录。
 7. **必需字段完整性**：缺少 `schema_version`、`event_id`、`event_type`、`aggregate_type`、`aggregate_id`、`session_id`、`sequence`、`occurred_at`、`actor` 任一必需字段的事件写入被拒绝。
@@ -23,25 +27,27 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks
 
-- [ ] Task 1：定义事件校验器（AC: 2,3,4,5,6,7）
-  - [ ] 1.1 实现 `event_type` 枚举校验（15 种允许值，来源见 References）
-  - [ ] 1.2 实现必需字段完整性校验（`schema_version`、`event_id`、`event_type`、`aggregate_type`、`aggregate_id`、`session_id`、`sequence`、`occurred_at`、`actor`、`payload`）
-  - [ ] 1.3 实现针对至少 `session_created`、`answer_submitted`、`report_generated`、`coverage_plan_generated` 的 payload 最小字段校验（可用简化的字段存在性 + 类型检查，不需要完整 JSON Schema 引擎）
-  - [ ] 1.4 实现 `event_id` 唯一性校验（读取当前会话已有事件的 `event_id` 集合做比对）
-  - [ ] 1.5 实现 `sequence` 严格递增校验（当前会话最后一条事件 `sequence` + 1）
-  - [ ] 1.6 实现 `report_generated` 幂等校验（扫描当前会话事件流，若已存在 `report_generated` 则拒绝）
-- [ ] Task 2：实现 append-only 写入机制（AC: 1,8,9）
-  - [ ] 2.1 实现按 `session_id` 定位 `events.jsonl` 路径（建议 `<workspace_root>/sessions/<session_id>/events.jsonl`，若上游契约 Story 0-2/0-3 已定义具体路径约定，以其为准；若尚未定义，自行选择一个清晰、可测试的路径结构并在 Dev Notes 中记录选择）
-  - [ ] 2.2 校验全部通过后，以追加模式（`"a"`，非 `"w"`）写入一行 JSON（`json.dumps(event, ensure_ascii=False)` + `\n`）
-  - [ ] 2.3 确保任一校验失败时不打开写文件、不截断、不清空
-  - [ ] 2.4 提供读取当前会话已有事件列表的内部辅助函数（供唯一性/顺序/幂等校验复用，同时也是 `read_events` 未来实现的基础，但本 Story 不需要对外暴露 `MemoryReadAdapter` 接口）
-- [ ] Task 3：暴露 `append_event` 接口（AC: 全部）
-  - [ ] 3.1 实现 `SessionStore.append_event(event: dict) -> None`（或等价函数），签名对齐 `WorkspaceStore.append_event(event: DomainEvent) -> None`
-  - [ ] 3.2 校验失败时抛出明确的自定义异常（例如 `InvalidDomainEventError`），异常信息包含失败原因分类（枚举非法/顺序错误/重复 ID/payload 不匹配/幂等冲突），不包含用户隐私内容
-- [ ] Task 4：编写单元测试（AC: 全部）
-  - [ ] 4.1 使用 `tempfile.TemporaryDirectory()` 创建隔离工作区
-  - [ ] 4.2 覆盖 AC1-AC10 的每一条为至少一个测试用例
-  - [ ] 4.3 验证失败路径下文件内容/行数不变（可通过写入前后对文件做哈希或行数比对）
+- [x] Task 1：定义事件校验器（AC: 2,3,4,5,6,7）
+  - [x] 1.1 实现 `event_type` 枚举校验（16 种允许值，来源见 References）
+  - [x] 1.2 实现必需字段完整性校验（`schema_version`、`event_id`、`event_type`、`aggregate_type`、`aggregate_id`、`session_id`、`sequence`、`occurred_at`、`actor`、`payload`）
+  - [x] 1.3 实现针对至少 `session_created`、`answer_submitted`、`report_generated`、`coverage_plan_generated` 的 payload 最小字段校验（可用简化的字段存在性 + 类型检查，不需要完整 JSON Schema 引擎）
+  - [x] 1.4 实现 `event_id` 唯一性校验（读取当前会话已有事件的 `event_id` 集合做比对）
+  - [x] 1.5 实现 `sequence` 严格递增校验（当前会话最后一条事件 `sequence` + 1）
+  - [x] 1.6 实现 `report_generated` 幂等校验（扫描当前会话事件流，若已存在 `report_generated` 则拒绝）
+- [x] Task 2：实现 append-only 写入机制（AC: 1,8,9）
+  - [x] 2.1 实现按 `session_id` 定位 `events.jsonl` 路径（建议 `<workspace_root>/sessions/<session_id>/events.jsonl`，若上游契约 Story 0-2/0-3 已定义具体路径约定，以其为准；若尚未定义，自行选择一个清晰、可测试的路径结构并在 Dev Notes 中记录选择）
+  - [x] 2.2 校验全部通过后，以追加模式（`"a"`，非 `"w"`）写入一行 JSON（`json.dumps(event, ensure_ascii=False)` + `\n`）
+  - [x] 2.3 确保任一校验失败时不打开写文件、不截断、不清空
+  - [x] 2.4 提供读取当前会话已有事件列表的内部辅助函数（供唯一性/顺序/幂等校验复用，同时也是 `read_events` 未来实现的基础，但本 Story 不需要对外暴露 `MemoryReadAdapter` 接口）
+- [x] Task 3：暴露 `append_event` 接口（AC: 全部）
+  - [x] 3.1 实现 `SessionStore.append_event(event: dict) -> None`（或等价函数），签名对齐 `WorkspaceStore.append_event(event: DomainEvent) -> None`
+  - [x] 3.2 校验失败时抛出明确的自定义异常（例如 `InvalidDomainEventError`），异常信息包含失败原因分类（枚举非法/顺序错误/重复 ID/payload 不匹配/幂等冲突），不包含用户隐私内容
+- [x] Task 4：编写单元测试（AC: 全部）
+  - [x] 4.1 使用 `tempfile.TemporaryDirectory()` 创建隔离工作区
+  - [x] 4.2 覆盖 AC1-AC10 的每一条为至少一个测试用例
+  - [x] 4.3 验证失败路径下文件内容/行数不变（可通过写入前后对文件做哈希或行数比对）
+- [x] Review Follow-ups（审计修复）
+  - [x] P1-1：移除 `storage/` 对 `runtime.commit` / `runtime.state_guard` 的运行期依赖，新增 import 边界回归测试，确认 `WorkspaceStore` 导入不加载 Runtime 层模块。
 
 ## Dev Notes（开发说明）
 
@@ -120,18 +126,76 @@ Status: ready-for-dev
 
 ## Dev Agent Record（开发代理记录）
 
+### Conditional Preflight Triage
+
+- Preflight Verdict：`CONDITIONAL_GO`
+- P0：无
+- P1：`P1-1` AC4/Task 1.1 枚举计数文案为“15 种”，实际契约为 16 种；分类 `IN_SCOPE_FOR_DEV`
+- P2：`PHASE-ISSUE-004` 无效 `event_id` 拒绝证据缺口；分类 `IN_SCOPE_FOR_DEV`
+- P2：`PHASE-ISSUE-001` `PROCESS-GATE-ALL` done-registration 证据标准门禁；分类 `DEFERRED_NON_BLOCKING`（当前 Story 只推进到 `review`，不登记 `done`）
+- Blocking Classifications：无 `BLOCKED_PRODUCT_DECISION_REQUIRED`、无 `BLOCKED_SCOPE_EXPANSION_REQUIRED`、无 `BLOCKED_DEPENDENCY_APPROVAL_REQUIRED`
+
+### Story Issue IDs
+
+- `PHASE-ISSUE-004`
+- `PHASE-ISSUE-001`
+
+### Issue Handling Summary
+
+- `P1-1`：已把 AC4 与 Task 1.1 的“15 种”修正为“16 种”；实现从 `superinterviewer/contracts/events.schema.json` 读取 16 值 `event_type.enum`，不重复定义枚举。
+- `PHASE-ISSUE-004`：已由 `tests/test_event_store_append.py` 覆盖重复 `event_id`、空 `event_id`、失败路径文件不变；建议台账状态推进为 `RESOLVED_PENDING_REVIEW`，待 code-review 确认后写回台账。
+- `PHASE-ISSUE-001`：本轮未执行 done registration；建议保持 `OPEN`，在后续 `review -> done` 登记报告中写明采用的 review/re-review 证据标准。
+
+### Review Follow-up Fixes
+
+- `P1-1`：已删除 `superinterviewer/storage/workspace_store.py` 对 `superinterviewer.runtime.commit` 的顶层导入，改用 storage 层本地 `DomainEventInput` / `SessionStateSnapshot` `Protocol` 描述所需结构，保持运行期依赖只落在 `storage/` 与 `contracts/` 方向。
+- `P1-1`：已新增 `tests/test_event_store_append.py::EventStoreAppendTests.test_importing_workspace_store_does_not_load_runtime_modules`，用独立 Python 进程验证导入 `superinterviewer.storage.workspace_store` 不加载 `superinterviewer.runtime.commit` 或 `superinterviewer.runtime.state_guard`。
+- P2：本次修复阶段仅登记审计报告列出的 10 个 P2 disposition；未处理 P2-1 至 P2-10，避免扩大到 integration、status-registration 或后续 Story 范围。
+
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
 
 ### Debug Log References
 
-待实现时填写
+- 2026-07-04 02:09：红灯测试 `python -m unittest tests.test_event_store_append -q` 失败于 `ModuleNotFoundError: No module named 'superinterviewer.storage'`，证明测试先于实现落地。
+- 2026-07-04 02:09：实现 `SessionStore` / `WorkspaceStore` 后，聚焦测试通过：`Ran 10 tests ... OK`。
+- 2026-07-04 02:09：全量回归通过：`python -m unittest discover -q`，`Ran 110 tests ... OK`。
+- 2026-07-04 02:09：LSP diagnostics 对 `superinterviewer/storage/event_validation.py`、`session_store.py`、`workspace_store.py`、`__init__.py`、`tests/test_event_store_append.py` 均为 clean。
+- 2026-07-04 02:09：`py_compile` 通过：`superinterviewer/storage/*.py` 与 `tests/test_event_store_append.py`。
+- 2026-07-04 02:09：纯代码行数检查：`event_validation.py=245`、`session_store.py=61`、`workspace_store.py=38`、`__init__.py=9`、`tests/test_event_store_append.py=202`。
+- 2026-07-04 02:30：红灯测试 `python -B -m unittest tests.test_event_store_append.EventStoreAppendTests.test_importing_workspace_store_does_not_load_runtime_modules -q` 失败于 `runtime modules loaded: superinterviewer.runtime.commit,superinterviewer.runtime.state_guard`，证明 P1-1 复现。
+- 2026-07-04 02:30：移除 `workspace_store.py` 的 runtime 顶层导入后，聚焦测试通过：`python -B -m unittest tests.test_event_store_append -q`，`Ran 11 tests ... OK`。
+- 2026-07-04 02:30：全量回归通过：`python -B -m unittest discover -q`，`Ran 111 tests ... OK`。
+- 2026-07-04 02:30：审计要求 import 断言通过：`python -B -c "import sys; import superinterviewer.storage.workspace_store; print('runtime.commit' not in sys.modules); print('runtime.state_guard' not in sys.modules)"` 输出两行 `True`。
+- 2026-07-04 02:30：`py_compile` 通过：`superinterviewer/storage/workspace_store.py` 与 `tests/test_event_store_append.py`。
+- 2026-07-04 02:30：LSP diagnostics 对 `superinterviewer/storage/workspace_store.py`、`tests/test_event_store_append.py` 均为 clean。
+- 2026-07-04 02:30：`check-no-excuse-rules.py` 对 `superinterviewer/storage/workspace_store.py` 与 `tests/test_event_store_append.py` 输出 `no violations in 2 file(s)`；纯代码行数检查：`workspace_store.py=60`、`tests/test_event_store_append.py=233`。
 
 ### Completion Notes List
 
-待实现时填写
+- 新增 append-only EventStore 写入路径：`<workspace_root>/sessions/<session_id>/events.jsonl`。
+- `SessionStore.append_event` 在写文件前完成结构、16 值枚举、payload 最小字段/类型、重复 `event_id`、连续 `sequence`、重复 `report_generated` 校验；失败时抛 `InvalidDomainEventError` 且不写文件。
+- `WorkspaceStore.append_event` 对齐 `superinterviewer.runtime.commit.WorkspaceStore` Protocol，接受 Runtime `DomainEvent` 并委托 `SessionStore`；`rebuild_state` 明确留给 Story 2-2。
+- 实现未返回、计算或推断 `next_action`、`transition`、`state_change`，保持 MEMORY_LAYER 不控流。
+- 为避免 `session_store.py` 超过 250 纯代码行，已把校验逻辑拆到 `event_validation.py`；`event_validation.py` 当前 245 行，处于警戒区，后续新增规则时应继续拆分。
+- 审计修复只处理 P1-1：`WorkspaceStore` 运行期不再导入 Runtime 层，`SessionStore` append-only 行为保持不变。
+- 本轮未修 P2-1 至 P2-10；其中 P2-9/P2-10 留给 `status-registration-only`，P2-1/P2-2/P2-3 留给 integration 前，P2-4 至 P2-8 继续 defer。
+- 状态登记：2026-07-04 02:41 已依据复审报告 `2-1-event-store-append-re-review-20260704-0234.md` 的 `PASS`、`Done Eligibility=YES`、`Allowed Status Transition=review -> done` 完成 `done` 注册；P2-9/P2-10 已在状态登记范围内处理，其余 P2 按 disposition 保留。
 
 ### File List
 
-待实现时填写
+- `superinterviewer/storage/__init__.py`
+- `superinterviewer/storage/event_validation.py`
+- `superinterviewer/storage/session_store.py`
+- `superinterviewer/storage/workspace_store.py`
+- `tests/test_event_store_append.py`
+- `_bmad-output/implementation-artifacts/stories/2-1-event-store-append.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/implementation-artifacts/audits/fixes/2-1-event-store-append-fix-20260704-0230.md`
+
+### Change Log
+
+- 2026-07-04 02:09：实现 Story 2-1 EventStore append-only 写入、校验器、WorkspaceStore 适配层与 AC1-AC10 测试覆盖；Story 状态推进到 `review`。
+- 2026-07-04 02:30：修复审计 P1-1，移除 `storage/` 对 Runtime 层的运行期依赖，新增 import 边界回归测试；Story 状态保持 `review`。
+- 2026-07-04 02:41：执行 `status-registration-only`，将 Story 从 `review` 登记为 `done`，同步 sprint-status、story-index 与 PHASE-ISSUE-004 台账回写。

@@ -1,6 +1,10 @@
+---
+baseline_commit: ff2c55043a22ccad9d5dafa7212243cb8c28e65c
+---
+
 # Story 0-5: ToolRequest / ToolResult 结构定义
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -28,23 +32,30 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks
 
-- [ ] Task 1：抽取并冻结字段定义（AC #1-#3, #7）
-  - [ ] 1.1 从 `mvp_execution_design.md` 2.5 节逐字段抽取 `ToolRequest`/`ToolResult` 字段表
-  - [ ] 1.2 从 `contraction.md` 1.6 节交叉核对字段名、类型、枚举是否完全一致；如有出入以 `mvp_execution_design.md` 为权威
-  - [ ] 1.3 从 `contraction.md` 3.1 节抽取 `ToolSpec` 字段表
-- [ ] Task 2：编写 `contracts/tool.schema.json`（AC #1-#7）
-  - [ ] 2.1 定义 `ToolRequest` 子 schema
-  - [ ] 2.2 定义 `ToolResult` 子 schema，含禁止字段的显式声明（如用 `not: {required: [...]}` 或等价机制）
-  - [ ] 2.3 引用（或临时内嵌，标注 TODO）`SourceRef`、`PrivacyClass` 定义
-  - [ ] 2.4 定义 `ToolSpec` 子 schema
-- [ ] Task 3：编写 fixtures（AC #8）
-  - [ ] 3.1 编写成功 fixture：合法 `ToolRequest`、合法 `ToolResult`（`status=ok`）、合法 `ToolSpec`
-  - [ ] 3.2 编写失败 fixture A/B/C
-- [ ] Task 4：编写最小校验入口（AC #9）
-  - [ ] 4.1 编写脚本，遍历 fixtures 目录，对每个文件执行 schema 校验
-  - [ ] 4.2 断言成功 fixture 全部通过，失败 fixture 全部被拒绝
-- [ ] Task 5：自检控制边界（AC #10）
-  - [ ] 5.1 确认改动范围只在 `contracts/` 与其 fixtures 子目录
+- [x] Task 1：抽取并冻结字段定义（AC #1-#3, #7）
+  - [x] 1.1 从 `mvp_execution_design.md` 2.5 节逐字段抽取 `ToolRequest`/`ToolResult` 字段表
+  - [x] 1.2 从 `contraction.md` 1.6 节交叉核对字段名、类型、枚举是否完全一致；如有出入以 `mvp_execution_design.md` 为权威
+  - [x] 1.3 从 `contraction.md` 3.1 节抽取 `ToolSpec` 字段表
+- [x] Task 2：编写 `contracts/tool.schema.json`（AC #1-#7）
+  - [x] 2.1 定义 `ToolRequest` 子 schema
+  - [x] 2.2 定义 `ToolResult` 子 schema，含禁止字段的显式声明（如用 `not: {required: [...]}` 或等价机制）
+  - [x] 2.3 引用（或临时内嵌，标注 TODO）`SourceRef`、`PrivacyClass` 定义
+  - [x] 2.4 定义 `ToolSpec` 子 schema
+- [x] Task 3：编写 fixtures（AC #8）
+  - [x] 3.1 编写成功 fixture：合法 `ToolRequest`、合法 `ToolResult`（`status=ok`）、合法 `ToolSpec`
+  - [x] 3.2 编写失败 fixture A/B/C
+- [x] Task 4：编写最小校验入口（AC #9）
+  - [x] 4.1 编写脚本，遍历 fixtures 目录，对每个文件执行 schema 校验
+  - [x] 4.2 断言成功 fixture 全部通过，失败 fixture 全部被拒绝
+- [x] Task 5：自检控制边界（AC #10）
+  - [x] 5.1 确认改动范围只在 `contracts/` 与其 fixtures 子目录
+
+### Review Follow-ups (AI)
+
+- [x] 2026-07-02 代码审计 P0/P1：审计报告确认 P0/P1 均为 0，`Required Fixes`（必修项）中阻塞性修复为“无”；无需修改实现代码。
+- [x] 2026-07-02 P2 记录：`story-index.md` 状态快照陈旧，审计分类为 `fix-before-wave-closeout`；不属于本轮 P0/P1 修复范围。
+- [x] 2026-07-02 P2 记录：后续 Story preflight（开工预检）提示应使用真实 `prds/prd-SuperInterviewer-2026-07-01/...` 规划路径；不属于本轮 P0/P1 修复范围。
+- [x] 2026-07-03 P0/P1 复核：重新读取审计报告后确认 P0/P1 Required Fixes（必修项）仍为 0；无失败测试或实现修复需要新增，仅复跑现有 Story 验证与审计检查。
 
 ## Dev Notes（开发说明）
 
@@ -113,20 +124,69 @@ Status: ready-for-dev
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/execution_graph.md#FORBIDDEN DEPENDENCIES, 第150-159行]
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/execution_graph.md#MOCK STRATEGY MAP, 第186-197行]
 
+## Change Log
+
+- 2026-07-02：实现 0-5 ToolRequest / ToolResult / ToolSpec schema、fixtures（样例数据）、标准库校验入口和 unittest 覆盖，并将 Story 状态推进到 `review`。
+- 2026-07-02：处理 0-5 代码审计 follow-up（跟进项）：P0/P1 Required Fixes（必修项）为 0；仅记录 P2，未修改实现代码，新增 fixes（修复）报告。
+- 2026-07-03：复核 0-5 代码审计 P0/P1 Required Fixes（必修项）为 0，复跑 Story 测试、回归测试与审计检查，并新增 fixes（修复）报告。
+- 2026-07-03：完成 status-registration-only（仅状态登记）：复审报告 Verdict 为 PASS、Done Eligibility 为 YES，Story 与 sprint 状态由 `review` 登记为 `done`。
+
 ## Dev Agent Record（开发代理记录）
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
 
 ### Debug Log References
 
-待实现时填写
+- `python -B -m unittest tests.test_tool_contract`：红绿循环中逐任务执行，最终 7 个测试通过。
+- `python -B -m unittest discover`：完整标准库测试发现路径执行，38 个测试通过。
+- `python -B superinterviewer\contracts\validate.py`：真实校验入口执行，输出 `ok: true`，9 个 Tool fixture 均符合预期通过/拒绝结果。
+- `Get-ChildItem -Path superinterviewer\contracts -Recurse -Filter *.json | ConvertFrom-Json`：全部 contract JSON schema / fixture 文件均可解析。
+- `mcp__lsp.diagnostics`：`superinterviewer/contracts/validate.py` 与 `tests/test_tool_contract.py` 均无诊断。
+- `rg -n "Any|type: ignore|pyright: ignore|except Exception|except BaseException|import asyncio|pandas|cast\(" superinterviewer/contracts/validate.py tests/test_tool_contract.py`：未发现显式 escape hatch。
+- pure LOC 自检：`superinterviewer/contracts/validate.py` 为 227，`tests/test_tool_contract.py` 为 191，均低于 250 上限。
+- `python -B -m unittest tests.test_tool_contract`：审计修复复跑，7 个测试通过。
+- `python -B -m unittest discover`：审计修复复跑，38 个测试通过。
+- `python -B superinterviewer\contracts\validate.py`：审计修复复跑，输出 `ok: true`，9 个 Tool fixture 均符合预期通过/拒绝结果。
+- `Get-ChildItem -Path superinterviewer\contracts -Recurse -File -Filter *.json | ConvertFrom-Json`：审计修复复跑，全部 contract JSON schema / fixture 文件均可解析。
+- `git status --short -- superinterviewer\runtime superinterviewer\tools superinterviewer\storage runtime tools storage`：无输出，未触碰禁止目录。
+- `python -B -m unittest tests.test_tool_contract`：2026-07-03 复核，7 个测试通过。
+- `python -B -m unittest discover`：2026-07-03 复核，38 个测试通过。
+- `python -B superinterviewer\contracts\validate.py`：2026-07-03 复核，输出 `ok: true`，9 个 Tool fixture 均符合预期通过/拒绝结果。
+- `Get-ChildItem -Path superinterviewer\contracts -Recurse -File -Filter *.json | ConvertFrom-Json`：2026-07-03 复核，全部 contract JSON schema / fixture 文件均可解析。
+- `git status --short -- superinterviewer\runtime superinterviewer\tools superinterviewer\storage runtime tools storage`：2026-07-03 复核，无输出，未触碰禁止目录。
+- `rg -n "Any|type: ignore|pyright: ignore|except Exception|except BaseException|import asyncio|pandas|cast\(" superinterviewer/contracts/validate.py tests/test_tool_contract.py`：2026-07-03 复核，无命中。
 
 ### Completion Notes List
 
-待实现时填写
+- 已从 `mvp_execution_design.md` 2.5 与 `contraction.md` 1.6/3.1 抽取并冻结 `ToolRequest`、`ToolResult`、`ToolSpec` 字段、枚举和边界规则。
+- 已新增 `tool.schema.json`，定义 `ToolRequest` 与 `ToolResult`，其中 `ToolResult.status` 严格限定为 `ok|denied|error`，并显式禁止 `event_type`、`state_change`、`DomainEvent`。
+- 已新增独立 `tool_spec.schema.json`；选择独立文件是因为 `ToolSpec` 描述 ToolRouter 注册规格，而 `tool.schema.json` 只承载请求/结果交换载荷。
+- 已通过 `$ref` 复用 0-1 的 `PrivacyClass` 与 `SourceRef`，未在本 Story 内重新定义通用枚举或来源引用结构。
+- 已提供 `ToolRequest`、`ToolResult`、`ToolSpec` 的成功 fixture 和至少 2 个失败 fixture；失败路径覆盖 `status=success`、禁止 `event_type`、`scope.scope_type` 缺失/空值、缺失 `tool_name`、非法 `privacy_class`。
+- 已新增标准库校验入口 `validate.py`，可遍历全部 Tool fixtures 并输出 accepted/rejected 报告；未新增第三方依赖。
+- 控制边界自检通过：本次未新增或修改 `runtime/`、`tools/`（实现）、`storage/` 下的可执行逻辑，未实现 ToolRouter、ToolPolicyEngine、EventStore 或 Runtime 流程决策。
+- 审计报告 `0-5-tool-request-result-schema-review-20260702-2323.md` 中 P0/P1 Required Fixes 为 0；本次未修改实现代码，仅记录 P2 与生成 fixes 报告。
+- 2026-07-03 复核审计报告后，P0/P1 Required Fixes 仍为 0；本轮未修改实现代码或测试文件，仅复跑验证、记录 P2 仍为剩余非阻塞项，并生成新的 fixes 报告。
+- 2026-07-03 状态登记：已读取最新 re-review 报告，P2 已登记并分类；不存在未分类、未登记或影响后续 Story 开工/集成的 P2，Story 与 `sprint-status.yaml` 已登记为 `done`。
 
 ### File List
 
-待实现时填写
+- `_bmad-output/implementation-artifacts/stories/0-5-tool-request-result-schema.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `superinterviewer/contracts/tool.schema.json`
+- `superinterviewer/contracts/tool_spec.schema.json`
+- `superinterviewer/contracts/validate.py`
+- `superinterviewer/contracts/fixtures/tool_request/valid.json`
+- `superinterviewer/contracts/fixtures/tool_request/missing_scope_type.json`
+- `superinterviewer/contracts/fixtures/tool_request/empty_scope_type.json`
+- `superinterviewer/contracts/fixtures/tool_result/valid.json`
+- `superinterviewer/contracts/fixtures/tool_result/invalid_status_success.json`
+- `superinterviewer/contracts/fixtures/tool_result/forbidden_event_type.json`
+- `superinterviewer/contracts/fixtures/tool_spec/valid.json`
+- `superinterviewer/contracts/fixtures/tool_spec/missing_tool_name.json`
+- `superinterviewer/contracts/fixtures/tool_spec/invalid_privacy_class.json`
+- `tests/test_tool_contract.py`
+- `_bmad-output/implementation-artifacts/audits/fixes/0-5-tool-request-result-schema-fix-20260702-2332.md`
+- `_bmad-output/implementation-artifacts/audits/fixes/0-5-tool-request-result-schema-fix-20260703-0005.md`

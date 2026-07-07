@@ -1,6 +1,10 @@
+---
+baseline_commit: 2619943f2ae94f88e1aef4a65ca27b6b0b629840
+---
+
 # Story 3-1: PlannerAgent fake harness（考点覆盖计划草稿，无模型密钥时返回固定结构）
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -27,24 +31,24 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：定义/复用 `AgentHarness` 抽象接口（AC 1）
-  - [ ] 1.1 若 EPIC 3 尚无共享的 `AgentHarness` 抽象基类，在 `superinterviewer/agents/harness.py` 中定义最小接口（`run(task, context, skill) -> AgentDraft`），供 3-1~3-4 复用
-  - [ ] 1.2 确认接口签名与 `mvp_execution_design.md` 第 87-88 行一致
-- [ ] Task 2：实现 `PlannerAgentFakeHarness`（AC 2-9, 11）
-  - [ ] 2.1 新建 `superinterviewer/agents/planner_agent.py`
-  - [ ] 2.2 实现固定考点骨架生成函数：硬编码 4-6 个后端/服务端工程考点名称候选池（如"分布式系统设计""数据库与存储""并发与性能""系统架构与技术选型""故障排查与稳定性"），从中选取 >= 3 条组装 `content.coverage`
-  - [ ] 2.3 从 `context: ContextPack` 中读取简历/岗位片段 ID（若字段存在），回填 `source_refs`；若不存在则使用占位 ID 并追加 `warnings`
-  - [ ] 2.4 从 `task: AgentTask` 回填 `task_id`、`session_id`；生成新的 `draft_id`（如 `uuid4` 或确定性字符串拼接）；`created_at` 使用调用时刻 ISO 8601 时间戳
-  - [ ] 2.5 组装完整 `AgentDraft` 字典/数据类实例并返回
-- [ ] Task 3：实现禁止字段防御性扫描（AC 8）
-  - [ ] 3.1 复用或新增递归键扫描工具函数（可与 5-2 Story 中同类工具函数保持一致模式，但不得 import 5-2 的 `context/` 模块——各自独立实现或抽到 `contracts/` 共享工具）
-  - [ ] 3.2 在返回前对结果做一次自检扫描，若命中禁用字段则视为实现缺陷（生产代码不应出现，测试断言即可）
-- [ ] Task 4：静态 import 检查（AC 10）
-  - [ ] 4.1 人工审查或用简单 AST 扫描确认 `planner_agent.py`、`harness.py` 未 import `storage/`、`tools/`、`runtime/`
-- [ ] Task 5：编写单元测试（AC 12）
-  - [ ] 5.1 构造 fixture `AgentTask`（`agent_id="PlannerAgent"`, `output_type="coverage_plan"`）
-  - [ ] 5.2 构造 fake `ContextPack`（含/不含简历岗位片段 ID 两种场景）
-  - [ ] 5.3 断言返回 `AgentDraft` 的字段齐备性、考点数量 >= 3、考点语境合法性（用简单关键词黑名单/白名单粗略校验，不追求语义完备）、禁用字段缺失、`task_id`/`session_id` 回填正确性
+- [x] Task 1：定义/复用 `AgentHarness` 抽象接口（AC 1）
+  - [x] 1.1 若 EPIC 3 尚无共享的 `AgentHarness` 抽象基类，在 `superinterviewer/agents/harness.py` 中定义最小接口（`run(task, context, skill) -> AgentDraft`），供 3-1~3-4 复用
+  - [x] 1.2 确认接口签名与 `mvp_execution_design.md` 第 87-88 行一致
+- [x] Task 2：实现 `PlannerAgentFakeHarness`（AC 2-9, 11）
+  - [x] 2.1 新建 `superinterviewer/agents/planner_agent.py`
+  - [x] 2.2 实现固定考点骨架生成函数：硬编码 4-6 个后端/服务端工程考点名称候选池（如"分布式系统设计""数据库与存储""并发与性能""系统架构与技术选型""故障排查与稳定性"），从中选取 >= 3 条组装 `content.coverage`
+  - [x] 2.3 从 `context: ContextPack` 中读取简历/岗位片段 ID（若字段存在），回填 `source_refs`；若不存在则使用占位 ID 并追加 `warnings`
+  - [x] 2.4 从 `task: AgentTask` 回填 `task_id`、`session_id`；生成新的 `draft_id`（如 `uuid4` 或确定性字符串拼接）；`created_at` 使用调用时刻 ISO 8601 时间戳
+  - [x] 2.5 组装完整 `AgentDraft` 字典/数据类实例并返回
+- [x] Task 3：实现禁止字段防御性扫描（AC 8）
+  - [x] 3.1 复用或新增递归键扫描工具函数（可与 5-2 Story 中同类工具函数保持一致模式，但不得 import 5-2 的 `context/` 模块——各自独立实现或抽到 `contracts/` 共享工具）
+  - [x] 3.2 在返回前对结果做一次自检扫描，若命中禁用字段则视为实现缺陷（生产代码不应出现，测试断言即可）
+- [x] Task 4：静态 import 检查（AC 10）
+  - [x] 4.1 人工审查或用简单 AST 扫描确认 `planner_agent.py`、`harness.py` 未 import `storage/`、`tools/`、`runtime/`
+- [x] Task 5：编写单元测试（AC 12）
+  - [x] 5.1 构造 fixture `AgentTask`（`agent_id="PlannerAgent"`, `output_type="coverage_plan"`）
+  - [x] 5.2 构造 fake `ContextPack`（含/不含简历岗位片段 ID 两种场景）
+  - [x] 5.3 断言返回 `AgentDraft` 的字段齐备性、考点数量 >= 3、考点语境合法性（用简单关键词黑名单/白名单粗略校验，不追求语义完备）、禁用字段缺失、`task_id`/`session_id` 回填正确性
 
 ## Dev Notes（开发说明）
 
@@ -158,16 +162,72 @@ superinterviewer/
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
+
+### Conditional Preflight Triage
+
+- Preflight Verdict：`CONDITIONAL_GO`
+- P0：无
+- P1：无
+- P2：`PHASE-ISSUE-025`（storage 层设计气味，触发 EPIC 3 preflight/dev）、既有 `superinterviewer/agents/fake_harness.py` 临时桩收敛、类型源统一要求。
+- Story Issue IDs：`PHASE-ISSUE-001`、`PHASE-ISSUE-025`
+- 分类：
+  - `PHASE-ISSUE-001`：`DEFERRED_NON_BLOCKING`。`PROCESS-GATE-ALL`，仅在后续 `done registration` 触发，本轮只推进到 `review`。
+  - `PHASE-ISSUE-025`：`IN_SCOPE_FOR_DEV`。本 Story 范围内处理方式为：不修改 `storage/`，确保 `PlannerAgentFakeHarness` 只消费 `ContextPack.source_refs` 并产出非空 `AgentDraft.source_refs`；子项 (a)/(c) 仍保持后续集成 Story 处理。
+  - `fake_harness.py` 临时桩收敛：`IN_SCOPE_FOR_DEV`（预检 P2，无独立 Issue ID）。本轮不修改未授权的 `fake_harness.py`；新增正式 `harness.py` + `planner_agent.py` 作为 3-1 权威实现，旧 `FakeAgentHarness` 保留为 1-5 既有集成测试兼容路径，后续集成 Story 再切换调用面。
+  - 阻塞类分类：无 `BLOCKED_PRODUCT_DECISION_REQUIRED`、无 `BLOCKED_SCOPE_EXPANSION_REQUIRED`、无 `BLOCKED_DEPENDENCY_APPROVAL_REQUIRED`。
+
+### Story Issue IDs
+
+- `PHASE-ISSUE-001`
+- `PHASE-ISSUE-025`
+
+### Issue Handling Summary
+
+- `PHASE-ISSUE-001`：本轮不触发 done registration，不直接修改台账；建议保持 `OPEN`。
+- `PHASE-ISSUE-025`：3-1 不修改 `superinterviewer/storage/`；通过 `tests/test_planner_agent_fake_harness.py` 覆盖 ContextPack 有/无 source_refs 两条路径，证明 AgentDraft 顶层与每条 coverage item 的 `source_refs` 均非空，且 `agents/` 新增文件未 import `storage/`、`tools/`、`runtime/`。
+- `fake_harness.py` 临时桩：本轮不触碰未授权文件；新增 `PlannerAgentFakeHarness`，并用 `tests.test_runtime_full_closed_loop` 回归证明旧 1-5 兼容路径未被破坏。
+- 类型源统一：本轮新增 `superinterviewer/agents/harness.py` 的 `AgentTask` 最小 `Protocol`，`SkillContract` 复用 6-1 当前真实返回面的 `JsonObject` 契约类型，另复用 `ContextPack` / `SourceRef` 真实类型；未复用 `fake_harness.py` 的本地 `AgentTask` Protocol。
 
 ### Debug Log References
 
-待实现时填写
+- 已读取 Story、`sprint-status.yaml`、preflight、phase issue ledger 全文，并再次核对前置 `5-2-context-pack-builder`、`6-1-skill-loader-and-enforcement`、`0-4-agent-draft-schema`、`0-1-common-types-and-command-contracts` 均为 `done` 且 Story File List 产物存在。
+- CodeGraph 核对：`superinterviewer/agents/fake_harness.py` 当前由 `tests/test_runtime_full_closed_loop.py` 与 `tests/test_skill_loader.py` 使用，故本 Story 不修改该未授权文件。
+- `python -B -m unittest tests.test_planner_agent_fake_harness -q`：`Ran 3 tests ... OK`。
+- `python -B -m unittest tests.test_planner_agent_fake_harness tests.test_runtime_full_closed_loop tests.test_skill_loader tests.test_context_pack_builder -q`：`Ran 26 tests ... OK`。
+- `python -B -m unittest discover -s tests -p "test_*.py" -q`：`Ran 149 tests ... OK`。
+- `python -B -m superinterviewer.contracts.validate`：`ok: true`。
+- `python -B -m compileall -q superinterviewer\agents tests\test_planner_agent_fake_harness.py`：通过。
+- `python C:\Users\Administrator\.codex\plugins\cache\sisyphuslabs\omo\4.12.1\skills\programming\scripts\python\check-no-excuse-rules.py superinterviewer\agents\harness.py superinterviewer\agents\planner_agent.py tests\test_planner_agent_fake_harness.py`：`no violations in 3 file(s)`。
+- LSP diagnostics：`superinterviewer/agents/harness.py`、`superinterviewer/agents/planner_agent.py`、`tests/test_planner_agent_fake_harness.py` 均为 `No diagnostics found`。
+- `git diff --check`：退出码 0；仅输出既有 LF/CRLF 工作树 warning，无 whitespace error。
+- pure LOC：`superinterviewer\agents\harness.py=21`、`superinterviewer\agents\planner_agent.py=98`、`tests\test_planner_agent_fake_harness.py=126`，均低于 250 上限。
 
 ### Completion Notes List
 
-待实现时填写
+- 新增 `AgentHarness` 协议与 `PlannerAgentFakeHarness`，接口为 `run(task, context, skill) -> AgentDraft`，符合 Story 3-1 签名要求。
+- `PlannerAgentFakeHarness` 固定产出 `agent_id="PlannerAgent"`、`output_type="coverage_plan"`、`confidence="medium"`，动态回填 `task_id`、`session_id`、`skill_id`、`draft_id`、`created_at`。
+- `content.coverage` 固定生成 4 个后端/服务端工程考点：分布式系统设计、数据库与存储、并发与性能、系统架构与技术选型；每条含 `coverage_id`、`name`、`weight`、`rationale`、`initial_status`、`source_refs`。
+- 有 `ContextPack.source_refs` 时使用真实片段引用；无引用时使用 `resume_snippet_placeholder` 并写入 warning：`ContextPack 未提供片段 ID，使用占位引用`。
+- 新增递归禁用字段扫描，覆盖 `next_state`、`state_change`、`transition`、`commit_intent`、`event_type`；测试也独立递归断言不出现这些字段。
+- 未新增依赖，未触碰 `superinterviewer/storage/`、`superinterviewer/tools/`、`superinterviewer/runtime/`，未修改未授权的 `superinterviewer/agents/fake_harness.py`。
+- 2026-07-05 00:15 状态登记：采用复审 `_bmad-output/implementation-artifacts/audits/code-review/3-1-planner-agent-fake-harness-review-20260705-0007.md` 的 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done` 作为完成证据标准；代码提交 `0bddce4 story(3-1-planner-agent-fake-harness): implement reviewed changes` 已完成；Story / sprint / story-index 登记为 `done`。
 
 ### File List
 
-待实现时填写
+- `superinterviewer/agents/harness.py`
+- `superinterviewer/agents/planner_agent.py`
+- `tests/test_planner_agent_fake_harness.py`
+- `_bmad-output/implementation-artifacts/stories/3-1-planner-agent-fake-harness.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+
+### Suggested Ledger Status Changes
+
+- `PHASE-ISSUE-001`：建议保持 `OPEN`；后续 `review -> done` 登记时引用 code-review / re-review 的 `PASS`、`Done Eligibility=YES` 与 `Allowed Status Transition=review -> done` 证据标准。
+- `PHASE-ISSUE-025`：建议保持 `TRANSFERRED`；本 Story 已提供 3-1 范围内的 source_refs 非空、无越权 import、未修改 storage 证据，子项 (a) 顶层未知字段拒绝与子项 (c) runtime 富化上移仍留给后续集成 Story。
+- `fake_harness.py` 临时桩 P2：无独立台账 Issue ID；建议在后续 EPIC 3 集成 Story 中登记调用面切换或删除条件。当前 3-1 不直接改台账。
+
+### Change Log
+
+- 2026-07-04 23:14：实现 Story 3-1 `PlannerAgentFakeHarness` 与 `AgentHarness` 最小接口，补充 AC2-10/12 单元测试和旧 1-5 fake 兼容回归；Story 与 sprint-status 推进到 `review`。
+- 2026-07-05 00:15：状态登记采用复审 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done`，完成代码提交 `0bddce4` 后将 Story 登记为 `done`。

@@ -1,6 +1,10 @@
+---
+baseline_commit: cd92ddecb40bd6eb866fab7af902c9d12d16a081
+---
+
 # Story 5-2: ContextPackBuilder 最小上下文构建
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -24,26 +28,30 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks
 
-- [ ] Task 1：定义 `ContextPack` 结构（AC: 全部）
-  - [ ] 1.1 若上游契约 Story 已产出 `ContextPack` 数据结构定义，复用；否则按 contraction.md 第 2.4 节（379-399 行）定义最小字段集（至少含 `task_type`、`facts`、`source_refs`、`scope_summary`）
-  - [ ] 1.2 确保结构中不存在 `next_action`/`transition`/`state_change` 字段位
-- [ ] Task 2：实现按 task_type 分派的最小化规则（AC: 1,2,3,4,5,6,9）
-  - [ ] 2.1 `question`：从 `MemorySlice` 中筛选 resume/job/coverage 相关 facts，过滤掉 story_card 类型的 facts（除非 plan 显式要求）
-  - [ ] 2.2 `feedback`：筛选 question/answer/coverage 相关 facts，附带证据化所需 source_refs
-  - [ ] 2.3 `conflict`：筛选 session/resume/job/story 相关 facts，强制要求每条都已片段化（有 span/summary），拒绝掉未片段化的整份原文引用
-  - [ ] 2.4 `report`：先检查 `MemorySlice`（或其中携带的 state 摘要）里的 `lifecycle_state`/`blocking_issue`，不满足 `pending_report` + `blocking_issue=null` 时直接拒绝；满足时组装反馈、冲突状态、样本不足标记
-  - [ ] 2.5 `story_card`：筛选完成会话/报告候选相关 facts，附加 `default_review_status="unreviewed"` 标记字段（作为上下文提示，不是执行动作）
-  - [ ] 2.6 未知 `task_type` -> 抛出明确异常
-- [ ] Task 3：实现禁用字段防御性校验（AC: 7,11）
-  - [ ] 3.1 构建完成后对输出结构做递归键扫描，断言不含禁用字段（生产代码内建的契约兜底，测试中也要独立验证）
-  - [ ] 3.2 确认 `build()` 方法签名内不 import 或调用任何 `storage/` 模块——只依赖传入的 `memory: MemorySlice` 参数
-- [ ] Task 4：暴露 `ContextPackBuilder` 类（AC: 全部）
-  - [ ] 4.1 实现 `ContextPackBuilder.build(plan: ContextPlan, memory: MemorySlice) -> ContextPack`
-  - [ ] 4.2 方法为纯函数（无 IO 副作用，输入决定输出）
-- [ ] Task 5：编写单元测试（AC: 全部）
-  - [ ] 5.1 使用固定工作区 fixture 生成 `MemorySlice`（可复用 5-1 测试中已验证的 `MemoryReadAdapter.read_for_context` 输出，或直接手写 fake `MemorySlice`）
-  - [ ] 5.2 针对 5 种 `task_type` 分别构造 fake `ContextPlan` + fake/real `MemorySlice`，覆盖 AC1-AC5 各自的最小上下文断言
-  - [ ] 5.3 覆盖 AC6-AC11 的边界/异常场景
+- [x] Task 1：定义 `ContextPack` 结构（AC: 全部）
+  - [x] 1.1 若上游契约 Story 已产出 `ContextPack` 数据结构定义，复用；否则按 contraction.md 第 2.4 节（379-399 行）定义最小字段集（至少含 `task_type`、`facts`、`source_refs`、`scope_summary`）
+  - [x] 1.2 确保结构中不存在 `next_action`/`transition`/`state_change` 字段位
+- [x] Task 2：实现按 task_type 分派的最小化规则（AC: 1,2,3,4,5,6,9）
+  - [x] 2.1 `question`：从 `MemorySlice` 中筛选 resume/job/coverage 相关 facts，过滤掉 story_card 类型的 facts（除非 plan 显式要求）
+  - [x] 2.2 `feedback`：筛选 question/answer/coverage 相关 facts，附带证据化所需 source_refs
+  - [x] 2.3 `conflict`：筛选 session/resume/job/story 相关 facts，强制要求每条都已片段化（有 span/summary），拒绝掉未片段化的整份原文引用
+  - [x] 2.4 `report`：先检查 `MemorySlice`（或其中携带的 state 摘要）里的 `lifecycle_state`/`blocking_issue`，不满足 `pending_report` + `blocking_issue=null` 时直接拒绝；满足时组装反馈、冲突状态、样本不足标记
+  - [x] 2.5 `story_card`：筛选完成会话/报告候选相关 facts，附加 `default_review_status="unreviewed"` 标记字段（作为上下文提示，不是执行动作）
+  - [x] 2.6 未知 `task_type` -> 抛出明确异常
+- [x] Task 3：实现禁用字段防御性校验（AC: 7,11）
+  - [x] 3.1 构建完成后对输出结构做递归键扫描，断言不含禁用字段（生产代码内建的契约兜底，测试中也要独立验证）
+  - [x] 3.2 确认 `build()` 方法签名内不 import 或调用任何 `storage/` 模块——只依赖传入的 `memory: MemorySlice` 参数
+- [x] Task 4：暴露 `ContextPackBuilder` 类（AC: 全部）
+  - [x] 4.1 实现 `ContextPackBuilder.build(plan: ContextPlan, memory: MemorySlice) -> ContextPack`
+  - [x] 4.2 方法为纯函数（无 IO 副作用，输入决定输出）
+- [x] Task 5：编写单元测试（AC: 全部）
+  - [x] 5.1 使用固定工作区 fixture 生成 `MemorySlice`（可复用 5-1 测试中已验证的 `MemoryReadAdapter.read_for_context` 输出，或直接手写 fake `MemorySlice`）
+  - [x] 5.2 针对 5 种 `task_type` 分别构造 fake `ContextPlan` + fake/real `MemorySlice`，覆盖 AC1-AC5 各自的最小上下文断言
+  - [x] 5.3 覆盖 AC6-AC11 的边界/异常场景
+- [x] Review Follow-ups（AI）
+  - [x] P1-A：修正 `report` 门禁的 `lifecycle_state` / `blocking_issue` 数据来源，不再从 `MemorySlice.replay_data` 事件 payload 推断 state 派生字段，改为显式 `SessionStateSummary` 输入。
+  - [x] P2-1：补齐 `superinterviewer.context` 包级 re-export（`fix-before-next-story`，EPIC 3 下游消费方导入面）。
+  - [x] P2-4：明确 `blocking_issue` 缺失 vs `null` 语义；缺少 `state_summary` 直接拒绝，只有 `state_summary.blocking_issue is None` 才放行 report 构建。
 
 ## Dev Notes（开发说明）
 
@@ -136,16 +144,90 @@ Status: ready-for-dev
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
+
+### Conditional Preflight Triage
+
+- Preflight Verdict：`GO`
+- P0：无
+- P1：无
+- P2：无
+- 本 Story 归属 Issue：无
+- 跟踪但不阻塞：`PHASE-ISSUE-001`（`PROCESS-GATE-ALL`，仅在后续 `done registration` 触发；本轮只推进到 `review`）
+- Blocking Classifications：无 `BLOCKED_PRODUCT_DECISION_REQUIRED`、无 `BLOCKED_SCOPE_EXPANSION_REQUIRED`、无 `BLOCKED_DEPENDENCY_APPROVAL_REQUIRED`
+
+### Story Issue IDs
+
+- 归属 `5-2-context-pack-builder`：无
+- `PROCESS-GATE-ALL` 跟踪项：`PHASE-ISSUE-001`（本轮 dev/review 不触发）
+
+### Issue Handling Summary
+
+- `PHASE-ISSUE-001`：不修改台账，建议保持 `OPEN`；后续 `review -> done` 登记时必须引用 code-review / re-review 的 `PASS`、`Done Eligibility=YES` 和允许状态转换证据。
+- 预检 Required During Dev：已记录 ContextPack 自定义最小结构；已核实 `AgentTask.output_type` 7 值枚举，其中 `coverage_plan` / `next_actions` 不属于 5-2 AC9 允许的 5 类 ContextPack 任务，当前实现明确拒绝。
+- conflict 片段化策略：采用“拒绝异常”，即 source_ref 缺少非空 summary 或 span 范围无效时抛 `ContextPackBuildError`。
+- 无旁路读取自证：`ContextPackBuilder.build(plan, memory, *, state_summary=None)` 只依赖传入的 `MemorySlice` 与调用方显式传入的 state 摘要；`context_pack_builder.py` 未 import `superinterviewer.storage`，未 import 或调用 `MemoryReadAdapter`。
+- ContextPack 自定义声明：`ContextPack` 为本 Story 按 contraction.md §2.4 自定义的最小结构，字段为 `task_type`、`facts`、`source_refs`、`scope_summary`，并为 `story_card` 增加 `default_review_status="unreviewed"` 上下文标记；待后续正式契约 Story 回收对齐。
+- 审计 P1-A：已修复并等待复审确认；修复方式为新增显式 `SessionStateSummary`，`report` 分支不再从事件流推断 `lifecycle_state` / `blocking_issue`。
+- P2 处置：P2-1 因 `fix-before-next-story` 且属于 5-2 公共导入面，已随 P1 最小处理；P2-4 与 P1-A 同源，已随 P1 明确；P2-2/P2-3/P2-5 仅登记，未处理。
+- 完成登记：2026-07-04 18:05，采用复审报告 `_bmad-output/implementation-artifacts/audits/code-review/5-2-context-pack-builder-re-review-20260704-1746.md` 的 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done` 作为证据标准；代码提交为 `9f5dbd233e2acc513192c572756bb30d13955333`；P2-5 已在状态登记阶段同步 `story-index.md`。
 
 ### Debug Log References
 
-待实现时填写
+- 2026-07-04 17:13：红灯测试 `python -B -m unittest tests.test_context_pack_builder -q` 失败于 `ModuleNotFoundError: No module named 'superinterviewer.context.context_pack_builder'`，证明测试先于实现落地。
+- 2026-07-04 17:14：实现 `superinterviewer/context/context_pack_builder.py` 后，聚焦测试通过：`python -B -m unittest tests.test_context_pack_builder -q`，`Ran 7 tests ... OK`。
+- 2026-07-04 17:15：5-1/5-2/2-1/2-2 聚焦回归通过：`python -B -m unittest tests.test_context_pack_builder tests.test_memory_read_adapter tests.test_event_store_append tests.test_event_store_replay_rebuild -q`，`Ran 32 tests ... OK`。
+- 2026-07-04 17:15：`compileall` 通过：`python -B -m compileall -q superinterviewer\context tests\test_context_pack_builder.py`。
+- 2026-07-04 17:15：全量回归通过：`python -B -m unittest discover -q`，`Ran 132 tests ... OK`。
+- 2026-07-04 17:16：LSP diagnostics 对 `superinterviewer/context/context_pack_builder.py` clean；测试文件初次发现开放 JSON `assert_never` 类型问题，已修复为普通结构断言。
+- 2026-07-04 17:17：LSP diagnostics 对 `superinterviewer/context/context_pack_builder.py` 与 `tests/test_context_pack_builder.py` 均为 clean。
+- 2026-07-04 17:17：no-excuse 规则通过：`python C:\Users\Administrator\.codex\plugins\cache\sisyphuslabs\omo\4.12.1\skills\programming\scripts\python\check-no-excuse-rules.py superinterviewer\context\context_pack_builder.py tests\test_context_pack_builder.py`，`no violations in 2 file(s)`。
+- 2026-07-04 17:18：最终聚焦回归通过：`python -B -m unittest tests.test_context_pack_builder tests.test_memory_read_adapter tests.test_event_store_append tests.test_event_store_replay_rebuild -q`，`Ran 32 tests ... OK`。
+- 2026-07-04 17:18：最终全量回归通过：`python -B -m unittest discover -q`，`Ran 132 tests ... OK`。
+- 2026-07-04 17:18：`git diff --check` 退出码 0；仅输出既有工作区 LF/CRLF warning，无 whitespace error。
+- 2026-07-04 17:18：纯代码行数检查：`context_pack_builder.py=188`、`tests/test_context_pack_builder.py=172`，均低于 250 上限。
+- 2026-07-04 17:38：红灯测试 `python -B -m unittest tests.test_context_pack_builder -q` 失败于 `ImportError: cannot import name 'SessionStateSummary'`，证明 P1-A 测试先于实现落地。
+- 2026-07-04 17:38：P2-1 红灯测试失败于 `AttributeError: module 'superinterviewer.context' has no attribute 'ContextPack'`，证明包级导出缺口存在。
+- 2026-07-04 17:38：聚焦测试通过：`python -B -m unittest tests.test_context_pack_builder -q`，`Ran 8 tests ... OK`。
+- 2026-07-04 17:38：5-2/5-1/2-1/2-2 聚焦回归通过：`python -B -m unittest tests.test_context_pack_builder tests.test_memory_read_adapter tests.test_event_store_append tests.test_event_store_replay_rebuild -q`，`Ran 33 tests ... OK`。
+- 2026-07-04 17:38：`compileall` 通过：`python -B -m compileall -q superinterviewer\context tests\test_context_pack_builder.py`。
+- 2026-07-04 17:38：no-excuse 规则通过：`python C:\Users\Administrator\.codex\plugins\cache\sisyphuslabs\omo\4.12.1\skills\programming\scripts\python\check-no-excuse-rules.py superinterviewer\context\context_pack_builder.py superinterviewer\context\__init__.py tests\test_context_pack_builder.py`，`no violations in 3 file(s)`。
+- 2026-07-04 17:38：全量回归通过：`python -B -m unittest discover -q`，`Ran 133 tests ... OK`。
+- 2026-07-04 17:38：`git diff --check` 退出码 0；仅输出既有工作区 LF/CRLF warning，无 whitespace error。
+- 2026-07-04 17:38：LSP diagnostics 对 `context_pack_builder.py`、`context/__init__.py`、`tests/test_context_pack_builder.py` 均为 clean。
+- 2026-07-04 17:38：补充 `lifecycle_state != "pending_report"` 拒绝断言后，5-2/5-1/2-1/2-2 聚焦回归通过：`python -B -m unittest tests.test_context_pack_builder tests.test_memory_read_adapter tests.test_event_store_append tests.test_event_store_replay_rebuild -q`，`Ran 33 tests ... OK`。
+- 2026-07-04 17:38：补充断言后，全量回归通过：`python -B -m unittest discover -q`，`Ran 133 tests ... OK`。
+- 2026-07-04 17:38：补充断言后，no-excuse 规则通过：`no violations in 3 file(s)`；`git diff --check` 退出码 0，仅 LF/CRLF warning，无 whitespace error。
+- 2026-07-04 17:38：纯代码行数检查：`context_pack_builder.py=172`、`context/__init__.py=32`、`tests/test_context_pack_builder.py=186`，均低于 250 上限。
 
 ### Completion Notes List
 
-待实现时填写
+- 新增 `ContextPack` / `ContextPackBuilder` / `ContextPackBuildError`，复用 5-1 的 `ContextPlan`、`MemorySlice`、`MemoryFact`、`SourceRef` 类型。
+- `ContextPackBuilder.build` 按 `question`、`feedback`、`conflict`、`report`、`story_card` 分派最小上下文筛选规则；`coverage_plan`、`next_actions` 和未知 `task_type` 均明确拒绝。
+- `question` 过滤 story_card / answer 等无关事实；`feedback` 依据当前 question/answer scope 排除其他题目；`conflict` 要求 source_refs 片段化；`report` 要求 `pending_report` 且 `blocking_issue=null`；`story_card` 附加 `default_review_status="unreviewed"`。
+- 构建后递归扫描 `next_action`、`transition`、`state_change` 禁用字段；测试也独立递归验证输出无流程字段。
+- 审计修复只处理 P1-A，并在允许范围内一并处理 P2-1/P2-4；P2-2/P2-3/P2-5 仅登记，未进入实现范围。
+- `report` 任务不再从 `MemorySlice.replay_data` 事件 payload 推断 state 派生字段；缺少显式 `SessionStateSummary` 会拒绝构建，`blocking_issue=None` 才允许构建。
+- 已补齐 `superinterviewer.context` 包级 re-export，避免 EPIC 3 消费方在下一 Story 按 5-1 模式导入 5-2 公共符号时失败。
+- 未新增第三方依赖，未修改 storage、runtime、agents、tools 或 contracts。
 
 ### File List
 
-待实现时填写
+- `superinterviewer/context/context_pack_builder.py`
+- `superinterviewer/context/__init__.py`
+- `tests/test_context_pack_builder.py`
+- `_bmad-output/implementation-artifacts/stories/5-2-context-pack-builder.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/implementation-artifacts/audits/fixes/5-2-context-pack-builder-fix-20260704-1738.md`
+
+### Suggested Ledger Status Changes
+
+- `PHASE-ISSUE-001`：建议保持 `OPEN`；目标阶段为 5-2 后续 `done registration`，需在登记时引用 code-review / re-review 的 `PASS`、`Done Eligibility=YES` 与 `Allowed Status Transition=review -> done`。
+- 审计新增 P1-A（建议 `PHASE-ISSUE-026` 或由状态登记代理分配）：建议登记为 `RESOLVED_PENDING_REVIEW`；证据为本 Story Dev Agent Record、本轮 fix report、`tests.test_context_pack_builder` 真实事件形态测试与复审结果。
+- 台账文件本轮保持只读，未直接修改。
+
+### Change Log
+
+- 2026-07-04 17:19：实现 Story 5-2 ContextPackBuilder 最小上下文构建，补充 AC1-AC11 单元测试与边界测试，并将 Story 状态推进到 `review`。
+- 2026-07-04 17:38：修复审计 P1-A report 门禁数据来源，补显式 `SessionStateSummary` 与真实事件形态测试；处理 P2-1 包级 re-export 与 P2-4 null 语义澄清，Story 状态保持 `review`。
+- 2026-07-04 18:05：执行 `status-registration-only-with-code-commit`，先提交 5-2 已复审通过的代码变更，再将 Story / sprint-status / story-index / ledger 同步登记为 `done` 证据状态。

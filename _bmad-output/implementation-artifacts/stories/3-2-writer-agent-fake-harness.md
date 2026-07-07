@@ -1,6 +1,10 @@
+---
+baseline_commit: 0bddce4e3f55f222ce14ecfebcf584bf188dd587
+---
+
 # Story 3-2: WriterAgent fake harness（问题/追问/参考回答草稿）
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -28,21 +32,21 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：确认/复用 `AgentHarness` 抽象接口（AC 1）
-  - [ ] 1.1 若 3-1 已落地 `superinterviewer/agents/harness.py`，直接复用；否则本 Story 负责定义最小接口，供 3-1/3-3/3-4 复用
-- [ ] Task 2：实现 `WriterAgentFakeHarness`（AC 2-9, 11）
-  - [ ] 2.1 新建 `superinterviewer/agents/writer_agent.py`
-  - [ ] 2.2 实现模式判定逻辑：读取 `context`（或 `task`）中的模式标记，区分 `initial`/`follow_up`；在 Dev Agent Record 中记录具体读取的字段路径约定
-  - [ ] 2.3 `initial` 分支：从 `context` 中读取一个考点 ID（若存在）组装 `coverage_id`；硬编码问题骨架文本（可用模板池，如"请描述你在{考点关键词}方面的一次实际处理经验"）
-  - [ ] 2.4 `follow_up` 分支：读取"当前问题"的 `coverage_id` 直接复用（不切换）；硬编码追问骨架文本（如"你刚才提到的做法，能否说明具体的边界情况处理？"）；回填 `source_refs` 中 `source_type="answer"` 的引用
-  - [ ] 2.5 组装 `source_refs`，强制排除 `source_type="story_card"`（在代码层面用枚举白名单 `{"resume","job","answer"}` 约束，不给"故事库"选项留任何入口）
-  - [ ] 2.6 回填 `task_id`/`session_id`/`draft_id`/`created_at`（同 3-1 模式）
-- [ ] Task 3：禁止字段防御性扫描（AC 10）
-- [ ] Task 4：静态 import 检查（AC 12）
-- [ ] Task 5：编写单元测试（AC 13）
-  - [ ] 5.1 `initial` 模式 fixture：断言单题、考点非空、无故事库引用
-  - [ ] 5.2 `follow_up` 模式 fixture：断言 `coverage_id` 与"当前问题"一致、`source_refs` 含 `answer` 类型引用
-  - [ ] 5.3 禁用字段扫描、`task_id`/`session_id` 一致性等通用断言（同 3-1 模式）
+- [x] Task 1：确认/复用 `AgentHarness` 抽象接口（AC 1）
+  - [x] 1.1 若 3-1 已落地 `superinterviewer/agents/harness.py`，直接复用；否则本 Story 负责定义最小接口，供 3-1/3-3/3-4 复用
+- [x] Task 2：实现 `WriterAgentFakeHarness`（AC 2-9, 11）
+  - [x] 2.1 新建 `superinterviewer/agents/writer_agent.py`
+  - [x] 2.2 实现模式判定逻辑：读取 `context`（或 `task`）中的模式标记，区分 `initial`/`follow_up`；在 Dev Agent Record 中记录具体读取的字段路径约定
+  - [x] 2.3 `initial` 分支：从 `context` 中读取一个考点 ID（若存在）组装 `coverage_id`；硬编码问题骨架文本（可用模板池，如"请描述你在{考点关键词}方面的一次实际处理经验"）
+  - [x] 2.4 `follow_up` 分支：读取"当前问题"的 `coverage_id` 直接复用（不切换）；硬编码追问骨架文本（如"你刚才提到的做法，能否说明具体的边界情况处理？"）；回填 `source_refs` 中 `source_type="answer"` 的引用
+  - [x] 2.5 组装 `source_refs`，强制排除 `source_type="story_card"`（在代码层面用枚举白名单 `{"resume","job","answer"}` 约束，不给"故事库"选项留任何入口）
+  - [x] 2.6 回填 `task_id`/`session_id`/`draft_id`/`created_at`（同 3-1 模式）
+- [x] Task 3：禁止字段防御性扫描（AC 10）
+- [x] Task 4：静态 import 检查（AC 12）
+- [x] Task 5：编写单元测试（AC 13）
+  - [x] 5.1 `initial` 模式 fixture：断言单题、考点非空、无故事库引用
+  - [x] 5.2 `follow_up` 模式 fixture：断言 `coverage_id` 与"当前问题"一致、`source_refs` 含 `answer` 类型引用
+  - [x] 5.3 禁用字段扫描、`task_id`/`session_id` 一致性等通用断言（同 3-1 模式）
 
 ## Dev Notes（开发说明）
 
@@ -148,16 +152,75 @@ superinterviewer/
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
+
+### Conditional Preflight Triage
+
+- Preflight Verdict: `CONDITIONAL_GO`
+- P0: 无。
+- P1: 无。
+- P2:
+  - `PHASE-ISSUE-025`：`IN_SCOPE_FOR_DEV`。本 Story 不修改 `superinterviewer/storage/`；实现保证 `AgentDraft.source_refs` 非空，且新增 agents 文件不 import `storage` / `tools` / `runtime`。
+  - `PHASE-ISSUE-024`：`IN_SCOPE_FOR_DEV`。本 Story 不触碰 `commit.py`、`StateCommitAdapter`、runtime 事件映射或真实 EventStore 集成，只产出 `AgentDraft`。
+  - Story 内 `fake_provider.py` 未落地：`IN_SCOPE_FOR_DEV`。沿用 3-1 风格，不新增 `fake_provider.py`，直接在 `writer_agent.py` 内实现固定 fake 输出。
+  - Story 内 follow_up `answer` source_ref 约定：`IN_SCOPE_FOR_DEV`。`follow_up` 模式允许并要求 `source_type="answer"`，代码白名单固定为 `{"resume","job","answer"}` 且排除 `story_card`。
+- 阻塞类分类：无 `BLOCKED_PRODUCT_DECISION_REQUIRED`、无 `BLOCKED_SCOPE_EXPANSION_REQUIRED`、无 `BLOCKED_DEPENDENCY_APPROVAL_REQUIRED`。
+
+### Story Issue IDs
+
+- `PHASE-ISSUE-001`（`DEFERRED_NON_BLOCKING`，仅在后续 done registration 触发）
+- `PHASE-ISSUE-024`
+- `PHASE-ISSUE-025`
+
+### Issue Handling Summary
+
+- `PHASE-ISSUE-024`：本 Story 范围内处理为 `RESOLVED_PENDING_REVIEW`。证据是 `WriterAgentFakeHarness` 不 import runtime/storage/tools，不进入 commit 适配器，不写事件，不做 flow/state 决策；全量测试与静态 import 检查通过。台账全局状态建议仍保持 `TRANSFERRED`，其 commit/runtime 集成子项留给后续集成 Story。
+- `PHASE-ISSUE-025`：本 Story 范围内处理为 `RESOLVED_PENDING_REVIEW`。证据是 initial/follow_up/placeholder 三条测试路径均断言 `AgentDraft.source_refs` 非空，且新增 agents 文件不 import storage/tools/runtime；未修改 storage。台账全局状态建议仍保持 `TRANSFERRED`，其顶层未知字段拒绝与 runtime 富化上移子项留给后续集成 Story。
+- `PHASE-ISSUE-001`：本轮只推进到 `review`，不做 done registration，建议保持 `OPEN`。
+- `fake_provider.py` 决策：不新增。3-2 只有一个调用面，新增共享工具没有实际复用收益；与 3-1 已落地风格一致。
+- 模式判定字段路径约定：不解析 `scope_summary` 字符串；当 `ContextPack.facts[*].fact_type == "answer"` 或候选 `source_refs[*].source_type == "answer"` 时判定为 `follow_up`，否则为 `initial`。
+- follow_up `answer` source_ref 约定：追问天然回指当前回答片段；若 ContextPack 未提供 answer 引用，使用 `answer_placeholder` 并写入 warning。
 
 ### Debug Log References
 
-待实现时填写
+- 已读取 Story、`sprint-status.yaml`、preflight、phase issue ledger 全文，并再次核对前置 `5-2-context-pack-builder`、`6-1-skill-loader-and-enforcement`、`0-4-agent-draft-schema`、`0-1-common-types-and-command-contracts`、`3-1-planner-agent-fake-harness` 均为 `done` 且关键产物存在。
+- CodeGraph 核对：`superinterviewer/agents/harness.py` 已提供共享 `AgentHarness` / `AgentTask`；`superinterviewer/agents/planner_agent.py` 是 3-1 的权威 fake harness 风格，本 Story 复用同一最小结构。
+- 红灯测试：`python -B -m unittest tests.test_writer_agent_fake_harness -q` 初次失败于 `ModuleNotFoundError: No module named 'superinterviewer.agents.writer_agent'`。
+- 聚焦测试：`python -B -m unittest tests.test_writer_agent_fake_harness -q`，`Ran 4 tests ... OK`。
+- 同簇/前置回归：`python -B -m unittest tests.test_writer_agent_fake_harness tests.test_planner_agent_fake_harness tests.test_runtime_full_closed_loop tests.test_skill_loader tests.test_context_pack_builder -q`，`Ran 30 tests ... OK`。
+- 全量回归：`python -B -m unittest discover -s tests -p "test_*.py" -q`，`Ran 153 tests ... OK`。
+- 契约校验：`python -B -m superinterviewer.contracts.validate`，`ok: true`。
+- 编译检查：`python -B -m compileall -q superinterviewer\agents tests\test_writer_agent_fake_harness.py`，通过。
+- no-excuse：`python C:\Users\Administrator\.codex\plugins\cache\sisyphuslabs\omo\4.12.1\skills\programming\scripts\python\check-no-excuse-rules.py superinterviewer\agents\writer_agent.py tests\test_writer_agent_fake_harness.py`，`no violations in 2 file(s)`。
+- LSP diagnostics：`superinterviewer/agents/writer_agent.py` 与 `tests/test_writer_agent_fake_harness.py` 均为 `No diagnostics found`。
+- `git diff --check`：退出码 0；仅输出既有 LF/CRLF 工作树 warning，无 whitespace error。
+- pure LOC：`superinterviewer\agents\writer_agent.py=188`、`tests\test_writer_agent_fake_harness.py=153`，均低于 250 上限。
 
 ### Completion Notes List
 
-待实现时填写
+- 新增 `WriterAgentFakeHarness`，复用 3-1 已落地的 `AgentHarness.run(task, context, skill) -> AgentDraft` 接口。
+- 固定输出 `agent_id="WriterAgent"`、`output_type="question"`、`schema_version="agent_draft.v1"`、`confidence="medium"`，动态回填 `task_id`、`session_id`、`skill_id`、`draft_id`、`created_at`。
+- `initial` 模式从 `coverage` fact 或 `coverage_` source id 读取 `coverage_id`；缺失时使用 `coverage_placeholder` 并写 warning。
+- `follow_up` 模式复用当前 ContextPack 中的 coverage id，不切换考点；`source_refs` 至少包含 `source_type="answer"`，缺失时使用 `answer_placeholder` 并写 warning。
+- 代码层 source_ref 白名单固定为 `resume` / `job` / `answer`，不会输出 `story_card`。
+- `AgentDraft` 顶层与 content 递归扫描禁止 `next_state`、`state_change`、`transition`、`commit_intent`、`event_type`。
+- 未新增依赖，未触碰 `superinterviewer/storage/`、`superinterviewer/tools/`、`superinterviewer/runtime/`，未新增 `fake_provider.py`。
+- 2026-07-05 状态登记：采用复审报告 `_bmad-output/implementation-artifacts/audits/code-review/3-2-writer-agent-fake-harness-review-20260705-1324.md` 的 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done` 作为完成证据标准；代码提交 `1b3ca23bb99efaed908955a5760a31a7d5aec922`；Story、sprint-status、story-index 已同步为 `done`。
+
+### Suggested Ledger Status Changes
+
+- `PHASE-ISSUE-001`: `DEFERRED`，后续 done registration 再按复审证据标准处理。
+- `PHASE-ISSUE-024`: 本 Story 作用面建议记为 `RESOLVED_PENDING_REVIEW`；台账全局仍保持 `TRANSFERRED` 到后续集成 Story。
+- `PHASE-ISSUE-025`: 本 Story 作用面建议记为 `RESOLVED_PENDING_REVIEW`；台账全局仍保持 `TRANSFERRED` 到后续集成 Story。
 
 ### File List
 
-待实现时填写
+- `superinterviewer/agents/writer_agent.py`
+- `tests/test_writer_agent_fake_harness.py`
+- `_bmad-output/implementation-artifacts/stories/3-2-writer-agent-fake-harness.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+
+### Change Log
+
+- 2026-07-05：实现 `WriterAgentFakeHarness` fake 输出、initial/follow_up 测试、禁用字段与 import 边界检查；Story 和 sprint 状态更新为 `review`。
+- 2026-07-05：状态登记将 Story / sprint-status / story-index 从 `review` 或滞后投影同步为 `done`，并生成完成登记报告；未修改产品代码或测试。

@@ -1,6 +1,10 @@
+---
+baseline_commit: 8af0e9c3d32e7119a4a943a6e087c33f3fc78e73
+---
+
 # Story 6-2: ReviewerRequirement 声明与各输出类型阻塞条件 fixture
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -30,22 +34,22 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks
 
-- [ ] Task 1：定义 `ReviewerRequirement` 数据结构与 `ReviewerRequirementRegistry`（对应 AC 1、3）
-  - [ ] 1.1 在 `superinterviewer/skills/reviewer_requirement.py` 中定义结构（复用 0-6/0-7 类型，不重复定义 `ReviewResult`）。
-  - [ ] 1.2 实现 `get(output_type)`，未知类型抛 `UnknownOutputTypeError`。
-- [ ] Task 2：固化 7 类 `output_type` 的阻塞条件声明数据（对应 AC 2）
-  - [ ] 2.1 在 `superinterviewer/skills/fixtures/reviewer_requirements/*.json` 中逐一落地（`question.json`、`feedback.json`、`conflict.json`、`next_actions.json`、`report.json`、`story_card.json`、`tool_result.json`）。
-  - [ ] 2.2 每个文件字段与 `contraction.md` §4.3 原文逐字核对，禁止意译或合并阻塞条件。
-- [ ] Task 3：为每类 output_type 准备成功/阻塞 fixture 对（对应 AC 4、5）
-  - [ ] 3.1 `fixtures/reviewer_requirements/cases/question_pass.json` / `question_block_no_coverage.json`（示例：无 `coverage_id` 归属）。
-  - [ ] 3.2 `feedback_pass.json` / `feedback_block_no_evidence.json`。
-  - [ ] 3.3 `conflict_pass.json` / `conflict_block_no_evidence.json`。
-  - [ ] 3.4 `next_actions_pass.json` / `next_actions_block_state_mismatch.json`。
-  - [ ] 3.5 `report_pass.json` / `report_block_unresolved_conflict.json`。
-  - [ ] 3.6 `story_card_pass.json` / `story_card_block_missing_unreviewed_flag.json`。
-  - [ ] 3.7 `tool_result_pass.json` / `tool_result_block_missing_source_refs.json`。
-- [ ] Task 4：单元测试覆盖 AC 3、4、7；确认无越权 import（AC 8）。
-- [ ] Task 5：在 Dev Notes 中明确记录：本 Story 提供的是"阻塞条件的结构声明与 fixture"，实际审查决策逻辑（如何判断"无出题理由"）由 EPIC 3 ReviewerAgent 及后续真实模型 Story 实现，避免越权定义审查算法。
+- [x] Task 1：定义 `ReviewerRequirement` 数据结构与 `ReviewerRequirementRegistry`（对应 AC 1、3）
+  - [x] 1.1 在 `superinterviewer/skills/reviewer_requirement.py` 中定义结构（复用 0-6/0-7 类型，不重复定义 `ReviewResult`）。
+  - [x] 1.2 实现 `get(output_type)`，未知类型抛 `UnknownOutputTypeError`。
+- [x] Task 2：固化 7 类 `output_type` 的阻塞条件声明数据（对应 AC 2）
+  - [x] 2.1 在 `superinterviewer/skills/fixtures/reviewer_requirements/*.json` 中逐一落地（`question.json`、`feedback.json`、`conflict.json`、`next_actions.json`、`report.json`、`story_card.json`、`tool_result.json`）。
+  - [x] 2.2 每个文件字段与 `contraction.md` §4.3 原文逐字核对，禁止意译或合并阻塞条件。
+- [x] Task 3：为每类 output_type 准备成功/阻塞 fixture 对（对应 AC 4、5）
+  - [x] 3.1 `fixtures/reviewer_requirements/cases/question_pass.json` / `question_block_no_coverage.json`（示例：无 `coverage_id` 归属）。
+  - [x] 3.2 `feedback_pass.json` / `feedback_block_no_evidence.json`。
+  - [x] 3.3 `conflict_pass.json` / `conflict_block_no_evidence.json`。
+  - [x] 3.4 `next_actions_pass.json` / `next_actions_block_state_mismatch.json`。
+  - [x] 3.5 `report_pass.json` / `report_block_unresolved_conflict.json`。
+  - [x] 3.6 `story_card_pass.json` / `story_card_block_missing_unreviewed_flag.json`。
+  - [x] 3.7 `tool_result_pass.json` / `tool_result_block_missing_source_refs.json`。
+- [x] Task 4：单元测试覆盖 AC 3、4、7；确认无越权 import（AC 8）。
+- [x] Task 5：在 Dev Notes 中明确记录：本 Story 提供的是"阻塞条件的结构声明与 fixture"，实际审查决策逻辑（如何判断"无出题理由"）由 EPIC 3 ReviewerAgent 及后续真实模型 Story 实现，避免越权定义审查算法。
 
 ## Dev Notes
 
@@ -103,24 +107,78 @@ Status: ready-for-dev
 - `_bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/epics_v2-1.md` 第 162-191 行（EPIC 6 完整定义，第 179 行明确要求 `review_contract_v1` 能声明 question/feedback/conflict/next_actions/report/story_card 的阻塞条件）。
 - `_bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/execution_graph.md` 第 44-52 行（L3.S3 `ReviewerRequirement` 节点定义）。
 
+## Change Log
+
+- 2026-07-04 20:20：实现 `ReviewerRequirementRegistry`、7 个阻塞条件声明 fixture、14 个 ReviewContext 形状候选 fixture 与 unittest 覆盖；Story 与 sprint-status 推进到 `review`。
+- 2026-07-04 22:40：状态登记采用复审 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done` 证据；代码提交 `2619943`；Story、sprint-status、story-index、ledger 同步登记为 `done`。
+
 ## Dev Agent Record
 
 ### Context Reference
 
-- 待开发阶段填写（本 Story 由 create-story 批量生成，尚未进入 dev-story 阶段）。
+- Story：`_bmad-output/implementation-artifacts/stories/6-2-reviewer-requirement-fixtures.md`
+- Sprint：`_bmad-output/implementation-artifacts/sprint-status.yaml`
+- Preflight：`_bmad-output/implementation-artifacts/audits/preflight/6-2-reviewer-requirement-fixtures-preflight-20260704-2020.md`
+- Ledger：`_bmad-output/implementation-artifacts/audits/phase/phase-issue-ledger.md`
+- 前置核对：硬前置 `0-6-skill-contract-schema`、`0-7-review-result-schema` 均在 Story / sprint 中为 `done`，产物 `skill_contract.schema.json`、`review_result.schema.json` 实测存在；建议前置 `6-1-skill-loader-and-enforcement` 为 `done`，产物 `skills/errors.py`、`loader.py`、`enforcement.py` 及对应 fixture 实测存在。
 
 ### Agent Model Used
 
-- 待填写。
+GPT-5 Codex
 
 ### Debug Log
 
-- 待填写。
+- 已读取 Story、`sprint-status.yaml`、preflight、phase issue ledger 全文；已读取 `bmad-dev-story` 与 `omo:programming` Skill 主文件，并按 Python 修改要求读取 Python reference。
+- bmad workflow customization：`activation_steps_prepend=[]`、`activation_steps_append=[]`、`on_complete=""`；项目无 `project-context.md`。
+- Conditional Preflight Triage：Verdict=`GO`；P0=`无`；P1=`无`；P2=`PF-6-2-P2-1`；Story Issue IDs=`PHASE-ISSUE-001`（PROCESS-GATE-ALL，done-registration 阶段触发）。分类：`PF-6-2-P2-1=IN_SCOPE_FOR_DEV`；`PHASE-ISSUE-001=DEFERRED_NON_BLOCKING`；阻塞类分类为空。
+- CodeGraph 已核对 `superinterviewer/skills` 现有模式：`SkillLoader`/`SkillContractEnforcer` 均为本地 fixture 读取和纯结构校验，不 import runtime/storage/tools；本 Story 沿用该模式。
+- 权威原文核对：`skill_contract.schema.json` 的 `$defs/ReviewerRequirement` 已含 `output_type` / `requires_reviewer` / `blocking_conditions`，`output_type` 枚举为 7 类；`contraction.md` §4.3 与 `control-resolution-plan.md` §5.4 的阻塞条件已逐项核对。
+- 红阶段：新增 `tests/test_reviewer_requirement.py` 后，`python -B -m unittest tests.test_reviewer_requirement -v` 因 `ModuleNotFoundError: No module named 'superinterviewer.skills.reviewer_requirement'` 失败。
+- 绿阶段：新增 `superinterviewer/skills/reviewer_requirement.py`、7 个声明 JSON、14 个成功/阻塞候选 case JSON；未新增依赖，未触碰 `contracts/review_result.schema.json` 或 `contracts/skill_contract.schema.json`。
+- `python -B -m unittest tests.test_reviewer_requirement -v`：4/4 通过。
+- `python -B -m unittest tests.test_skill_loader.SkillImportBoundaryTests -v`：1/1 通过，确认 `superinterviewer/skills/*.py` 不 import runtime/storage/tools。
+- `python -B -m unittest discover -s tests -p "test_*.py" -q`：146/146 通过。
+- `python -B -m superinterviewer.contracts.validate`：`ok=true`。
+- `git diff --check`：通过；仅有既有 LF/CRLF 工作树提示。
+- 代码质量检查：仓库无 `pyproject.toml`、`ruff.toml`、`.ruff.toml`，也无 `scripts/check-no-excuse-rules.py`；已手工检查 pure LOC，`reviewer_requirement.py=83`、`tests/test_reviewer_requirement.py=112`，均低于 200 健康线；逃逸扫描未发现 `type: ignore`、`pyright: ignore`、宽泛异常、`cast(`、`import asyncio`、`import pandas` 或参数膨胀。
+- LSP diagnostics：`superinterviewer/skills/reviewer_requirement.py` 与 `tests/test_reviewer_requirement.py` 均为 `No diagnostics found`。
 
 ### Completion Notes
 
-- 待填写。
+- `ReviewerRequirement` 为 frozen dataclass，字段对齐 0-6 schema；`requires_reviewer` 支持 `bool | "是" | "条件需要"`，保留 `tool_result` 的条件需要语义。
+- `ReviewerRequirementRegistry.get(output_type)` 只从 `superinterviewer/skills/fixtures/reviewer_requirements/*.json` 读取声明数据；未知 `output_type` 抛 `UnknownOutputTypeError`，不返回空值静默通过。
+- 7 类 `output_type` 的 `blocking_conditions` 已落地为数据 fixture，并由 `tests/test_reviewer_requirement.py` 逐项核对。
+- 14 个 case fixture 均贴近 `ReviewContext` 结构，包含 `validated_draft`、`context_pack`、`skill_contract`、`policy_checks`；只标记 `accepted_candidate` / `blocking_error_candidate`，不产出 `ReviewResult.decision`。
+- 本 Story 提供的是阻塞条件的结构声明与 fixture；实际审查决策逻辑（例如如何判断"无出题理由"）仍归 EPIC 3 ReviewerAgent / fake harness 与后续真实模型 Story，不在本 Story 实现。
+- 所有 fixture 使用占位文本和占位 source refs；未保存真实用户事实，未调用模型，未写 `events.jsonl` / `state.json`。
+- Issue Handling Summary：`PF-6-2-P2-1` 已通过复用 0-6 `ReviewerRequirement` 字段/枚举和测试证据处理为 `RESOLVED_PENDING_REVIEW`；`PHASE-ISSUE-001` 属 `PROCESS-GATE-ALL`，本次 dev/review 不直接关闭，建议保持 `DEFERRED` 到 done registration。
+- Suggested Ledger Status Changes：不建议本次直接修改台账；`PHASE-ISSUE-001` 保持 `OPEN`，待 6-2 后续 done-registration 按复审 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done` 证据标准登记。
+- Status Registration：已在 2026-07-04 22:40 按 `status-registration-only-with-code-commit` 完成登记；`PHASE-ISSUE-001` 保持 `OPEN -> OPEN`（PROCESS-GATE-ALL，当前 Story 证据标准已登记，非阻断）；P2-1 已在登记期同步 `story-index.md`，P2-2 至 P2-14 保持 `defer`。
 
 ### File List
 
-- 待填写。
+- `_bmad-output/implementation-artifacts/stories/6-2-reviewer-requirement-fixtures.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `superinterviewer/skills/reviewer_requirement.py`
+- `superinterviewer/skills/fixtures/reviewer_requirements/question.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/feedback.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/conflict.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/next_actions.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/report.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/story_card.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/tool_result.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/cases/question_pass.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/cases/question_block_no_coverage.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/cases/feedback_pass.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/cases/feedback_block_no_evidence.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/cases/conflict_pass.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/cases/conflict_block_no_evidence.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/cases/next_actions_pass.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/cases/next_actions_block_state_mismatch.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/cases/report_pass.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/cases/report_block_unresolved_conflict.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/cases/story_card_pass.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/cases/story_card_block_missing_unreviewed_flag.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/cases/tool_result_pass.json`
+- `superinterviewer/skills/fixtures/reviewer_requirements/cases/tool_result_block_missing_source_refs.json`
+- `tests/test_reviewer_requirement.py`

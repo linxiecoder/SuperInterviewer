@@ -1,6 +1,10 @@
+---
+baseline_commit: ff2c55043a22ccad9d5dafa7212243cb8c28e65c
+---
+
 # Story 0-6: SkillContract 结构定义
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -29,31 +33,31 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks
 
-- [ ] Task 1：抽取并冻结结构框架定义（AC #1-#7）
-  - [ ] 1.1 从 `contraction.md` 4.1 节抽取 `SkillContract` 顶层字段表
-  - [ ] 1.2 从 `contraction.md` 4.2 节抽取 `SkillInputSchema`/`SkillOutputSchema` 语义骨架要求
-  - [ ] 1.3 从 `contraction.md` 4.3 节抽取 `ReviewerRequirement` 语义骨架（7 类 output_type 的 reviewer 要求表）
-  - [ ] 1.4 从 `mvp_execution_design.md` 1.3 节 + `contraction.md` 3.2 节抽取 `ToolPolicy` 语义骨架
-  - [ ] 1.5 从 `contraction.md` 4.4 节抽取 `PrivacyPolicy` 语义骨架
-  - [ ] 1.6 从 `contraction.md` 4.5 节抽取 `SourceRefPolicy` 语义骨架
-- [ ] Task 2：编写 `contracts/skill_contract.schema.json`（AC #1-#7）
-  - [ ] 2.1 定义顶层 `SkillContract` 结构
-  - [ ] 2.2 定义 `SkillInputSchema`/`SkillOutputSchema` 占位子结构（可扩展，非内容填充）
-  - [ ] 2.3 定义 `ReviewerRequirement` 子结构
-  - [ ] 2.4 定义 `ToolPolicy` 子结构
-  - [ ] 2.5 定义 `PrivacyPolicy` 子结构
-  - [ ] 2.6 定义 `SourceRefPolicy` 子结构
-- [ ] Task 3：编写 7 个内置 Skill 的结构骨架 fixture（AC #8-#9）
-  - [ ] 3.1 `coverage_plan_v1`（PlannerAgent）骨架
-  - [ ] 3.2 `question_generation_v1`（WriterAgent）骨架
-  - [ ] 3.3 `backend_feedback_v1`（EvaluatorAgent）骨架
-  - [ ] 3.4 `fact_conflict_v1`（ConflictAgent）骨架
-  - [ ] 3.5 `report_generation_v1`（ReportAgent）骨架
-  - [ ] 3.6 `story_card_v1`（StoryAgent）骨架
-  - [ ] 3.7 `review_contract_v1`（ReviewerAgent / POLICY_LAYER）骨架
-  - [ ] 3.8 失败 fixture A/B
-- [ ] Task 4：编写/复用最小校验入口（AC #10）
-- [ ] Task 5：自检控制边界（AC #11）
+- [x] Task 1：抽取并冻结结构框架定义（AC #1-#7）
+  - [x] 1.1 从 `contraction.md` 4.1 节抽取 `SkillContract` 顶层字段表
+  - [x] 1.2 从 `contraction.md` 4.2 节抽取 `SkillInputSchema`/`SkillOutputSchema` 语义骨架要求
+  - [x] 1.3 从 `contraction.md` 4.3 节抽取 `ReviewerRequirement` 语义骨架（7 类 output_type 的 reviewer 要求表）
+  - [x] 1.4 从 `mvp_execution_design.md` 1.3 节 + `contraction.md` 3.2 节抽取 `ToolPolicy` 语义骨架
+  - [x] 1.5 从 `contraction.md` 4.4 节抽取 `PrivacyPolicy` 语义骨架
+  - [x] 1.6 从 `contraction.md` 4.5 节抽取 `SourceRefPolicy` 语义骨架
+- [x] Task 2：编写 `contracts/skill_contract.schema.json`（AC #1-#7）
+  - [x] 2.1 定义顶层 `SkillContract` 结构
+  - [x] 2.2 定义 `SkillInputSchema`/`SkillOutputSchema` 占位子结构（可扩展，非内容填充）
+  - [x] 2.3 定义 `ReviewerRequirement` 子结构
+  - [x] 2.4 定义 `ToolPolicy` 子结构
+  - [x] 2.5 定义 `PrivacyPolicy` 子结构
+  - [x] 2.6 定义 `SourceRefPolicy` 子结构
+- [x] Task 3：编写 7 个内置 Skill 的结构骨架 fixture（AC #8-#9）
+  - [x] 3.1 `coverage_plan_v1`（PlannerAgent）骨架
+  - [x] 3.2 `question_generation_v1`（WriterAgent）骨架
+  - [x] 3.3 `backend_feedback_v1`（EvaluatorAgent）骨架
+  - [x] 3.4 `fact_conflict_v1`（ConflictAgent）骨架
+  - [x] 3.5 `report_generation_v1`（ReportAgent）骨架
+  - [x] 3.6 `story_card_v1`（StoryAgent）骨架
+  - [x] 3.7 `review_contract_v1`（ReviewerAgent / POLICY_LAYER）骨架
+  - [x] 3.8 失败 fixture A/B
+- [x] Task 4：编写/复用最小校验入口（AC #10）
+- [x] Task 5：自检控制边界（AC #11）
 
 ## Dev Notes（开发说明）
 
@@ -146,20 +150,63 @@ Status: ready-for-dev
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/execution_graph.md#L0 — Contract Bootstrap Layer, 第9-21行]
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/execution_graph.md#MOCK STRATEGY MAP, 第186-197行]
 
+## Change Log
+
+- 2026-07-03 00:58：实现 0-6 SkillContract schema、7 个内置 SkillContract 骨架 fixture、2 个失败 fixture、最小标准库校验入口和 unittest 覆盖，并将 Story 状态推进到 `review`。
+- 2026-07-03 01:29：状态登记：复审 PASS、Done Eligibility YES，Story / sprint-status / story-index 同步登记为 `done`；未修改产品代码或测试。
+
 ## Dev Agent Record（开发代理记录）
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
 
 ### Debug Log References
 
-待实现时填写
+- 预检报告 `_bmad-output/implementation-artifacts/audits/preflight/0-6-skill-contract-schema-preflight-20260703-0039.md` Verdict 为 `GO`。
+- 再次核对 0-1 到 0-5 Story 状态均为 `done`，且其 File List 中声明的 schema、fixture 与测试产物均存在；0-7 为目标 Story 明确声明的非阻塞引用。
+- `python -B -m unittest tests.test_skill_contract`：红阶段先因 `skill_contract.schema.json` 缺失失败；实现后 3 个测试通过。
+- `python -B -m unittest tests.test_skill_contract_fixtures`：红阶段先因 `fixtures/skill_contract` 缺失失败；实现后 2 个测试通过。
+- `python -B -m unittest tests.test_skill_contract_validation`：红阶段先因 `validate.py` 未输出 `skill_contract/*` 结果失败；实现后 1 个测试通过。
+- `python -B -m unittest tests.test_skill_contract tests.test_skill_contract_fixtures tests.test_skill_contract_validation tests.test_tool_contract`：13 个测试通过。
+- `python -B -m unittest discover`：完整标准库 unittest 发现路径执行，44 个测试通过。
+- `python -B superinterviewer\contracts\validate.py`：真实校验入口输出 `ok: true`，7 个 SkillContract 成功 fixture 均 accepted，2 个失败 fixture 均 rejected。
+- `python -B -c "import json, pathlib; ..."`：`skill_contract.schema.json` 与 `fixtures/skill_contract/*.json` 均可解析。
+- `python -B -m compileall superinterviewer tests -q`：Python 编译通过。
+- LSP diagnostics（语言服务器诊断）on `superinterviewer/contracts/validate.py`、`superinterviewer/contracts/skill_contract_validate.py`、`tests/test_skill_contract.py`、`tests/test_skill_contract_fixtures.py`、`tests/test_skill_contract_validation.py`：No diagnostics found。
+- `rg -n "Any|type: ignore|pyright: ignore|except Exception|except BaseException|import asyncio|pandas|cast\(" ...`：无命中。
+- pure LOC 自检：`superinterviewer/contracts/validate.py` 为 246，`superinterviewer/contracts/skill_contract_validate.py` 为 119，3 个新增测试文件分别为 146 / 65 / 32；均未超过 250 行上限，`validate.py` 处于 warning band。
+- `git diff --check`：通过；仅输出既有 LF/CRLF 工作树提示。
+- 控制边界自检：`git status --short -- superinterviewer\runtime superinterviewer\tools superinterviewer\storage superinterviewer\skills superinterviewer\agents runtime tools storage skills agents` 无输出；仓库根目录 `contracts/` 不存在。
 
 ### Completion Notes List
 
-待实现时填写
+- 已新增 `SkillContract` schema（结构定义），覆盖顶层字段、`skill_id` 内置枚举、`version="skill_contract.v1"`、`SkillInputSchema`、`SkillOutputSchema`、`ReviewerRequirement`、`ToolPolicy`、`PrivacyPolicy` 与 `SourceRefPolicy` 骨架。
+- 已用占位骨架声明 `prompt_template` 与 `output_schema.content_schema`，未填充任何真实 Skill prompt template（提示模板）或 output payload（输出载荷）内容。
+- 已新增 7 个内置 SkillContract fixture，覆盖 `coverage_plan_v1`、`question_generation_v1`、`backend_feedback_v1`、`fact_conflict_v1`、`report_generation_v1`、`story_card_v1`、`review_contract_v1`。
+- 已新增 2 个失败 fixture，覆盖缺少 `reviewer_requirement` 与未知 `skill_id` 两条失败路径。
+- 已复用并扩展 `superinterviewer/contracts/validate.py` 入口；新增 `skill_contract_validate.py` 承载 SkillContract 专用校验，避免继续扩大已有入口文件。
+- 已确认本 Story 未实现 SkillLoader、ToolPolicyEngine、ReviewerAgent、Runtime 流程决策、事件写入、状态写入或 Memory 读动作。
+- 0-7 尚未完成，因此 `review_contract_v1` 的 `review_result` 仍保持占位骨架；未重新定义第四态或真实 ReviewResult payload。
+- `validate.py` 当前为 246 pure LOC，处于 warning band；后续若继续增加契约类型，应先拆分 Tool 校验逻辑。
+- 状态登记已完成：复审 PASS 且 Done Eligibility YES；唯一 P2（`story-index.md` 状态快照滞后）已在本次登记中同步当前 Story 状态为 `done`。
 
 ### File List
 
-待实现时填写
+- `_bmad-output/implementation-artifacts/stories/0-6-skill-contract-schema.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `superinterviewer/contracts/skill_contract.schema.json`
+- `superinterviewer/contracts/skill_contract_validate.py`
+- `superinterviewer/contracts/validate.py`
+- `superinterviewer/contracts/fixtures/skill_contract/coverage_plan_v1.json`
+- `superinterviewer/contracts/fixtures/skill_contract/question_generation_v1.json`
+- `superinterviewer/contracts/fixtures/skill_contract/backend_feedback_v1.json`
+- `superinterviewer/contracts/fixtures/skill_contract/fact_conflict_v1.json`
+- `superinterviewer/contracts/fixtures/skill_contract/report_generation_v1.json`
+- `superinterviewer/contracts/fixtures/skill_contract/story_card_v1.json`
+- `superinterviewer/contracts/fixtures/skill_contract/review_contract_v1.json`
+- `superinterviewer/contracts/fixtures/skill_contract/_invalid_missing_reviewer_requirement.json`
+- `superinterviewer/contracts/fixtures/skill_contract/_invalid_unknown_skill_id.json`
+- `tests/test_skill_contract.py`
+- `tests/test_skill_contract_fixtures.py`
+- `tests/test_skill_contract_validation.py`
