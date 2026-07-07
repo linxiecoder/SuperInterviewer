@@ -1,0 +1,66 @@
+{
+  "server": {
+    "server_id": "local-fixture",
+    "is_remote": false,
+    "enabled": true
+  },
+  "capabilities": [
+    {
+      "kind": "tool",
+      "name": "mcp_read_session_notes",
+      "version": "v1",
+      "input_schema": {
+        "type": "object"
+      },
+      "output_schema": {
+        "$ref": "tool.schema.json#/$defs/ToolResult"
+      },
+      "operation": "read",
+      "privacy_class": "private",
+      "source_refs_required": true,
+      "allowed_scopes": [
+        "current_session"
+      ],
+      "data_boundary": "local",
+      "write_capability": false
+    },
+    {
+      "kind": "resource",
+      "name": "mcp_session_resource",
+      "version": "v1",
+      "input_schema": {
+        "type": "object"
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "operation": "read",
+      "privacy_class": "private",
+      "source_refs_required": false,
+      "allowed_scopes": [
+        "current_session"
+      ],
+      "data_boundary": "local",
+      "write_capability": false
+    },
+    {
+      "kind": "prompt",
+      "name": "mcp_followup_prompt",
+      "version": "v1",
+      "input_schema": {
+        "type": "object"
+      },
+      "output_schema": {
+        "type": "object"
+      },
+      "operation": "read",
+      "privacy_class": "private",
+      "source_refs_required": false,
+      "allowed_scopes": [
+        "current_session"
+      ],
+      "data_boundary": "local",
+      "write_capability": false
+    }
+  ]
+}
