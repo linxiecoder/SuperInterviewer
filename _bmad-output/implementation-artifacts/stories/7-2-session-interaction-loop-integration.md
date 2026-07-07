@@ -4,7 +4,7 @@ baseline_commit: 8f507dfa7c3eb83ac564a6aa85c962942b0ba2ab
 
 # Story 7-2: Session Interaction Loop 最终集成（CLI 真实调用 SuperInterviewerRuntime.handle_raw_command，不再使用 fake Runtime）
 
-Status: review
+Status: done
 
 > **排期警示（必须在开发前确认）**：本 Story 是 `execution_graph.md` STORY EXECUTION ORDER 表中的 **Story 10："L6 session interaction loop integration"**，就绪条件为 **"Story 7 + Story 9 完成"**（对照本仓库编号：Story 7 = `1-5-runtime-full-closed-loop`，Story 9 = `7-1-cli-shell-fake-runtime`），被明确标注为 **final integration（最终集成）**，也是 Critical Path（关键路径）"Story 1 -> Story 2 -> Story 3 -> Story 5 -> Story 6 -> Story 7 -> Story 10"的终点。[Source: execution_graph.md#STORY EXECUTION ORDER, 213-215行][Source: execution_graph.md#Critical Path, 239行]
 >

@@ -21,7 +21,7 @@
 #
 # 命名规则：{epic_num}-{story_num}-{slug}，epic_num 对应 E-00 ~ E-07（去掉前缀 "E-"）。
 
-last_updated: "2026-07-07 00:34"
+last_updated: "2026-07-07 12:30"
 
 development_status:
   # ===== EPIC 0: Contract Bootstrap（契约引导层，CONTRACT_LAYER） =====
@@ -86,4 +86,4 @@ development_status:
   # ===== EPIC 7: CLI Interface Layer（命令行界面层，ORCHESTRATION 输入边界） =====
   epic-7: in-progress
   7-1-cli-shell-fake-runtime: done
-  7-2-session-interaction-loop-integration: review
+  7-2-session-interaction-loop-integration: done
