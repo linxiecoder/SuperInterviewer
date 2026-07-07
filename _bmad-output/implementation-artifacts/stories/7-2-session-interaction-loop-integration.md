@@ -1,6 +1,10 @@
+---
+baseline_commit: 8f507dfa7c3eb83ac564a6aa85c962942b0ba2ab
+---
+
 # Story 7-2: Session Interaction Loop 最终集成（CLI 真实调用 SuperInterviewerRuntime.handle_raw_command，不再使用 fake Runtime）
 
-Status: ready-for-dev
+Status: review
 
 > **排期警示（必须在开发前确认）**：本 Story 是 `execution_graph.md` STORY EXECUTION ORDER 表中的 **Story 10："L6 session interaction loop integration"**，就绪条件为 **"Story 7 + Story 9 完成"**（对照本仓库编号：Story 7 = `1-5-runtime-full-closed-loop`，Story 9 = `7-1-cli-shell-fake-runtime`），被明确标注为 **final integration（最终集成）**，也是 Critical Path（关键路径）"Story 1 -> Story 2 -> Story 3 -> Story 5 -> Story 6 -> Story 7 -> Story 10"的终点。[Source: execution_graph.md#STORY EXECUTION ORDER, 213-215行][Source: execution_graph.md#Critical Path, 239行]
 >
@@ -26,25 +30,25 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 0：前置确认（阻塞检查，不计入常规工作量，但必须执行）
-  - [ ] 0.1 确认 `sprint-status.yaml` 中 `1-5-runtime-full-closed-loop` 状态为 `done`；若非 `done`，记录当前实际状态到 Dev Agent Record，并只完成 Task 1（骨架搭建）后暂停，等待 1-5 完成
-  - [ ] 0.2 核对 `SuperInterviewerRuntime.handle_raw_command` 真实签名与 Story 1-5 文档中给出的签名是否一致；如有差异，以 1-5 实际落地代码为准调整本 Story 调用方式
-- [ ] Task 1：修改 `session_loop.py`，替换 Runtime 依赖（AC: 1, 2）
-  - [ ] 1.1 移除对 `fake_runtime.py` 的调用，改为 `import` 真实 `SuperInterviewerRuntime`
-  - [ ] 1.2 实现持续读取用户输入的真实交互循环（此前 7-1 只有驱动骨架，本 Story 补全为真正可持续运行的 REPL 式循环）
-  - [ ] 1.3 核对 parser/renderer 接口零改动兼容，记录任何必要的最小调整
-- [ ] Task 2：验证 FR-8 五种状态在真实闭环下的展示（AC: 3）
-  - [ ] 2.1 构造真实命令序列驱动到"无活跃模拟"状态并验证菜单
-  - [ ] 2.2 构造真实命令序列驱动到 `in_progress` 并验证菜单
-  - [ ] 2.3 构造真实命令序列驱动出 `blocking_issue=fact_conflict` 并验证菜单收窄
-  - [ ] 2.4 构造真实命令序列驱动到 `pending_report` 并验证菜单
-  - [ ] 2.5 构造真实命令序列驱动到 `completed` 并验证菜单
-- [ ] Task 3：验证 `/done`、多行回答、`/exit` 的真实行为边界（AC: 4, 5, 6）
-- [ ] Task 4：端到端真实闭环冒烟测试（AC: 7）
-- [ ] Task 5：控制边界回归检查（AC: 8, 9）
-  - [ ] 5.1 静态检查 `cli/` 目录下无任何对 `storage/` 的 import
-  - [ ] 5.2 确认 `fake_runtime.py` 未被删除且其原有单元测试仍可独立运行（不依赖真实 Runtime）
-- [ ] Task 6：编写/更新测试套件（AC: 全部）
+- [x] Task 0：前置确认（阻塞检查，不计入常规工作量，但必须执行）
+  - [x] 0.1 确认 `sprint-status.yaml` 中 `1-5-runtime-full-closed-loop` 状态为 `done`；若非 `done`，记录当前实际状态到 Dev Agent Record，并只完成 Task 1（骨架搭建）后暂停，等待 1-5 完成
+  - [x] 0.2 核对 `SuperInterviewerRuntime.handle_raw_command` 真实签名与 Story 1-5 文档中给出的签名是否一致；如有差异，以 1-5 实际落地代码为准调整本 Story 调用方式
+- [x] Task 1：修改 `session_loop.py`，替换 Runtime 依赖（AC: 1, 2）
+  - [x] 1.1 移除对 `fake_runtime.py` 的调用，改为 `import` 真实 `SuperInterviewerRuntime`
+  - [x] 1.2 实现持续读取用户输入的真实交互循环（此前 7-1 只有驱动骨架，本 Story 补全为真正可持续运行的 REPL 式循环）
+  - [x] 1.3 核对 parser/renderer 接口零改动兼容，记录任何必要的最小调整
+- [x] Task 2：验证 FR-8 五种状态在真实闭环下的展示（AC: 3）
+  - [x] 2.1 构造真实命令序列驱动到"无活跃模拟"状态并验证菜单
+  - [x] 2.2 构造真实命令序列驱动到 `in_progress` 并验证菜单
+  - [x] 2.3 构造真实命令序列驱动出 `blocking_issue=fact_conflict` 并验证菜单收窄
+  - [x] 2.4 构造真实命令序列驱动到 `pending_report` 并验证菜单
+  - [x] 2.5 构造真实命令序列驱动到 `completed` 并验证菜单
+- [x] Task 3：验证 `/done`、多行回答、`/exit` 的真实行为边界（AC: 4, 5, 6）
+- [x] Task 4：端到端真实闭环冒烟测试（AC: 7）
+- [x] Task 5：控制边界回归检查（AC: 8, 9）
+  - [x] 5.1 静态检查 `cli/` 目录下无任何对 `storage/` 的 import
+  - [x] 5.2 确认 `fake_runtime.py` 未被删除且其原有单元测试仍可独立运行（不依赖真实 Runtime）
+- [x] Task 6：编写/更新测试套件（AC: 全部）
 
 ## Dev Notes（开发说明）
 
@@ -164,16 +168,78 @@ superinterviewer/
 
 ### Agent Model Used
 
-待实现时填写
+Codex GPT-5
+
+### Conditional Preflight Triage（条件预检分流）
+
+- Preflight Verdict：`GO`
+- P0：无。
+- P1：无。
+- P2：无。
+- ProductDecision：无。
+- Story Issue IDs：`PHASE-ISSUE-001`。
+- Issue 分类：`PHASE-ISSUE-001` -> `DEFERRED_NON_BLOCKING`（`PROCESS-GATE-ALL`，仅约束后续 `review -> done` 状态登记，不阻塞本 Story dev/review；本次不直接修改 ledger）。
+- 上游 Runtime 缺口复核：此前记录的 `BLOCKED_UPSTREAM_RUNTIME_GAP` 已由 follow-up Story `1-5-runtime-gap-repair` 修复并登记为 `done`（code commit `c66903983c451262483097a1f57fb12c22f3141a`；status report `_bmad-output/implementation-artifacts/audits/status/1-5-runtime-gap-repair-done-registration-20260706-2017.md`）。本次恢复验证未发现新的 `BLOCKED_UPSTREAM_RUNTIME_GAP`。
 
 ### Debug Log References
 
-待实现时填写
+- 2026-07-06 16:04：按 `bmad-dev-story` Step 4 将 Story 与 `sprint-status.yaml` 从 `ready-for-dev` 推进到 `in-progress`，写入 `baseline_commit=8f507dfa7c3eb83ac564a6aa85c962942b0ba2ab`。
+- Conditional Preflight Triage：预检报告 `_bmad-output/implementation-artifacts/audits/preflight/7-2-session-interaction-loop-integration-preflight-20260706-1533.md` 的 `Verdict` 为 `GO`；P0/P1/P2/ProductDecision 均无。
+- Story Issue IDs：`PHASE-ISSUE-001`（`PROCESS-GATE-ALL`）。分类：`DEFERRED_NON_BLOCKING`，触发时机为后续 `done registration`，不阻塞本次 dev；建议台账状态本次保持 `OPEN`，后续 done-registration 需写明采用的 review/re-review 证据标准。
+- 前置核对：`sprint-status.yaml` 中 `1-5-runtime-full-closed-loop=done`、`7-1-cli-shell-fake-runtime=done`；前置产物 `superinterviewer/cli/parser.py`、`superinterviewer/cli/renderer.py`、`superinterviewer/cli/fake_runtime.py`、`superinterviewer/cli/session_loop.py`、`superinterviewer/runtime/runtime.py`、`superinterviewer/agents/fake_harness.py`、`tests/test_cli_shell_fake_runtime.py`、`tests/test_runtime_full_closed_loop.py`、两份 status report 均存在。
+- Task 0.2 核对：`SuperInterviewerRuntime.handle_raw_command(self, raw: RawCommand) -> CliViewModel` 为真实实例方法；本 Story 在 `session_loop.py` 中显式接收 `SuperInterviewerRuntime` 并调用 `runtime.handle_raw_command(raw_command)`，未构造或访问 Store。
+- 历史阻塞诊断：初次 7-2 开发时，只读探针显示 `menu_before_create.lifecycle_state=in_progress`、`submit_view.blocking_issue=None`、`event_types=['session_created', 'answer_submitted', 'feedback_generated', 'conflict_resolved']`，因此分类为 `BLOCKED_UPSTREAM_RUNTIME_GAP`，未推进 `review`。
+- 上游修复复核：`sprint-status.yaml` 已显示 `1-5-runtime-gap-repair: done`；其 Story/status/review 产物确认补齐 `conflict_detected` 编排和无活跃只读视图，允许 7-2 恢复 Task 2-6。
+- Red：`python -B -m unittest tests.test_session_interaction_loop_integration -v` 首次新增 7-2 状态矩阵测试失败，原因是真实 Runtime 的 `allowed_actions.label` 是机器名（如 `answer`、`view_history`），renderer 优先展示机器名，FR-8 中文菜单未满足；这是 7-2 允许的 renderer 最小兼容调整，不是 Runtime 缺口。
+- Green：`python -B -m unittest tests.test_session_interaction_loop_integration -v` 9/9 OK。
+- 7-1 回归：`python -B -m unittest tests.test_cli_shell_fake_runtime -v` 14/14 OK。
+- Focused regression：`python -B -m unittest tests.test_runtime_gap_repair tests.test_runtime_full_closed_loop tests.test_runtime_real_eventstore tests.test_session_interaction_loop_integration tests.test_event_store_replay_rebuild tests.test_state_guard tests.test_cli_shell_fake_runtime -q` 57/57 OK。
+- Full regression：`python -B -m unittest discover -s tests -p "test_*.py" -q` 224/224 OK。
+- Contract validation：`python -B -m superinterviewer.contracts.validate` 返回 `ok=true`。
+- Static/no-excuse：`python C:\Users\Administrator\.codex\plugins\cache\sisyphuslabs\omo\4.12.1\skills\programming\scripts\python\check-no-excuse-rules.py superinterviewer\cli\session_loop.py superinterviewer\cli\renderer.py tests\test_session_interaction_loop_integration.py tests\test_cli_shell_fake_runtime.py` 返回 `no violations in 4 file(s)`。
+- Compile：`python -B -m py_compile superinterviewer\cli\session_loop.py superinterviewer\cli\renderer.py tests\test_session_interaction_loop_integration.py tests\test_cli_shell_fake_runtime.py` OK。
+- Boundary scan：`rg -n "superinterviewer\.storage|MemoryReadAdapter|WorkspaceStore|append_event|rebuild_state|StateGuard" superinterviewer\cli` 无匹配。
+- Diff check：`git diff --check` 仅输出 Windows LF/CRLF 提示，无 whitespace error。
+
+### Issue Handling Summary
+
+- `PHASE-ISSUE-001`：`DEFERRED` 到本 Story 后续 `review -> done` 状态登记；done-registration 时必须引用 review/re-review 的 `PASS`、`Done Eligibility=YES`、`Allowed Status Transition=review -> done` 证据标准。
+- 历史 `BLOCKED_UPSTREAM_RUNTIME_GAP`：已由 `1-5-runtime-gap-repair` 在 Runtime 层修复；7-2 本次只做 CLI 接线、renderer 展示兼容和真实链路验证，未修改 `superinterviewer/runtime/runtime.py`，未用 CLI workaround 伪造 `fact_conflict`、`pending_report` 或 `completed`。
+- `NF-1` / `SCOPE_VIOLATION_RUNTIME_MODIFICATION`：最新 7-2 re-review（用户提供）指出 P2 修复后的 `runtime.py` / `runtime_support.py` 逻辑正确但不属于 7-2。已按“路径 1：归属剥离”转入 `1-5-menu-actions-repair`；7-2 不声明拥有这两个 Runtime 文件，不把 Runtime 修复混入 7-2 code commit。
+
+### Ownership Split Follow-up
+
+- 归属修复报告：`_bmad-output/implementation-artifacts/audits/fixes/7-2-nf-1-ownership-split-20260706-2248.md`。
+- Runtime follow-up：`_bmad-output/implementation-artifacts/stories/1-5-menu-actions-repair.md`，Status：`review`。
+- 7-2 保留范围：CLI/session loop 接线、`ParseError` 后继续循环、真实 Runtime 集成测试。
+- 7-2 排除范围：`superinterviewer/runtime/runtime.py`、`superinterviewer/runtime/runtime_support.py`。
+- `PHASE-ISSUE-001` 保持 `OPEN`；本次不执行 `review -> done` 登记。
 
 ### Completion Notes List
 
-待实现时填写
+- Result：`READY_FOR_REVIEW`。
+- `session_loop.py` 不再默认调用 `fake_runtime.py`，通过真实 `SuperInterviewerRuntime.handle_raw_command` 渲染单步命令，并提供持续读取直到 `/exit` 的 loop。
+- parser 对外接口未修改；renderer 对外接口未修改，仅在真实 Runtime 返回机器名 action label 时回退到 7-1 已验证的中文展示 label，保持 FR-8 菜单文案。
+- `fake_runtime.py` 未删除，7-1 的 fake Runtime 单元测试仍独立通过。
+- 已通过真实命令序列验证五种 `/menu` 状态：无活跃模拟、`in_progress`、`blocking_issue=fact_conflict`、`pending_report`、`completed`。
+- 已验证 `/done` 只提交结束意图，进入 `pending_report` 由 Runtime/StateGuard 决定；多行回答真实提交 `answer_submitted -> feedback_generated`；`/exit` 前后事件与状态快照不变。
+- 已验证真实端到端闭环：创建会话 -> 多行回答 -> `conflict_detected` -> 处理冲突 -> `/done` -> 报告生成 -> `completed`。
+- CLI 代码边界保持：`parser.py`/`renderer.py`/`session_loop.py` 未直接 import Store/Memory/StateGuard，未调用 `append_event`/`rebuild_state`。
+
+### Suggested Ledger Status Changes
+
+- `PHASE-ISSUE-001`（PROCESS-GATE-ALL）：建议保持 `OPEN`；本 Story dev/review 阶段建议状态为 `DEFERRED`，后续 `review -> done` 登记时引用本 Story code-review/re-review 的 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done` 证据标准。
 
 ### File List
 
-待实现时填写
+- `_bmad-output/implementation-artifacts/stories/7-2-session-interaction-loop-integration.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `superinterviewer/cli/session_loop.py`
+- `superinterviewer/cli/renderer.py`
+- `tests/test_cli_shell_fake_runtime.py`
+- `tests/test_session_interaction_loop_integration.py`
+
+### Change Log
+
+- 2026-07-06：按 NF-1 / `SCOPE_VIOLATION_RUNTIME_MODIFICATION` 执行归属剥离；Runtime `/menu allowed_actions` 修复转入 `1-5-menu-actions-repair` follow-up，7-2 保持 `review`，未执行 `review -> done` 登记。
+- 2026-07-06：恢复 7-2 blocked Story，基于 `1-5-runtime-gap-repair` 上游修复补齐真实 Runtime 集成测试；修正 renderer 对真实 Runtime 机器名 action label 的中文展示 fallback；全量测试 224/224 OK；Story/sprint 状态推进到 `review`。

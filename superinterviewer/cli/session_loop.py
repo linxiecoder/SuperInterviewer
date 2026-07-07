@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TextIO
 
-from superinterviewer.cli.parser import parse_raw_command
+from superinterviewer.cli.parser import ParseError, parse_raw_command
 from superinterviewer.cli.renderer import render_menu
 from superinterviewer.runtime.runtime import SuperInterviewerRuntime
 
@@ -17,7 +17,10 @@ def run_session_loop(runtime: SuperInterviewerRuntime, *, input_stream: TextIO, 
     """Read commands until /exit and render each real runtime response."""
     for raw_line in input_stream:
         raw_text = raw_line.rstrip("\n")
-        output_stream.write(run_cli_step(raw_text, runtime=runtime))
+        try:
+            output_stream.write(run_cli_step(raw_text, runtime=runtime))
+        except ParseError as error:
+            output_stream.write(f"输入无法识别: {error}")
         output_stream.write("\n")
         if raw_text.strip().lower() == "/exit":
             return

@@ -7,7 +7,10 @@ from pathlib import Path
 from typing import Final
 
 from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+from superinterviewer.cli.parser import parse_raw_command
+from superinterviewer.cli.renderer import render_menu
 from superinterviewer.cli.session_loop import run_cli_step, run_session_loop
+from superinterviewer.runtime.commit import JsonValue
 from superinterviewer.runtime.dependencies import AgentHarness, RuntimeDependencies
 from superinterviewer.runtime.runtime import SuperInterviewerRuntime
 from superinterviewer.runtime.validation_gate import RuntimeValidationGate
@@ -26,6 +29,10 @@ CLI_FILES: Final = (
 )
 START_COMMAND: Final = "resume_001 job_001 backend"
 MULTILINE_ANSWER: Final = "first line\nsecond line"
+IN_PROGRESS_MENU_ACTIONS: Final = ("answer", "follow_up", "repeat_answer", "select_coverage", "end_session", "exit")
+PENDING_REPORT_MENU_ACTIONS: Final = ("view_history", "generate_report", "exit")
+COMPLETED_MENU_ACTIONS: Final = ("view_report", "deposit_story", "view_story_library", "exit")
+CONFLICT_MENU_ACTIONS: Final = ("handle_conflict", "view_evidence", "end_session")
 
 
 def _runtime_with_harness(workspace_root: Path, harness: AgentHarness, *, no_active_memory: bool = False) -> SuperInterviewerRuntime:
@@ -45,6 +52,25 @@ def _runtime_with_harness(workspace_root: Path, harness: AgentHarness, *, no_act
 
 def _event_types(workspace_root: Path) -> list[str]:
     return [event["event_type"] for event in read_events_for_session(workspace_root, SESSION_ID)]
+
+
+def _menu_view(runtime: SuperInterviewerRuntime) -> dict[str, JsonValue]:
+    return runtime.handle_raw_command(parse_raw_command("/menu"))
+
+
+def _action_names(view: dict[str, JsonValue]) -> tuple[str, ...]:
+    actions = view.get("allowed_actions")
+    if not isinstance(actions, list):
+        raise AssertionError("allowed_actions must be a list")
+    names: list[str] = []
+    for action in actions:
+        if not isinstance(action, dict):
+            raise AssertionError("allowed_actions entries must be objects")
+        action_name = action.get("action")
+        if not isinstance(action_name, str):
+            raise AssertionError("allowed_actions.action must be a string")
+        names.append(action_name)
+    return tuple(names)
 
 
 class SessionInteractionLoopIntegrationTests(unittest.TestCase):
@@ -79,6 +105,23 @@ class SessionInteractionLoopIntegrationTests(unittest.TestCase):
             events = read_events_for_session(workspace, SESSION_ID)
             self.assertEqual(["session_created"], [event["event_type"] for event in events])
 
+    def test_session_loop_continues_after_parse_error(self) -> None:
+        # Given
+        with tempfile.TemporaryDirectory() as tmpdir:
+            workspace = Path(tmpdir)
+            runtime = runtime_for(workspace)
+            inputs = StringIO("???\nresume_001 job_001 backend\n/exit\n")
+            outputs = StringIO()
+
+            # When
+            run_session_loop(runtime, input_stream=inputs, output_stream=outputs)
+
+            # Then
+            rendered = outputs.getvalue()
+            self.assertIn("输入无法识别: unsupported CLI input: ???", rendered)
+            self.assertEqual(2, rendered.count("SuperInterviewer CLI"))
+            self.assertEqual(["session_created"], _event_types(workspace))
+
     def test_session_loop_calls_real_runtime_without_store_access(self) -> None:
         # Given / When
         source = SESSION_LOOP.read_text(encoding="utf-8")
@@ -106,7 +149,9 @@ class SessionInteractionLoopIntegrationTests(unittest.TestCase):
         # Given / When / Then: no active session
         with tempfile.TemporaryDirectory() as tmpdir:
             runtime = _runtime_with_harness(Path(tmpdir), NoConflictHarness(), no_active_memory=True)
-            rendered = run_cli_step("/menu", runtime=runtime)
+            view = _menu_view(runtime)
+            rendered = render_menu(view)
+            self.assertEqual(("view_history", "view_story_library", "exit"), _action_names(view))
             self.assertIn("开始新模拟", rendered)
             self.assertIn("继续进行中的历史模拟", rendered)
             self.assertIn("查看故事库", rendered)
@@ -117,19 +162,25 @@ class SessionInteractionLoopIntegrationTests(unittest.TestCase):
             workspace = Path(tmpdir)
             runtime = _runtime_with_harness(workspace, NoConflictHarness())
             run_cli_step(START_COMMAND, runtime=runtime)
-            in_progress = run_cli_step("/menu", runtime=runtime)
+            view = _menu_view(runtime)
+            in_progress = render_menu(view)
+            self.assertEqual(IN_PROGRESS_MENU_ACTIONS, _action_names(view))
             self.assertIn("回答当前问题", in_progress)
             self.assertIn("结束模拟", in_progress)
             self.assertNotIn("生成报告", in_progress)
 
             run_cli_step("/done", runtime=runtime)
-            pending_report = run_cli_step("/menu", runtime=runtime)
+            view = _menu_view(runtime)
+            pending_report = render_menu(view)
+            self.assertEqual(PENDING_REPORT_MENU_ACTIONS, _action_names(view))
             self.assertIn("生成报告", pending_report)
             self.assertIn("查看历史", pending_report)
             self.assertNotIn("回答当前问题", pending_report)
 
             run_cli_step("generate report", runtime=runtime)
-            completed = run_cli_step("/menu", runtime=runtime)
+            view = _menu_view(runtime)
+            completed = render_menu(view)
+            self.assertEqual(COMPLETED_MENU_ACTIONS, _action_names(view))
             self.assertIn("查看报告", completed)
             self.assertIn("沉淀故事", completed)
             self.assertIn("故事沉淀候选", completed)
@@ -141,7 +192,9 @@ class SessionInteractionLoopIntegrationTests(unittest.TestCase):
             runtime = _runtime_with_harness(workspace, ExplicitConflictHarness())
             run_cli_step(START_COMMAND, runtime=runtime)
             run_cli_step(MULTILINE_ANSWER, runtime=runtime, submit_answer=True)
-            conflict_menu = run_cli_step("/menu", runtime=runtime)
+            view = _menu_view(runtime)
+            conflict_menu = render_menu(view)
+            self.assertEqual(CONFLICT_MENU_ACTIONS, _action_names(view))
             self.assertIn("处理冲突", conflict_menu)
             self.assertIn("查看证据", conflict_menu)
             self.assertIn("结束模拟", conflict_menu)
