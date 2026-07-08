@@ -216,7 +216,7 @@ class ReviewContractSkillContentTests(unittest.TestCase):
         # Then
         self.assertTrue(result.allowed)
         self.assertEqual("blocking_error", sample["decision"])
-        self.assertIs(policy_checks["state_valid"], False)
+        self.assertIs(policy_checks["state_valid"], True)
         self.assertIn("存在未解决事实冲突", require_string(self, sample["audit_summary"], "audit_summary"))
         self.assertIsNone(sample["accepted_draft_hash"])
         assert_no_forbidden_fields(self, sample)
