@@ -1,0 +1,188 @@
+{
+  "schema_version": "agent_draft.v1",
+  "draft_id": "draft_report_0001",
+  "task_id": "task_report_0001",
+  "session_id": "sess_report_0001",
+  "agent_id": "ReportAgent",
+  "skill_id": "report_generation_v1",
+  "output_type": "report",
+  "content": {
+    "report_id": "report_0001",
+    "path": "report.md",
+    "summary": {
+      "overall_score": 3.6,
+      "coverage_summary": "本次完成 4 道题点评，覆盖缓存一致性、高并发削峰、数据库拆分 3 个考点。",
+      "weak_points": [
+        "上线验证和监控告警证据不足",
+        "容量估算表达偏泛"
+      ],
+      "recommended_practice_directions": [
+        "补充压测指标、监控告警和回滚预案的表达",
+        "练习用量化数据说明缓存与数据库一致性方案"
+      ],
+      "next_session_suggestions": [
+        "下次模拟增加故障排查题和稳定性复盘题"
+      ]
+    },
+    "sample_limitations": {
+      "insufficient": false,
+      "reason": "已完成 4 道题目点评，覆盖 3 个考点，样本充足。",
+      "completed_feedback_count": 4,
+      "covered_knowledge_points_count": 3
+    },
+    "per_question_details": [
+      {
+        "question_id": "q_report_001",
+        "coverage_id": "cov_cache_consistency",
+        "question_text": "请描述一次你处理缓存与数据库数据不一致问题的具体方案。",
+        "answer_summary": "候选人说明了双删策略、消息补偿和人工核对入口，但延迟时间依据不够量化。",
+        "score": 3.5,
+        "evidence_points": [
+          "能描述先更新数据库再删除缓存的基本流程",
+          "能说明消息补偿用于兜底",
+          "未给出延迟删除时间的监控依据"
+        ],
+        "improvement": "建议补充主从延迟、缓存过期时间和失败重试次数的量化依据。",
+        "source_refs": [
+          {
+            "source_type": "question",
+            "source_id": "q_report_001",
+            "summary": "缓存一致性题目"
+          },
+          {
+            "source_type": "feedback",
+            "source_id": "fb_report_001",
+            "summary": "缓存一致性点评记录"
+          }
+        ]
+      },
+      {
+        "question_id": "q_report_002",
+        "coverage_id": "cov_traffic_peak",
+        "question_text": "秒杀流量突然升高时，你会如何保护下游服务？",
+        "answer_summary": "候选人提到限流、队列削峰和库存预扣，但没有说明降级开关的触发条件。",
+        "score": 3.8,
+        "evidence_points": [
+          "能区分入口限流与下游保护",
+          "能描述队列削峰的异步处理方式",
+          "降级策略缺少阈值"
+        ],
+        "improvement": "建议用 QPS、队列积压和错误率阈值说明降级策略。",
+        "source_refs": [
+          {
+            "source_type": "question",
+            "source_id": "q_report_002",
+            "summary": "高并发削峰题目"
+          },
+          {
+            "source_type": "feedback",
+            "source_id": "fb_report_002",
+            "summary": "高并发削峰点评记录"
+          }
+        ]
+      },
+      {
+        "question_id": "q_report_003",
+        "coverage_id": "cov_database_sharding",
+        "question_text": "订单量增长后，你如何设计分库分表方案？",
+        "answer_summary": "候选人说明了按用户 ID 分片、全局 ID 和跨分片查询限制。",
+        "score": 3.6,
+        "evidence_points": [
+          "分片键选择有业务理由",
+          "能识别跨分片查询成本",
+          "迁移方案还缺少灰度步骤"
+        ],
+        "improvement": "建议补充分片迁移的双写、校验和回滚策略。",
+        "source_refs": [
+          {
+            "source_type": "question",
+            "source_id": "q_report_003",
+            "summary": "数据库拆分题目"
+          },
+          {
+            "source_type": "feedback",
+            "source_id": "fb_report_003",
+            "summary": "数据库拆分点评记录"
+          }
+        ]
+      },
+      {
+        "question_id": "q_report_004",
+        "coverage_id": "cov_traffic_peak",
+        "question_text": "如何验证一次限流策略上线后没有误伤正常用户？",
+        "answer_summary": "候选人提到灰度发布、指标看板和客服反馈，但验证闭环不够完整。",
+        "score": 3.4,
+        "evidence_points": [
+          "能说明灰度发布步骤",
+          "能关注错误率和转化率",
+          "缺少回滚演练证据"
+        ],
+        "improvement": "建议补充误杀率、白名单抽样和回滚演练记录。",
+        "source_refs": [
+          {
+            "source_type": "question",
+            "source_id": "q_report_004",
+            "summary": "限流验证题目"
+          },
+          {
+            "source_type": "feedback",
+            "source_id": "fb_report_004",
+            "summary": "限流验证点评记录"
+          }
+        ]
+      }
+    ],
+    "conflict_records": [
+      {
+        "conflict_id": "conf_report_001",
+        "description": "候选人对订单系统是否使用 Redis Stream 的描述前后不一致。",
+        "resolution_status": "resolved",
+        "resolution_summary": "用户确认以本次回答为准，历史简历片段仅作为旧版本背景。",
+        "source_refs": [
+          {
+            "source_type": "conflict",
+            "source_id": "conf_report_001",
+            "summary": "事实冲突处理记录"
+          }
+        ]
+      }
+    ],
+    "story_candidates": [
+      {
+        "candidate_id": "story_candidate_001",
+        "project_hint": "订单系统缓存一致性优化项目，可沉淀为 STAR 故事候选。",
+        "source_refs": [
+          {
+            "source_type": "answer",
+            "source_id": "ans_report_001",
+            "summary": "候选人描述的缓存一致性项目经历"
+          }
+        ]
+      }
+    ],
+    "warnings": [],
+    "source_refs": [
+      {
+        "source_type": "session",
+        "source_id": "sess_report_0001",
+        "summary": "本次模拟面试会话整体记录"
+      },
+      {
+        "source_type": "feedback",
+        "source_id": "fb_report_001",
+        "summary": "已完成点评记录集合"
+      }
+    ]
+  },
+  "source_refs": [
+    {
+      "source_type": "session",
+      "source_id": "sess_report_0001",
+      "summary": "本次模拟面试会话整体记录"
+    }
+  ],
+  "confidence": "medium",
+  "warnings": [],
+  "audit_summary": "样本充足：4 道题、3 个考点；冲突已解决；报告草稿具备来源追溯。",
+  "created_at": "2026-07-08T10:30:00Z"
+}

@@ -1,0 +1,347 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superinterviewer.local/skills/report_generation_v1/output_schema.json",
+  "title": "report_generation_v1 AgentDraft.content schema",
+  "description": "ReportAgent report draft output. Runtime maps reviewed content to report_generated event payload fields and owns all lifecycle state effects.",
+  "x-runtime_mapping": {
+    "report_id": "content.report_id -> report_generated.payload.report_id",
+    "path": "content.path -> report_generated.payload.path",
+    "sample_limitations": "content.sample_limitations -> report_generated.payload.sample_limitations",
+    "draft_content": "content -> AgentDraft.content with output_type=report",
+    "runtime_state_effect": "Runtime owns final report lifecycle side effects after reviewed report event"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "report_id",
+    "path",
+    "summary",
+    "sample_limitations",
+    "per_question_details",
+    "conflict_records",
+    "story_candidates",
+    "warnings",
+    "source_refs"
+  ],
+  "properties": {
+    "report_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "path": {
+      "type": "string",
+      "enum": [
+        "report.md"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "overall_score",
+        "coverage_summary",
+        "weak_points",
+        "recommended_practice_directions",
+        "next_session_suggestions"
+      ],
+      "properties": {
+        "overall_score": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "coverage_summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weak_points": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "recommended_practice_directions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "next_session_suggestions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "sample_limitations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "insufficient",
+        "reason",
+        "completed_feedback_count",
+        "covered_knowledge_points_count"
+      ],
+      "properties": {
+        "insufficient": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "completed_feedback_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "covered_knowledge_points_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "per_question_details": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question_id",
+          "coverage_id",
+          "question_text",
+          "answer_summary",
+          "score",
+          "evidence_points",
+          "improvement",
+          "source_refs"
+        ],
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "coverage_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "question_text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "answer_summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "score": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "evidence_points": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "improvement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source_type",
+                "source_id",
+                "summary"
+              ],
+              "properties": {
+                "source_type": {
+                  "type": "string",
+                  "enum": [
+                    "question",
+                    "answer",
+                    "feedback",
+                    "session"
+                  ]
+                },
+                "source_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "summary": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "conflict_records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "conflict_id",
+          "description",
+          "resolution_status",
+          "resolution_summary",
+          "source_refs"
+        ],
+        "properties": {
+          "conflict_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "resolution_status": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "unresolved"
+            ]
+          },
+          "resolution_summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source_type",
+                "source_id",
+                "summary"
+              ],
+              "properties": {
+                "source_type": {
+                  "type": "string",
+                  "enum": [
+                    "conflict",
+                    "session",
+                    "answer",
+                    "resume"
+                  ]
+                },
+                "source_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "summary": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "story_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "candidate_id",
+          "project_hint",
+          "source_refs"
+        ],
+        "properties": {
+          "candidate_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "project_hint": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source_type",
+                "source_id",
+                "summary"
+              ],
+              "properties": {
+                "source_type": {
+                  "type": "string",
+                  "enum": [
+                    "answer",
+                    "feedback",
+                    "session"
+                  ]
+                },
+                "source_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "summary": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_type",
+          "source_id",
+          "summary"
+        ],
+        "properties": {
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "session",
+              "feedback",
+              "conflict"
+            ]
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

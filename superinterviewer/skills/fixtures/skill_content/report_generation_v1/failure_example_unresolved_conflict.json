@@ -1,0 +1,128 @@
+{
+  "schema_version": "agent_draft.v1",
+  "draft_id": "draft_report_0002",
+  "task_id": "task_report_0002",
+  "session_id": "sess_report_0002",
+  "agent_id": "ReportAgent",
+  "skill_id": "report_generation_v1",
+  "output_type": "report",
+  "content": {
+    "report_id": "report_0002",
+    "path": "report.md",
+    "summary": {
+      "overall_score": 3.2,
+      "coverage_summary": "本次完成 3 道题点评，覆盖缓存一致性和数据库拆分 2 个考点。",
+      "weak_points": [
+        "事实冲突未处理完成"
+      ],
+      "recommended_practice_directions": [
+        "先补齐事实冲突处理，再生成正式报告"
+      ],
+      "next_session_suggestions": [
+        "下次模拟前确认项目技术栈口径"
+      ]
+    },
+    "sample_limitations": {
+      "insufficient": false,
+      "reason": "已完成 3 道题目点评，覆盖 2 个考点，样本数量满足最低要求。",
+      "completed_feedback_count": 3,
+      "covered_knowledge_points_count": 2
+    },
+    "per_question_details": [
+      {
+        "question_id": "q_report_010",
+        "coverage_id": "cov_cache_consistency",
+        "question_text": "请描述缓存一致性方案。",
+        "answer_summary": "候选人回答中同时提到 Redis Stream 和 RabbitMQ，口径未统一。",
+        "score": 3.0,
+        "evidence_points": [
+          "能描述双删策略",
+          "技术栈口径冲突未解决"
+        ],
+        "improvement": "先确认项目消息组件，再补充一致性方案。",
+        "source_refs": [
+          {
+            "source_type": "question",
+            "source_id": "q_report_010",
+            "summary": "缓存一致性题目"
+          }
+        ]
+      },
+      {
+        "question_id": "q_report_011",
+        "coverage_id": "cov_database_sharding",
+        "question_text": "请描述分库分表方案。",
+        "answer_summary": "候选人说明按用户 ID 分片。",
+        "score": 3.4,
+        "evidence_points": [
+          "能说明分片键选择"
+        ],
+        "improvement": "补充迁移和回滚方案。",
+        "source_refs": [
+          {
+            "source_type": "feedback",
+            "source_id": "fb_report_011",
+            "summary": "数据库拆分点评"
+          }
+        ]
+      },
+      {
+        "question_id": "q_report_012",
+        "coverage_id": "cov_cache_consistency",
+        "question_text": "如何验证缓存修复生效？",
+        "answer_summary": "候选人提到对账任务。",
+        "score": 3.2,
+        "evidence_points": [
+          "能说明对账思路"
+        ],
+        "improvement": "补充异常重试和告警策略。",
+        "source_refs": [
+          {
+            "source_type": "feedback",
+            "source_id": "fb_report_012",
+            "summary": "缓存验证点评"
+          }
+        ]
+      }
+    ],
+    "conflict_records": [
+      {
+        "conflict_id": "conf_report_010",
+        "description": "候选人对项目消息组件使用 Redis Stream 还是 RabbitMQ 的描述冲突。",
+        "resolution_status": "unresolved",
+        "resolution_summary": "尚未确认最终口径。",
+        "source_refs": [
+          {
+            "source_type": "conflict",
+            "source_id": "conf_report_010",
+            "summary": "未解决事实冲突记录"
+          }
+        ]
+      }
+    ],
+    "story_candidates": [],
+    "warnings": [
+      "发现未解决事实冲突"
+    ],
+    "source_refs": [
+      {
+        "source_type": "session",
+        "source_id": "sess_report_0002",
+        "summary": "本次模拟面试会话整体记录"
+      }
+    ]
+  },
+  "source_refs": [
+    {
+      "source_type": "session",
+      "source_id": "sess_report_0002",
+      "summary": "本次模拟面试会话整体记录"
+    }
+  ],
+  "confidence": "low",
+  "warnings": [
+    "发现未解决事实冲突"
+  ],
+  "audit_summary": "应被 Reviewer 拒绝：存在未解决事实冲突。",
+  "created_at": "2026-07-08T10:35:00Z"
+}

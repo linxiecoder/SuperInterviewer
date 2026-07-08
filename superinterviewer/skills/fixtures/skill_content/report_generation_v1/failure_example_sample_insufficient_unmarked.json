@@ -1,0 +1,73 @@
+{
+  "schema_version": "agent_draft.v1",
+  "draft_id": "draft_report_0003",
+  "task_id": "task_report_0003",
+  "session_id": "sess_report_0003",
+  "agent_id": "ReportAgent",
+  "skill_id": "report_generation_v1",
+  "output_type": "report",
+  "content": {
+    "report_id": "report_0003",
+    "path": "report.md",
+    "summary": {
+      "overall_score": 3.0,
+      "coverage_summary": "本次只完成 1 道题点评，覆盖缓存一致性 1 个考点。",
+      "weak_points": [
+        "样本不足但未显式标记"
+      ],
+      "recommended_practice_directions": [
+        "继续补充更多题目点评后再生成正式报告"
+      ],
+      "next_session_suggestions": [
+        "下次至少覆盖 3 道题和 2 个考点"
+      ]
+    },
+    "sample_limitations": {
+      "insufficient": false,
+      "reason": "样本充足。",
+      "completed_feedback_count": 1,
+      "covered_knowledge_points_count": 1
+    },
+    "per_question_details": [
+      {
+        "question_id": "q_report_020",
+        "coverage_id": "cov_cache_consistency",
+        "question_text": "请描述一次缓存一致性问题。",
+        "answer_summary": "候选人回答了双删策略。",
+        "score": 3.0,
+        "evidence_points": [
+          "能描述基础流程"
+        ],
+        "improvement": "补充延迟依据和失败补偿。",
+        "source_refs": [
+          {
+            "source_type": "question",
+            "source_id": "q_report_020",
+            "summary": "缓存一致性题目"
+          }
+        ]
+      }
+    ],
+    "conflict_records": [],
+    "story_candidates": [],
+    "warnings": [],
+    "source_refs": [
+      {
+        "source_type": "session",
+        "source_id": "sess_report_0003",
+        "summary": "本次模拟面试会话整体记录"
+      }
+    ]
+  },
+  "source_refs": [
+    {
+      "source_type": "session",
+      "source_id": "sess_report_0003",
+      "summary": "本次模拟面试会话整体记录"
+    }
+  ],
+  "confidence": "low",
+  "warnings": [],
+  "audit_summary": "应被 Reviewer 拒绝：样本不足未标记。",
+  "created_at": "2026-07-08T10:40:00Z"
+}
