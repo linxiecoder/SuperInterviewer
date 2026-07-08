@@ -1,12 +1,20 @@
 # Story 3-8: OpenAI Agents SDK 真实模型接入（用真实 Agent Harness 取代 fake provider，同时保留 fake harness 供测试）
 
-Status: blocked
+Status: ready-for-dev
 
-> ⚠️ 阻塞条件：本 Story 在 6-3、6-4、6-5、6-6 四个核心 Skill 内容定义 Story 全部完成之前不得开始。
+> 阻塞已解除：本 Story 已完成 `blocked -> ready-for-dev` 状态迁移。
 >
-> 具体来说：`6-3-skill-content-coverage-plan-v1`、`6-4-skill-content-question-generation-v1`、`6-5-skill-content-backend-feedback-v1`、`6-6-skill-content-review-contract-v1` 必须**全部**标记为 `done`，本 Story 才允许从 `blocked` 转为可开发状态。这是用户硬性要求（见任务说明），也是 `epics_v2-1.md` 第 546-576 行"SKILL CONTENT READINESS"一节的权威依据："在 E-03 的 Story 从 fake harness 切换到真实模型调用之前，必须完成以下 4 个 Skill 的内容定义"。
+> 解除依据：`6-3-skill-content-coverage-plan-v1`、`6-4-skill-content-question-generation-v1`、`6-5-skill-content-backend-feedback-v1`、`6-6-skill-content-review-contract-v1` 均已在 `sprint-status.yaml` 标记为 `done`；`PHASE-ISSUE-010`、`PHASE-ISSUE-011`、`PHASE-ISSUE-012`、`PHASE-ISSUE-013` 均已 `RESOLVED`；四个核心 Skill 的 `prompt_template.md`、`output_schema.json`、fixture 与 `contract.json` 均已落地且非 `PLACEHOLDER_ONLY` 占位；`3-1`~`3-7` fake harness 均为 `done`。
 >
-> **本 Story 文档本身不代表阻塞已解除**。本次仅生成 Story 文档，不做任何实现，不对任何阻塞条件的解决状态做出断言。阻塞解除的判定必须在对应 4 个 Skill Story 全部标记为 `done` 之后，由后续 Sprint Planning 或 `dev-story` 流程重新确认，而不是由本 Story 文档自行宣布。
+> 本登记仅解除开发门禁，不包含任何真实模型接入实现；不得解释为 `3-8` 已完成，也不得解释为真实 harness、OpenAI Agents SDK 调用、provider 切换或真实输出校验已经落地。
+
+## Readiness Preflight 携带风险
+
+- R1：0-6 占位 fixture 与 6-3/6-4/6-5/6-6 权威 `contract.json` 并存。3-8 开发必须通过 `SkillLoader` 加载权威 Skill 内容，并明确注册/发现机制，不得误用 0-6 占位。
+- R2：每个 Skill 同时存在 `prompt_template.md` 与 `contract.json.prompt_template`。3-8 渲染时应优先使用 `SkillContract.prompt_template` 字段，或对 Markdown 全文做安全转义，不得直接拼接未转义字符串。
+- R3：`review_contract_v1` 的 report 失败 fixture 存在 `state_valid` 语义标注与 prompt template 定义不一致的风险，3-8 开发前或开发中必须修复。
+
+附加说明：`6-7`、`6-8`、`6-9` 也已为 `done`，因此 Task 9（`ConflictAgentRealHarness`、`ReportAgentRealHarness`、`StoryAgentRealHarness`）的内容前置也已满足；是否纳入 3-8 本次开发范围仍由 3-8 dev-story preflight 决定。
 
 ## Story
 
@@ -33,7 +41,7 @@ Status: blocked
 
 ## Tasks / Subtasks（任务/子任务）
 
-> ⚠️ 以下任务列表仅供后续开发阶段参考，**本 Story 处于 blocked 状态，任何任务都不得在阻塞条件解除前开始执行**。
+> 以下任务列表供开发阶段参考。本 Story 已解除阻塞并进入 `ready-for-dev`；3-8 dev-story 仍必须先执行 Task 0，不得跳过前置核对。
 
 - [ ] Task 0（前置门禁，必须最先确认）：确认 `6-3`、`6-4`、`6-5`、`6-6` 四个 Skill Story 在 sprint-status.yaml 中均已标记为 `done`，且各自的 `prompt_template.md`/`output_schema.json`/fixture 文件已实际落地在仓库中；若任一未满足，立即停止后续任务，不得继续。
 - [ ] Task 1：设计并实现 provider 选择机制（AC 3, 10）
@@ -59,9 +67,9 @@ Status: blocked
 
 ## Dev Notes（开发说明）
 
-### ⚠️ 阻塞条件（Blocking Conditions）—— 必读
+### 阻塞条件（Blocking Conditions）—— 已解除，仍需开发前复核
 
-**本 Story 在以下 4 个 Skill 内容定义 Story 全部完成（标记为 `done`）之前，不得开始任何实现工作。**
+本 Story 原先要求以下 4 个 Skill 内容定义 Story 全部完成（标记为 `done`）后才可开始实现。2026-07-08 21:22 的 unblock/readiness 登记已确认四项均满足，因此本 Story 可进入 `ready-for-dev`；开发前仍需在 Task 0 复核实际产物。
 
 | 前置 Skill Story | 对应 Agent | 必须交付的具体产物 |
 | --- | --- | --- |
@@ -78,12 +86,11 @@ Status: blocked
 
 **除四个核心 Skill 前置条件外，本 Story 还硬依赖 `3-1`~`3-5`（PlannerAgent/WriterAgent/EvaluatorAgent/ConflictAgent/ReviewerAgent fake harness 全部跑通）**，因为真实 harness 与 fake harness 共享同一 `AgentHarness` 抽象接口和 provider 切换机制，若基线 fake harness 尚未验证通过，真实 harness 的集成测试无法建立可信的对照基准。
 
-**极其重要——本次 Story 生成不做任何实现，不声称阻塞已解决**：
+**极其重要——本次状态迁移不做任何实现，不声称真实接入完成**：
 
-- 本 Story 文档只是把阻塞条件和后续实现路径显式记录下来，供未来 Sprint Planning 引用。
-- **本 Story 文档本身、本次生成动作本身，都不代表、也不能被解读为"阻塞条件已经满足"或"阻塞已经解决"**。
-- 阻塞解除的判定必须满足：(a) `6-3`、`6-4`、`6-5`、`6-6` 在 `sprint-status.yaml` 中全部被标记为 `done`；(b) 后续的 Sprint Planning 流程或 `dev-story` 流程重新核实这四个 Story 的实际产出物（prompt template 文件、output schema 文件、fixture 文件）确实已经存在于仓库中且内容完整；(c) 只有满足以上两点后，才允许把本 Story 的 `Status` 从 `blocked` 改为 `ready-for-dev`，并开始执行上方 Tasks / Subtasks。
-- 严禁在本 Story 或任何相关文档中写出"阻塞条件已通过实现解决"一类的表述——这是用户明确禁止的行为，因为本次任务范围仅为生成 Story 文档，未做任何代码实现。
+- 本次登记只把 `3-8` 从 `blocked` 迁移为 `ready-for-dev`，供后续 dev-story 引用。
+- 真实 harness、SDK 调用、provider 选择、trace/tool/session/handoff 限制和 schema 校验均尚未实现。
+- 开发阶段必须处理上方 R1/R2/R3 风险，并继续遵守 AC 1-12。
 
 ### 实现边界（Control Boundary: EXECUTION）
 
@@ -107,7 +114,7 @@ Status: blocked
 
 ### 不得越过的控制边界
 
-- **不得**在阻塞条件解除前开始任何 Task 的实现工作。
+- **不得**跳过 Task 0 前置核对直接实现真实 harness。
 - **不得**修改或删除 3-1~3-7 交付的 fake harness 实现的对外行为（可以新增文件，不可破坏既有测试）。
 - **不得**让 SDK session/tool call/handoff/trace 越过 `mvp_execution_design.md` 第 655-660 行列出的四条限制。
 - **不得** `import` `superinterviewer/storage/`、`superinterviewer/tools/`、`superinterviewer/runtime/` 的任何实现模块。
@@ -147,16 +154,16 @@ Status: blocked
 
 ### Agent Model Used
 
-不适用——本 Story 处于 `blocked` 状态，尚未进入开发阶段。
+不适用——本次仅完成 `blocked -> ready-for-dev` 状态迁移，尚未进入开发阶段。
 
 ### Debug Log References
 
-不适用——本 Story 处于 `blocked` 状态，尚未进入开发阶段。
+不适用——本次仅完成 `blocked -> ready-for-dev` 状态迁移，尚未进入开发阶段。
 
 ### Completion Notes List
 
-不适用——本 Story 处于 `blocked` 状态，尚未进入开发阶段。阻塞解除前不得填写此节内容为"已完成"或"已解决"等表述。
+不适用——本次仅完成 `blocked -> ready-for-dev` 状态迁移，尚未进入开发阶段；不得填写为"已完成真实接入"或"已完成实现"等表述。
 
 ### File List
 
-不适用——本 Story 处于 `blocked` 状态，尚未进入开发阶段。
+不适用——本次仅完成 `blocked -> ready-for-dev` 状态迁移，尚未进入开发阶段。
