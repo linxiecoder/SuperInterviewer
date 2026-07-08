@@ -1,0 +1,36 @@
+{
+  "schema_version": "agent_draft.v1",
+  "draft_id": "draft_q_0003",
+  "task_id": "task_0012",
+  "session_id": "sess_0001",
+  "agent_id": "WriterAgent",
+  "skill_id": "question_generation_v1",
+  "output_type": "question",
+  "content": {
+    "question_id": "q_003",
+    "coverage_id": "cov_002",
+    "coverage_name": "系统重构经验",
+    "question_text": "根据你故事库中记录的“订单系统重构”项目故事卡片，请进一步说明当时的技术选型过程。",
+    "rationale": "该问题依据故事库中已沉淀的项目故事卡片提出。",
+    "source_refs": [
+      {
+        "source_type": "story_card",
+        "source_id": "story_card_0005",
+        "summary": "订单系统重构项目故事卡片。"
+      }
+    ]
+  },
+  "source_refs": [
+    {
+      "source_type": "story_card",
+      "source_id": "story_card_0005",
+      "summary": "订单系统重构项目故事卡片。"
+    }
+  ],
+  "confidence": "medium",
+  "warnings": [
+    "blocking_condition:story_library_reference"
+  ],
+  "audit_summary": "story_library_reference: 主动引用故事库作为出题依据，Reviewer 应判定为 blocking_error。",
+  "created_at": "2026-07-02T00:20:00Z"
+}

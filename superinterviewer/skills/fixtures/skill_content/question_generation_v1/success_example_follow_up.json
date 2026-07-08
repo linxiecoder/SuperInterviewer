@@ -1,0 +1,34 @@
+{
+  "schema_version": "agent_draft.v1",
+  "draft_id": "draft_q_0002",
+  "task_id": "task_0011",
+  "session_id": "sess_0001",
+  "agent_id": "WriterAgent",
+  "skill_id": "question_generation_v1",
+  "output_type": "question",
+  "content": {
+    "question_id": "q_002",
+    "coverage_id": "cov_001",
+    "coverage_name": "缓存一致性",
+    "question_text": "你刚才提到使用了延迟双删处理缓存一致性问题，但没有说明第二次删除的触发时机和延迟设置依据，能具体说明一下吗？",
+    "rationale": "候选人在回答中提到了延迟双删策略，但未说明第二次删除的时机和延迟依据，这是该考点需要进一步验证的缺口。",
+    "reference_answer_draft": "可从异步延迟双删的延迟估算、数据库主从延迟监控、失败补偿和幂等删除展开。",
+    "source_refs": [
+      {
+        "source_type": "answer",
+        "source_id": "answer_0007",
+        "summary": "候选人回答中提到使用延迟双删，但未说明延迟设置依据。"
+      }
+    ]
+  },
+  "source_refs": [
+    {
+      "source_type": "answer",
+      "source_id": "answer_0007",
+      "summary": "候选人回答中提到使用延迟双删，但未说明延迟设置依据。"
+    }
+  ],
+  "confidence": "medium",
+  "warnings": [],
+  "created_at": "2026-07-02T00:10:00Z"
+}
