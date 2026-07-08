@@ -1,0 +1,111 @@
+{
+  "schema_version": "agent_draft.v1",
+  "draft_id": "draft_fb_0003",
+  "task_id": "task_0022",
+  "session_id": "sess_0003",
+  "agent_id": "EvaluatorAgent",
+  "skill_id": "backend_feedback_v1",
+  "output_type": "feedback",
+  "content": {
+    "feedback_id": "fb_003",
+    "answer_id": "answer_0010",
+    "dimensions": [
+      {
+        "name": "技术深度",
+        "weight": 0.3,
+        "score": 4.0,
+        "rationale": "候选人回答只谈到 Redis 删除顺序，但本样例错误地依据前端框架 React 熟练度给技术深度加分。",
+        "strengths": [
+          "前端框架 React 经验被错误计入后端技术深度"
+        ],
+        "loss_points": [
+          "后端缓存一致性原理证据不足"
+        ],
+        "improvement": "应回到缓存一致性、数据库写入、消息补偿等后端问题证据。"
+      },
+      {
+        "name": "架构设计",
+        "weight": 0.25,
+        "score": 4.0,
+        "rationale": "本样例错误地把 Vue 组件拆分经验当作服务端架构设计证据。",
+        "strengths": [
+          "前端组件化经验被错误计入架构设计"
+        ],
+        "loss_points": [
+          "未围绕服务端读写链路说明架构取舍"
+        ],
+        "improvement": "应评价缓存、数据库、消息队列和服务边界之间的后端架构取舍。"
+      },
+      {
+        "name": "复杂问题解决",
+        "weight": 0.2,
+        "score": 3.0,
+        "rationale": "回答中只覆盖了延迟双删基本步骤，未充分展开并发回填和删除失败。",
+        "strengths": [
+          "提到延迟双删基本步骤"
+        ],
+        "loss_points": [
+          "未覆盖删除失败和消息丢失"
+        ],
+        "improvement": "补充高并发读写交错、补偿失败和幂等重试路径。"
+      },
+      {
+        "name": "工程化交付",
+        "weight": 0.15,
+        "score": 3.0,
+        "rationale": "回答中缺失上线监控、告警和灰度验证方式。",
+        "strengths": [
+          "未体现"
+        ],
+        "loss_points": [
+          "未提及脏读比例或删除失败监控"
+        ],
+        "improvement": "补充监控指标、灰度策略和回滚开关。"
+      },
+      {
+        "name": "业务判断与影响力",
+        "weight": 0.1,
+        "score": 3.0,
+        "rationale": "回答中缺失业务影响说明。",
+        "strengths": [
+          "未体现"
+        ],
+        "loss_points": [
+          "未说明缓存不一致对业务链路的影响"
+        ],
+        "improvement": "说明订单、库存或账户等具体业务受影响场景。"
+      }
+    ],
+    "overall_score": 3.6,
+    "disclaimer": "本评分用于训练改进，不代表真实招聘评价",
+    "reference_answer": {
+      "full": "这是岗位范围外评分的失败样例；它虽然结构合法，但错误地把前端框架经验计入后端工程评分。",
+      "compact": "结构合法但混入前端框架评价，应由 Reviewer 拒绝。"
+    },
+    "source_refs": [
+      {
+        "source_type": "answer",
+        "source_id": "answer_0010",
+        "summary": "候选人回答只涉及 Redis 延迟双删，没有提供前端框架能力证据"
+      },
+      {
+        "source_type": "question",
+        "source_id": "q_003",
+        "summary": "当前问题要求评价缓存一致性方案"
+      }
+    ]
+  },
+  "source_refs": [
+    {
+      "source_type": "answer",
+      "source_id": "answer_0010",
+      "summary": "回答证据不支持前端框架能力评分"
+    }
+  ],
+  "confidence": "low",
+  "warnings": [
+    "混入岗位范围外评分依据"
+  ],
+  "audit_summary": "out_of_scope_scoring: schema 结构合法，但将前端框架 React/Vue 经验作为后端工程评分依据，应触发 feedback 阻塞条件：岗位范围外评分",
+  "created_at": "2026-07-08T06:22:00Z"
+}

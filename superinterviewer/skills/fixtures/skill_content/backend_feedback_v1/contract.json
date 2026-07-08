@@ -1,0 +1,289 @@
+{
+  "skill_id": "backend_feedback_v1",
+  "version": "skill_contract.v1",
+  "task_type": "feedback",
+  "input_schema": {
+    "agent_task": {
+      "required_fields": [
+        "task_id",
+        "session_id",
+        "agent_id",
+        "skill_id",
+        "output_type",
+        "context_pack_id"
+      ]
+    },
+    "context_pack": {
+      "required_fields": [
+        "question_text",
+        "answer_text",
+        "coverage_context",
+        "resume_snippet",
+        "job_snippet"
+      ]
+    },
+    "required_source_refs": [
+      "question",
+      "answer"
+    ],
+    "privacy_scope": "private"
+  },
+  "output_schema": {
+    "output_type": "feedback",
+    "content_schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://superinterviewer.local/skills/backend_feedback_v1/output_schema.json",
+      "title": "backend_feedback_v1 AgentDraft.content schema",
+      "description": "EvaluatorAgent backend/service-engineering feedback output. Runtime maps content fields to feedback_generated payload fields.",
+      "x-runtime_mapping": {
+        "feedback_id": "content.feedback_id -> feedback_generated.payload.feedback_id",
+        "answer_id": "content.answer_id -> feedback_generated.payload.answer_id",
+        "score": "content.overall_score -> feedback_generated.payload.score",
+        "evidence": "content.dimensions[].rationale + content.source_refs -> feedback_generated.payload.evidence",
+        "loss_points": "content.dimensions[].loss_points -> feedback_generated.payload.loss_points",
+        "next_actions": "Runtime derives feedback_generated.payload.next_actions from content.dimensions[].improvement"
+      },
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "feedback_id",
+        "answer_id",
+        "dimensions",
+        "overall_score",
+        "disclaimer",
+        "reference_answer",
+        "source_refs"
+      ],
+      "properties": {
+        "feedback_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "answer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dimensions": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "weight",
+              "score",
+              "rationale",
+              "strengths",
+              "loss_points",
+              "improvement"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "技术深度",
+                  "架构设计",
+                  "复杂问题解决",
+                  "工程化交付",
+                  "业务判断与影响力"
+                ]
+              },
+              "weight": {
+                "type": "number",
+                "enum": [
+                  0.3,
+                  0.25,
+                  0.2,
+                  0.15,
+                  0.1
+                ]
+              },
+              "score": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 5,
+                "multipleOf": 0.1
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 5
+              },
+              "strengths": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "loss_points": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "improvement": {
+                "type": "string",
+                "minLength": 5
+              }
+            }
+          }
+        },
+        "overall_score": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 5,
+          "multipleOf": 0.1
+        },
+        "disclaimer": {
+          "type": "string",
+          "enum": [
+            "本评分用于训练改进，不代表真实招聘评价"
+          ]
+        },
+        "reference_answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "full",
+            "compact"
+          ],
+          "properties": {
+            "full": {
+              "type": "string",
+              "minLength": 5
+            },
+            "compact": {
+              "type": "string",
+              "minLength": 5
+            }
+          }
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_type",
+              "source_id",
+              "summary"
+            ],
+            "properties": {
+              "source_type": {
+                "type": "string",
+                "enum": [
+                  "question",
+                  "answer",
+                  "resume",
+                  "job"
+                ]
+              },
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "summary": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "prompt_template": "EvaluatorAgent 后端工程点评模板。变量：{question_text}、{answer_text}、{coverage_context}、{resume_snippet}、{job_snippet}。固定五维评分：技术深度 30%、架构设计 25%、复杂问题解决 20%、工程化交付 15%、业务判断与影响力 10%。只输出后端工程评分、证据化点评、失分点、改进建议和参考回答草稿；不得输出考点状态更新、状态迁移、事件提交或隐藏思维链。免责声明固定为：本评分用于训练改进，不代表真实招聘评价。",
+  "allowed_agents": [
+    "EvaluatorAgent"
+  ],
+  "tool_policy": {
+    "state_guard_required": true,
+    "allow_write_operations": false,
+    "read_write_separation": true,
+    "source_refs_required": true,
+    "redact_sensitive_logs": true,
+    "remote_mcp_enabled": false,
+    "treat_tool_output_as_untrusted": true
+  },
+  "privacy_policy": {
+    "store_hidden_chain_of_thought": false,
+    "redact_sensitive_text": true,
+    "audit_summary_allowed_fields": [
+      "error_code",
+      "ids",
+      "source_refs",
+      "duration_ms"
+    ],
+    "remote_mcp_enabled": false
+  },
+  "reviewer_requirement": [
+    {
+      "output_type": "question",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "feedback",
+      "requires_reviewer": true,
+      "blocking_conditions": [
+        "no_evidence",
+        "out_of_scope_scoring",
+        "hidden_chain_of_thought"
+      ]
+    },
+    {
+      "output_type": "conflict",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "next_actions",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "report",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "story_card",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "tool_result",
+      "requires_reviewer": "条件需要",
+      "blocking_conditions": []
+    }
+  ],
+  "source_ref_policy": {
+    "agent_generated_content_requires_source_refs": true,
+    "raw_input_events_exempt": [
+      "resume_registered",
+      "job_registered",
+      "answer_submitted"
+    ],
+    "requirements_by_output_type": {
+      "question": "可引用简历/岗位片段；追问可额外引用当前回答片段。",
+      "feedback": "必须引用问题和回答。",
+      "conflict": "必须引用冲突证据和影响说明来源。",
+      "next_actions": "必须匹配当前 lifecycle_state 来源。",
+      "report": "必须有来源追溯和样本不足标记。",
+      "story_card": "必须引用来源会话和题号。",
+      "tool_result": "有效结果必须带 source_refs。"
+    }
+  },
+  "blocking_conditions": [
+    "no_evidence",
+    "out_of_scope_scoring",
+    "hidden_chain_of_thought",
+    "forbidden_control_field_present"
+  ]
+}

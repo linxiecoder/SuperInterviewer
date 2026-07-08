@@ -1,0 +1,93 @@
+{
+  "schema_version": "agent_draft.v1",
+  "draft_id": "draft_fb_0002",
+  "task_id": "task_0021",
+  "session_id": "sess_0002",
+  "agent_id": "EvaluatorAgent",
+  "skill_id": "backend_feedback_v1",
+  "output_type": "feedback",
+  "content": {
+    "feedback_id": "fb_002",
+    "answer_id": "answer_0009",
+    "dimensions": [
+      {
+        "name": "技术深度",
+        "weight": 0.3,
+        "score": 4.0,
+        "rationale": "整体感觉候选人水平不错",
+        "strengths": [
+          "感觉基础扎实"
+        ],
+        "loss_points": [
+          "感觉深度略欠"
+        ],
+        "improvement": "多补充细节"
+      },
+      {
+        "name": "架构设计",
+        "weight": 0.25,
+        "score": 4.0,
+        "rationale": "凭经验判断应该没问题",
+        "strengths": [
+          "经验丰富"
+        ],
+        "loss_points": [
+          "无"
+        ],
+        "improvement": "继续保持"
+      },
+      {
+        "name": "复杂问题解决",
+        "weight": 0.2,
+        "score": 4.0,
+        "rationale": "整体印象良好",
+        "strengths": [
+          "思路清晰"
+        ],
+        "loss_points": [
+          "无"
+        ],
+        "improvement": "继续补充案例"
+      },
+      {
+        "name": "工程化交付",
+        "weight": 0.15,
+        "score": 4.0,
+        "rationale": "推测应该具备该能力",
+        "strengths": [
+          "应该没问题"
+        ],
+        "loss_points": [
+          "无"
+        ],
+        "improvement": "继续保持"
+      },
+      {
+        "name": "业务判断与影响力",
+        "weight": 0.1,
+        "score": 4.0,
+        "rationale": "综合判断给出较高分",
+        "strengths": [
+          "综合印象好"
+        ],
+        "loss_points": [
+          "无"
+        ],
+        "improvement": "继续提升表达"
+      }
+    ],
+    "overall_score": 4.0,
+    "disclaimer": "本评分用于训练改进，不代表真实招聘评价",
+    "reference_answer": {
+      "full": "这是缺少证据引用的失败样例，不应作为可接受反馈。",
+      "compact": "缺少证据引用，应被拒绝。"
+    }
+  },
+  "source_refs": [],
+  "confidence": "low",
+  "warnings": [
+    "评分理由未引用回答原文"
+  ],
+  "audit_summary": "no_evidence: content.source_refs 缺失，维度理由使用整体感觉、凭经验判断等不可审计表达，应触发 feedback 阻塞条件：无证据引用",
+  "created_at": "2026-07-08T06:21:00Z"
+}
