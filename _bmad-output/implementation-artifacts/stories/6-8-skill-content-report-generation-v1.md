@@ -1,6 +1,10 @@
+---
+baseline_commit: a7caccc5b69e5fe4338af9a630982a62ffc88a78
+---
+
 # Story 6-8: report_generation_v1 Skill 内容定义（ReportAgent 报告草稿生成：prompt template + output payload schema + fixture）
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -32,19 +36,19 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：编写 `report_generation_v1` 中文 prompt template（对应 AC 1-5）
-  - [ ] 1.1 落地到 `superinterviewer/skills/fixtures/skill_content/report_generation_v1/prompt_template.md`。
-  - [ ] 1.2 显式列出报告九项必含内容（总体评分、考点覆盖、薄弱项、推荐复练方向、下一次模拟建议、可沉淀故事候选、每题详细记录、冲突记录、样本不足标记）。
-  - [ ] 1.3 显式加入"不得把会话转为 completed"的红线声明。
-- [ ] Task 2：定义 output payload schema（对应 AC 6、9）
-  - [ ] 2.1 落地到 `superinterviewer/skills/fixtures/skill_content/report_generation_v1/output_schema.json`。
-  - [ ] 2.2 交叉核对字段与 `report_generated` 事件 payload 一致。
-- [ ] Task 3：编写成功与失败示例 fixture（对应 AC 7、8）
-  - [ ] 3.1 `superinterviewer/skills/fixtures/skill_content/report_generation_v1/success_example.json`。
-  - [ ] 3.2 `superinterviewer/skills/fixtures/skill_content/report_generation_v1/failure_example_unresolved_conflict.json`（存在未解决事实冲突）。
-  - [ ] 3.3 `superinterviewer/skills/fixtures/skill_content/report_generation_v1/failure_example_sample_insufficient_unmarked.json`（样本不足未标记）。
-- [ ] Task 4：把三要素组装为完整 `SkillContract` 实例（`skill_id=report_generation_v1`, `version=v1`），确保能被 6-1 的 `SkillLoader` 正确加载和校验（`allowed_agents=[ReportAgent]`）。
-- [ ] Task 5：在 Dev Notes 写明本 Story 与 `3-6`、`3-8` 的非阻塞关系（对应 AC 10）。
+- [x] Task 1：编写 `report_generation_v1` 中文 prompt template（对应 AC 1-5）
+  - [x] 1.1 落地到 `superinterviewer/skills/fixtures/skill_content/report_generation_v1/prompt_template.md`。
+  - [x] 1.2 显式列出报告九项必含内容（总体评分、考点覆盖、薄弱项、推荐复练方向、下一次模拟建议、可沉淀故事候选、每题详细记录、冲突记录、样本不足标记）。
+  - [x] 1.3 显式加入"不得把会话转为 completed"的红线声明。
+- [x] Task 2：定义 output payload schema（对应 AC 6、9）
+  - [x] 2.1 落地到 `superinterviewer/skills/fixtures/skill_content/report_generation_v1/output_schema.json`。
+  - [x] 2.2 交叉核对字段与 `report_generated` 事件 payload 一致。
+- [x] Task 3：编写成功与失败示例 fixture（对应 AC 7、8）
+  - [x] 3.1 `superinterviewer/skills/fixtures/skill_content/report_generation_v1/success_example.json`。
+  - [x] 3.2 `superinterviewer/skills/fixtures/skill_content/report_generation_v1/failure_example_unresolved_conflict.json`（存在未解决事实冲突）。
+  - [x] 3.3 `superinterviewer/skills/fixtures/skill_content/report_generation_v1/failure_example_sample_insufficient_unmarked.json`（样本不足未标记）。
+- [x] Task 4：把三要素组装为完整 `SkillContract` 实例（`skill_id=report_generation_v1`, `version=v1`），确保能被 6-1 的 `SkillLoader` 正确加载和校验（`allowed_agents=[ReportAgent]`）。
+- [x] Task 5：在 Dev Notes 写明本 Story 与 `3-6`、`3-8` 的非阻塞关系（对应 AC 10）。
 
 ## Dev Notes（开发说明）
 
@@ -425,20 +429,53 @@ JSON Schema（简化 draft）：
 
 ### Context Reference
 
-- 待开发阶段填写（本 Story 由 create-story 批量生成，尚未进入 dev-story 阶段）。
+- Story 全文、`sprint-status.yaml`、预检报告 `_bmad-output/implementation-artifacts/audits/preflight/6-8-skill-content-report-generation-v1-preflight-20260708-1810.md` 与台账 `_bmad-output/implementation-artifacts/audits/phase/phase-issue-ledger.md` 已按 UTF-8 全文读取。
+- `bmad-dev-story` workflow 已解析：无 activation prepend/append；persistent fact 为项目 `project-context.md`（当前仓库未命中该文件）。
+- 已读取并遵守根 `AGENTS.md` 与 `_bmad-output/implementation-artifacts/AGENTS.md`；`CONDITIONAL_GO` 按 triage-first 执行。
+- CodeGraph 已用于核对 `SkillLoader`、`SkillContract`、6-7 `fact_conflict_v1` 测试/契约模式；实现沿用 6-7 的 dedicated registry 加载方式，不修改 6-1 loader/enforcement。
+- 前置核对：`6-1`~`6-7` Story live 状态均为 `done`；`SkillLoader`、`SkillContractEnforcer`、`reviewer_requirements/report.json`、6-3~6-7 `skill_content/*/contract.json` 与 6-7 `output_schema.json` 均实测存在。
 
 ### Agent Model Used
 
-- 待填写。
+- Codex
 
 ### Debug Log
 
-- 待填写。
+- 2026-07-08 18:10：记录 baseline commit `a7caccc5b69e5fe4338af9a630982a62ffc88a78`，Story 与 sprint 临时推进到 `in-progress`。
+- Dirty worktree classification：开工前已有大量非本 Story `_bmad-output` 修改/未跟踪审计文件；本次只叠加修改当前 Story、`sprint-status.yaml`、本 Story 允许的 `report_generation_v1` 内容目录与对应测试文件，未回退既有变更。
+- Conditional Preflight Triage：Verdict=`CONDITIONAL_GO`；P0=无；P1=无；P2/流程项包括 `PHASE-ISSUE-015`、`PHASE-ISSUE-001`、`PHASE-ISSUE-016`、`PHASE-ISSUE-029`。
+- Issue classification：`PHASE-ISSUE-015` -> `IN_SCOPE_FOR_DEV`（本 Story 必修，交付 report_generation_v1 内容并证明支撑 ReportAgent 报告草稿）；`PHASE-ISSUE-001` -> `DEFERRED_NON_BLOCKING`（PROCESS-GATE-ALL，仅 done-registration 证据标准）；`PHASE-ISSUE-016` -> `DEFERRED_NON_BLOCKING`（归属 6-9 story_card_v1）；`PHASE-ISSUE-029` -> `DEFERRED_NON_BLOCKING`（归属 runtime/fake-harness-ui-polish-follow-up）。
+- Red phase：新增 `tests/test_skill_content_report_generation.py` 后运行 `python -m unittest tests.test_skill_content_report_generation -q`，6 个错误均为 `report_generation_v1` 内容文件缺失，符合预期红灯。
+- Green phase：补齐 `prompt_template.md`、`output_schema.json`、`success_example.json`、两个 failure fixture 和 `contract.json`；专项测试转绿。
+- Preflight Closure Task：`PHASE-ISSUE-015` 已通过内容文件、failure fixture、SkillLoader/Enforcer 专项测试闭环到 review-ready；台账文件本体未直接修改，建议状态见 Completion Notes。
+- Control boundary：未新增依赖；未修改 `superinterviewer/skills/loader.py`、`superinterviewer/skills/enforcement.py`、`superinterviewer/contracts/fixtures/skill_contract/report_generation_v1.json`；未写 Runtime 状态、EventStore 或 Tool。
+- Verification：相关 Skill 测试 20/20 OK，`contracts.validate` 返回 `ok=true`，`compileall` 通过；首次全量 unittest 因 `.codegraph\codegraph.lock` 临时消失导致 `test_command_router` 环境性失败，单测复跑通过，随后全量 295/295 OK。
 
 ### Completion Notes
 
-- 待填写。
+- 实现了 `report_generation_v1` 中文 prompt template，覆盖 FR-25 报告结构、九项必含内容、样本不足判定、Runtime 前置条件声明、未解决冲突 warning、一次性报告草稿语义和不得转 `completed` 的边界。
+- 定义了 `AgentDraft.content` 级 output schema，包含 `report_id`、`path`、`sample_limitations` 到 `report_generated` payload 的映射，并通过静态扫描证明 JSON schema/fixture 不含禁用控制字段或状态快照字段。
+- 提供成功 fixture（样本充足：4 道题、3 个考点）与两个 Reviewer 应拒绝 fixture（存在未解决事实冲突、样本不足未标记）。
+- 组装完整 `SkillContract`：`skill_id=report_generation_v1`、`version=skill_contract.v1`、`task_type=report`、`allowed_agents=["ReportAgent"]`，并将 `reviewer_requirement.report.blocking_conditions` 与 6-2 `report.json` 对齐。
+- Task 4 中 Story 原文的 `version=v1` 已按预检 IS-1 消歧为契约版本 `skill_contract.v1`；`report_generation_v1` 仍作为 skill 内容版本后缀保留在 `skill_id`。
+- Story 状态已更新为 `review`；`sprint-status.yaml` 中 `6-8-skill-content-report-generation-v1` 已更新为 `review`。未更新为 `done`。
+- Suggested Ledger Status Changes：`PHASE-ISSUE-015` 建议由 `OPEN` 更新为 `RESOLVED_PENDING_REVIEW`，证据为本 Story 内容文件与 `tests/test_skill_content_report_generation.py` 7/7 OK；`PHASE-ISSUE-001` 保持 `OPEN`（done-registration 阶段再登记证据标准）；`PHASE-ISSUE-016`、`PHASE-ISSUE-029` 不属于本 Story，保持 `OPEN`/后续处理。
+- Remaining Risks：本 Story 只交付 Skill 内容定义与 loader/enforcer 级验证；真实 ReportAgent 模型调用和 `report.md` 持久化仍归属后续 EPIC 3 集成/真实模型切换，不在本 Story 执行范围。
+- Status Registration：2026-07-08 18:56 采用复审报告 `_bmad-output/implementation-artifacts/audits/code-review/6-8-skill-content-report-generation-v1-review-20260708-1846.md` 的 `Verdict：PASS` / `Done Eligibility：YES` / `Allowed Status Transition：review -> done`；代码提交 `318f594`；Story、`sprint-status.yaml`、`story-index.md` 已同步为 `done`，`PHASE-ISSUE-015` 登记为 `RESOLVED`，`PHASE-ISSUE-001` 保持 `OPEN` 且本次证据标准已登记。
 
 ### File List
 
-- 待填写。
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/implementation-artifacts/stories/6-8-skill-content-report-generation-v1.md`
+- `superinterviewer/skills/fixtures/skill_content/report_generation_v1/prompt_template.md`
+- `superinterviewer/skills/fixtures/skill_content/report_generation_v1/output_schema.json`
+- `superinterviewer/skills/fixtures/skill_content/report_generation_v1/success_example.json`
+- `superinterviewer/skills/fixtures/skill_content/report_generation_v1/failure_example_unresolved_conflict.json`
+- `superinterviewer/skills/fixtures/skill_content/report_generation_v1/failure_example_sample_insufficient_unmarked.json`
+- `superinterviewer/skills/fixtures/skill_content/report_generation_v1/contract.json`
+- `tests/test_skill_content_report_generation.py`
+
+### Change Log
+
+- 2026-07-08 18:32：实现 `report_generation_v1` Skill 内容定义、fixtures、contract 与专项测试，并推进 Story/sprint 到 `review`。
+- 2026-07-08 18:56：完成 `review -> done` 状态登记；代码提交 `318f594`；同步 Story、sprint、story-index 与 ledger，并生成 done-registration 报告。

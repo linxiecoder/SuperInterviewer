@@ -1,6 +1,10 @@
+---
+baseline_commit: f01139f18d0ffc5f8355241e2bb39057c447cdd8
+---
+
 # Story 3-7: StoryAgent fake harness（故事卡片草稿与合并建议，默认 unreviewed）
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -8,7 +12,7 @@ Status: ready-for-dev
 我想要实现 `StoryAgent` 的 fake harness（假执行壳）——即 `AgentHarness.run(task, context, skill)` 在无模型密钥（或强制 fake 模式）时，基于传入的 `AgentTask` 和 `ContextPack`（含来源会话、题号、已完成会话或报告候选、冲突状态、可沉淀故事候选）返回一个结构合法、字段齐备的 `AgentDraft`（`output_type=story_card`），
 以便 Runtime、RuntimeValidationGate 和 EventStore 提交路径可以在不接入真实模型的前提下，先跑通"从 `completed` 会话或报告候选中提取素材 -> StoryAgent 生成故事卡片草稿与合并建议 -> ReviewerAgent 审查来源会话/题号/冲突状态/`unreviewed` 标记 -> Runtime 提交 `story_card_upserted`（自动内容默认 `unreviewed`）-> 用户确认后才提交 `story_card_confirmed` 进入可信视图"的完整闭环，验证 `StoryAgent` 输出边界（只允许输出未核对故事卡片草稿、合并建议，绝对不得写可信故事视图，产出默认必须是 `unreviewed`）。
 
-本 Story **排在 3-1~3-5（PlannerAgent/WriterAgent/EvaluatorAgent/ConflictAgent/ReviewerAgent fake harness 全部跑通）之后**，按 `epics_v2-1.md` 第 66 行原文"Source EPIC 还包含 `ReportAgent` 和 `StoryAgent`。它们复用 L4 的同一执行壳与审查路径，不改变本图的基础层级；对应 Story 应排在 L4 基线跑通之后"。本 Story **不实现**真实模型调用，也**不依赖**任何 Skill 内容定义 Story（6-9 `story_card_v1` 的 prompt template）。fake harness 只需返回固定/半固定结构的 `AgentDraft`，字段值来自对 `ContextPack` 的浅层读取加上硬编码的故事卡片骨架，不涉及任何自然语言生成推理。
+本 Story **排在 3-1~3-5（PlannerAgent/WriterAgent/EvaluatorAgent/ConflictAgent/ReviewerAgent fake harness 全部跑通）之后**，按 `execution_graph.md` 第 66 行原文"Source EPIC 还包含 `ReportAgent` 和 `StoryAgent`。它们复用 L4 的同一执行壳与审查路径，不改变本图的基础层级；对应 Story 应排在 L4 基线跑通之后"。本 Story **不实现**真实模型调用，也**不依赖**任何 Skill 内容定义 Story（6-9 `story_card_v1` 的 prompt template）。fake harness 只需返回固定/半固定结构的 `AgentDraft`，字段值来自对 `ContextPack` 的浅层读取加上硬编码的故事卡片骨架，不涉及任何自然语言生成推理。
 
 ## Acceptance Criteria（验收标准）
 
@@ -28,27 +32,27 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：确认/复用 `AgentHarness` 抽象接口（AC 1）
-  - [ ] 1.1 复用 3-1~3-6 已落地的 `superinterviewer/agents/harness.py`，不重新定义
-- [ ] Task 2：实现 `StoryAgentFakeHarness`（AC 2, 4, 6-11）
-  - [ ] 2.1 新建 `superinterviewer/agents/story_agent.py`
-  - [ ] 2.2 从 `context` 读取来源会话 ID、题号、项目相关回答片段，组装 `source_session_id`/`source_question_ids[]`/`project_context`
-  - [ ] 2.3 硬编码 `content.unreviewed = true`（或等价字段），在代码层面确保没有任何分支能翻转此值
-  - [ ] 2.4 硬编码故事主题模板池、`primary_coverage_id`/`secondary_coverage_ids[]` 从 `context` 读取或占位
-  - [ ] 2.5 固定 `merge_suggestion = null`（默认新建卡片分支）
-  - [ ] 2.6 固定 `conflict_status = "resolved_or_none"`（标注为无冲突/已处理）
-  - [ ] 2.7 组装 `source_refs`，强制引用来源会话/题号
-  - [ ] 2.8 回填 `task_id`/`session_id`/`draft_id`/`created_at`
-- [ ] Task 3：禁止字段与可信视图写入防御性扫描（AC 3, 5, 10）
-  - [ ] 3.1 递归键扫描确认无禁用字段
-  - [ ] 3.2 确认实现中不存在任何文件写入、`commit_domain_event` 调用或"出题/评分意图"字段
-- [ ] Task 4：静态 import 检查（AC 12）
-- [ ] Task 5：编写单元测试（AC 13）
-  - [ ] 5.1 断言 `content.unreviewed` 恒为 `true`，且遍历代码路径确认无分支可输出 `false`
-  - [ ] 5.2 断言来源会话/题号非空
-  - [ ] 5.3 断言冲突状态标注为已处理/无冲突
-  - [ ] 5.4 断言无禁用字段、无写入副作用（用 mock/spy 断言未调用任何写入接口）
-  - [ ] 5.5 断言不存在"用于出题"或"用于评分"意图字段
+- [x] Task 1：确认/复用 `AgentHarness` 抽象接口（AC 1）
+  - [x] 1.1 复用 3-1~3-6 已落地的 `superinterviewer/agents/harness.py`，不重新定义
+- [x] Task 2：实现 `StoryAgentFakeHarness`（AC 2, 4, 6-11）
+  - [x] 2.1 新建 `superinterviewer/agents/story_agent.py`
+  - [x] 2.2 从 `context` 读取来源会话 ID、题号、项目相关回答片段，组装 `source_session_id`/`source_question_ids[]`/`project_context`
+  - [x] 2.3 硬编码 `content.unreviewed = true`（或等价字段），在代码层面确保没有任何分支能翻转此值
+  - [x] 2.4 硬编码故事主题模板池、`primary_coverage_id`/`secondary_coverage_ids[]` 从 `context` 读取或占位
+  - [x] 2.5 固定 `merge_suggestion = null`（默认新建卡片分支）
+  - [x] 2.6 固定 `conflict_status = "resolved_or_none"`（标注为无冲突/已处理）
+  - [x] 2.7 组装 `source_refs`，强制引用来源会话/题号
+  - [x] 2.8 回填 `task_id`/`session_id`/`draft_id`/`created_at`
+- [x] Task 3：禁止字段与可信视图写入防御性扫描（AC 3, 5, 10）
+  - [x] 3.1 递归键扫描确认无禁用字段
+  - [x] 3.2 确认实现中不存在任何文件写入、`commit_domain_event` 调用或"出题/评分意图"字段
+- [x] Task 4：静态 import 检查（AC 12）
+- [x] Task 5：编写单元测试（AC 13）
+  - [x] 5.1 断言 `content.unreviewed` 恒为 `true`，且遍历代码路径确认无分支可输出 `false`
+  - [x] 5.2 断言来源会话/题号非空
+  - [x] 5.3 断言冲突状态标注为已处理/无冲突
+  - [x] 5.4 断言无禁用字段、无写入副作用（用 mock/spy 断言未调用任何写入接口）
+  - [x] 5.5 断言不存在"用于出题"或"用于评分"意图字段
 
 ## Dev Notes（开发说明）
 
@@ -56,7 +60,7 @@ Status: ready-for-dev
 
 - 本 Story 属于 **EPIC 3 Agent Execution Layer**，Control Boundary 固定为 **EXECUTION（执行）**。`StoryAgentFakeHarness` 只返回 `AgentDraft`，不写 `story_library/cards/*.md`（那是 Runtime 在审查通过后的职责，`mvp_execution_design.md` 第 629 行"`story_library/cards/*.md` | Runtime | 自动生成默认 `unreviewed`"），不提交 `story_card_upserted`/`story_card_confirmed` 事件，不决定任何流程。
 - `StoryAgent` 允许输出：未核对故事卡片草稿、合并建议；**禁止输出：写可信故事视图**（`mvp_execution_design.md` 第 115 行 Agent 输出边界表）。这是本 Story 最核心的边界约束，必须在实现和测试中反复验证——不仅"不写文件"，还要保证输出内容本身的 `unreviewed` 标记不可被翻转。
-- **本 Story 排在 3-1~3-5 之后**：复用同一 fake harness 骨架（`AgentHarness` 抽象接口）与审查路径，不重新实现 `AgentHarness` 基类或 Reviewer 判定逻辑（`epics_v2-1.md` 第 66 行；`execution_graph.md` 第 66 行）。本 Story 与 `3-6-report-agent-fake-harness` 同属"排在 L4 基线之后"的一组，两者可并行开发（互不依赖彼此的实现）。
+- **本 Story 排在 3-1~3-5 之后**：复用同一 fake harness 骨架（`AgentHarness` 抽象接口）与审查路径，不重新实现 `AgentHarness` 基类或 Reviewer 判定逻辑（`execution_graph.md` 第 66 行；`epics_v2-1.md` 第 72-100 行 EPIC 3 边界）。本 Story 与 `3-6-report-agent-fake-harness` 同属"排在 L4 基线之后"的一组，两者可并行开发（互不依赖彼此的实现）。
 - 本 Story只搭建 **fake harness 骨架**：无模型密钥时的固定/半固定返回值路径。真实模型调用属于 `3-8-real-model-harness-integration`，不在本 Story 范围。
 
 ### 契约不变量（必须遵守）
@@ -73,7 +77,7 @@ Status: ready-for-dev
 ### 可修改/新增文件位置
 
 - `superinterviewer/agents/story_agent.py`（新增）——`StoryAgentFakeHarness` 实现。
-- 复用 `superinterviewer/agents/harness.py`、`superinterviewer/agents/fake_provider.py`（3-1~3-6 已落地）。
+- 复用 `superinterviewer/agents/harness.py`；沿用 3-1~3-6 各 Agent 文件内直接实现固定 fake 输出的范式，不依赖额外共享 fake provider 文件。
 - 不得新增或修改 `superinterviewer/storage/`、`superinterviewer/tools/`、`superinterviewer/runtime/` 下的实现文件。
 
 ### 不得越过的控制边界
@@ -127,7 +131,6 @@ Status: ready-for-dev
 superinterviewer/
   agents/
     harness.py            <- 复用 3-1~3-6 已落地的 AgentHarness 抽象接口
-    fake_provider.py       <- 复用共享的 fake 模式判定工具
     story_agent.py           <- 本 Story 产出：StoryAgentFakeHarness
 ```
 
@@ -142,7 +145,7 @@ superinterviewer/
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/architecture/mvp_execution_design.md#3.3 写权限表, 629行（story_library/cards/*.md 只能由 Runtime 写入）]
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/contraction.md#1.4 AgentDraft schema, 110-136行（禁用字段表）]
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/contraction.md#5. EVENT CONTRACT MATRIX, 573-574行（story_card_upserted / story_card_confirmed 事件契约）]
-- [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/epics_v2-1.md#EPIC 3 Agent Execution Layer, 72-100行；第 66 行（ReportAgent/StoryAgent 排在 L4 基线之后）]
+- [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/epics_v2-1.md#EPIC 3 Agent Execution Layer, 72-100行（EPIC 3 Agent Execution Layer 边界）]
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/execution_graph.md#L4 Agent Execution Layer 节点表, 54-66行（第 66 行排序说明）]
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/architecture/control-resolution-plan.md#5.4 Reviewer Requirement 表, 121-131行（story_card 行 130 行：阻塞条件"未标记 unreviewed、无来源会话和题号、事实冲突未处理"）]
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/prd-rewritten-v2.1.md#FR-27~FR-29 故事库沉淀与查看, 396-427行]
@@ -153,16 +156,37 @@ superinterviewer/
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
 
 ### Debug Log References
 
-待实现时填写
+- Skill 执行：已读取并执行 `bmad-dev-story`；Python 代码修改同时遵守 `omo:programming`，先读 Python reference，再按 red -> green -> verification 执行。
+- Conditional Preflight Triage：`Verdict=CONDITIONAL_GO`；P0 无；P1 两项（`fake_provider.py` 陈旧引用、`epics_v2-1.md:66` 错引）均归类 `IN_SCOPE_FOR_DEV`；P2 中 `fake_harness.py` story_card 桩形状陷阱、无独立 story_card content schema 归类 `IN_SCOPE_FOR_DEV`，`PHASE-ISSUE-001`、`PHASE-ISSUE-016`、`PHASE-ISSUE-024`、`PHASE-ISSUE-025`、`PHASE-ISSUE-029` 归类 `DEFERRED_NON_BLOCKING` 或范围外非阻断。
+- Story Issue IDs：直接归属 `3-7-story-agent-fake-harness` 的台账 Issue 无；相关/跨门禁 Issue 为 `PHASE-ISSUE-001`、`PHASE-ISSUE-016`、`PHASE-ISSUE-024`、`PHASE-ISSUE-025`、`PHASE-ISSUE-029`。
+- Preflight Closure Task：未创建也未依赖 `fake_provider.py`；未复制 `fake_harness.py` 的 `{"story_card": "fake_story_card"}` 临时桩形状；实现输出固定 `unreviewed=true` / `review_status="unreviewed"`、`conflict_status="resolved_or_none"`、`merge_suggestion=null`、来源会话/题号与 `source_refs` 非空。
+- Preflight Closure Task：开发阶段未改 `epics_v2-1.md:66` 错引；状态登记阶段已将 Story 正文/References 的排序来源切到 `execution_graph.md:66`，排序事实不变。
+- Red test：`python -m unittest tests.test_story_agent_fake_harness -q` 首次失败，原因为 `ModuleNotFoundError: No module named 'superinterviewer.agents.story_agent'`，符合先测后实现预期。
+- Green/verification：见 Completion Notes 与 File List。
 
 ### Completion Notes List
 
-待实现时填写
+- 新增 `StoryAgentFakeHarness`，复用 `AgentHarness` 签名，输出 `AgentDraft(output_type="story_card")`，`agent_id="StoryAgent"`，`confidence="medium"`，并回填 `task_id`、`session_id`、`draft_id`、`created_at`。
+- `content` 固定保持未核对状态：`unreviewed=true`、`review_status="unreviewed"`；无任何分支输出 `unreviewed=false` 或已确认状态。
+- 从 `ContextPack` 聚合来源会话、题号、项目背景、考点 ID 与 `source_refs`；缺来源时使用 `session_placeholder` / `question_placeholder` 并写入 warnings。
+- 保持 EXECUTION 边界：不写 `story_library/cards/*.md`，不调用 `commit_domain_event`，不 import `superinterviewer.runtime` / `superinterviewer.storage` / `superinterviewer.tools`。
+- Issue Handling Summary：P1-1、P2-1、P2-2 已由实现与测试闭环，建议标记 `RESOLVED_PENDING_REVIEW`；P1-2 已在 Dev Agent Record 中记录正确来源，建议评审确认；`PHASE-ISSUE-001` 保持 `OPEN` 到 done registration；`PHASE-ISSUE-016` defer 到 `6-9` / `3-8` 真实模型切换；`PHASE-ISSUE-024` / `PHASE-ISSUE-025` 保持 `RESOLVED`；`PHASE-ISSUE-029` defer 到 runtime/fake-harness UI polish follow-up。
+- Suggested Ledger Status Changes：本次未直接修改台账。建议后续 done registration 追加 3-7 证据到 `PHASE-ISSUE-001`（采用 review `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done`）、`PHASE-ISSUE-024`（3-7 不碰 runtime/storage/tools）、`PHASE-ISSUE-025`（story_card 顶层与 content `source_refs` 非空），其余 Issue 状态不变。
+- 状态登记：2026-07-07 20:29 依据复审 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done` 完成 `review -> done`；代码提交 `94d6e38bf77018deb7433985250f86fdae528d5a`。本次登记清理 P2-1 的主动引用文本与排序错引，并同步 P2-2 `story-index.md` 状态。
+- 验证命令：`python -m unittest tests.test_story_agent_fake_harness -q` 3/3 OK；`python -m unittest tests.test_planner_agent_fake_harness tests.test_writer_agent_fake_harness tests.test_evaluator_agent_fake_harness tests.test_conflict_agent_fake_harness tests.test_reviewer_agent_fake_harness tests.test_report_agent_fake_harness tests.test_story_agent_fake_harness -q` 33/33 OK；`python -m superinterviewer.contracts.validate` `ok=true`；`python -m unittest discover -s tests -p "test_*.py"` 236/236 OK；LSP diagnostics 新增代码与测试均无诊断；`git diff --check` 退出码 0，仅 CRLF 提示。
 
 ### File List
 
-待实现时填写
+- `superinterviewer/agents/story_agent.py`
+- `tests/test_story_agent_fake_harness.py`
+- `_bmad-output/implementation-artifacts/stories/3-7-story-agent-fake-harness.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+
+### Change Log
+
+- 2026-07-07：实现 `StoryAgentFakeHarness` fake harness 与对应单元测试，完成 3-7 preflight `CONDITIONAL_GO` 范围内 closure，状态更新为 `review`。
+- 2026-07-07：完成状态登记，Story 状态由 `review` 更新为 `done`；同步清理复审 P2-1 文本瑕疵。

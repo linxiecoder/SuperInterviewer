@@ -1,6 +1,10 @@
+---
+baseline_commit: f766a1eb84bf5d16d12f42d073dde965d316faf3
+---
+
 # Story 6-4: question_generation_v1 Skill 内容定义（WriterAgent 问题生成：prompt template + output payload schema + 示例 fixture）
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -31,20 +35,20 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks
 
-- [ ] Task 1：编写 `question_generation_v1` 中文 prompt template（对应 AC 1-3）
-  - [ ] 1.1 落地到 `superinterviewer/skills/fixtures/skill_content/question_generation_v1/prompt_template.md`。
-  - [ ] 1.2 模板内需清楚区分 `initial`（首题/新题）与 `follow_up`（追问）两种 `question_mode` 分支提示文本。
-  - [ ] 1.3 显式加入"禁止引用故事库"的红线声明，措辞需与 `mvp_execution_design.md` 第 111 行"禁止输出：故事库主动引用"一致。
-- [ ] Task 2：定义 output payload schema（对应 AC 4、7）
-  - [ ] 2.1 落地到 `superinterviewer/skills/fixtures/skill_content/question_generation_v1/output_schema.json`。
-  - [ ] 2.2 交叉核对字段与 `question_created` 事件 payload、`CliViewModel.current_question` 结构一致。
-- [ ] Task 3：编写成功与失败示例 fixture（对应 AC 5、6）
-  - [ ] 3.1 `superinterviewer/skills/fixtures/skill_content/question_generation_v1/success_example_initial.json`。
-  - [ ] 3.2 `superinterviewer/skills/fixtures/skill_content/question_generation_v1/success_example_follow_up.json`。
-  - [ ] 3.3 `superinterviewer/skills/fixtures/skill_content/question_generation_v1/failure_example_story_library_reference.json`（主动引用故事库）。
-  - [ ] 3.4 `superinterviewer/skills/fixtures/skill_content/question_generation_v1/failure_example_no_coverage.json`（无考点归属）。
-- [ ] Task 4：把三要素组装为完整 `SkillContract` 实例（`skill_id=question_generation_v1`, `version=v1`），确保能被 6-1 的 `SkillLoader` 正确加载和校验（版本、字段完整性、`allowed_agents=[WriterAgent]`）。
-- [ ] Task 5：在 Dev Notes 写明本 Story 与 `3-2`、`3-8` 的前置关系（对应 AC 8）。
+- [x] Task 1：编写 `question_generation_v1` 中文 prompt template（对应 AC 1-3）
+  - [x] 1.1 落地到 `superinterviewer/skills/fixtures/skill_content/question_generation_v1/prompt_template.md`。
+  - [x] 1.2 模板内需清楚区分 `initial`（首题/新题）与 `follow_up`（追问）两种 `question_mode` 分支提示文本。
+  - [x] 1.3 显式加入"禁止引用故事库"的红线声明，措辞需与 `mvp_execution_design.md` 第 111 行"禁止输出：故事库主动引用"一致。
+- [x] Task 2：定义 output payload schema（对应 AC 4、7）
+  - [x] 2.1 落地到 `superinterviewer/skills/fixtures/skill_content/question_generation_v1/output_schema.json`。
+  - [x] 2.2 交叉核对字段与 `question_created` 事件 payload、`CliViewModel.current_question` 结构一致。
+- [x] Task 3：编写成功与失败示例 fixture（对应 AC 5、6）
+  - [x] 3.1 `superinterviewer/skills/fixtures/skill_content/question_generation_v1/success_example_initial.json`。
+  - [x] 3.2 `superinterviewer/skills/fixtures/skill_content/question_generation_v1/success_example_follow_up.json`。
+  - [x] 3.3 `superinterviewer/skills/fixtures/skill_content/question_generation_v1/failure_example_story_library_reference.json`（主动引用故事库）。
+  - [x] 3.4 `superinterviewer/skills/fixtures/skill_content/question_generation_v1/failure_example_no_coverage.json`（无考点归属）。
+- [x] Task 4：把三要素组装为完整 `SkillContract` 实例（`skill_id=question_generation_v1`, `version=v1`），确保能被 6-1 的 `SkillLoader` 正确加载和校验（版本、字段完整性、`allowed_agents=[WriterAgent]`）。
+- [x] Task 5：在 Dev Notes 写明本 Story 与 `3-2`、`3-8` 的前置关系（对应 AC 8）。
 
 ## Dev Notes
 
@@ -353,20 +357,50 @@ JSON Schema（简化 draft）：
 
 ### Context Reference
 
-- 待开发阶段填写（本 Story 由 create-story 批量生成，尚未进入 dev-story 阶段）。
+- 已读取完整 Story、`sprint-status.yaml`、`phase-issue-ledger.md`、6-4 预检报告、`story-index.md`，并按预检 `CONDITIONAL_GO` 进入开发。
+
+### Implementation Plan
+
+1. P1-1 裁定：`question_generation_v1` 的 Skill 输出字段使用 `question_text`，直接对齐 `CliViewModel.current_question`；Runtime 提交层负责映射为 `question_created.payload.question`。
+2. P1-2 裁定：`contract.json.version` 使用 `skill_contract.v1`；`v1` 只保留为 `skill_id` 后缀语义。
+3. P1-3 裁定：`story_card` 主动引用在 `output_schema.json` / fixture 层声明为拒绝项；Reviewer 语义层通过 `contract.blocking_conditions` 与失败 fixture 的 `audit_summary` 解释为阻塞条件。
+4. 复用 6-3 的最小落地模式：`contract.json` 放入本 Skill 内容目录，测试用临时 registry 加载，不改 `SkillLoader` / `SkillContractEnforcer`。
 
 ### Agent Model Used
 
-- 待填写。
+- GPT-5 Codex
 
 ### Debug Log
 
-- 待填写。
+- 2026-07-08 01:28：记录 baseline commit，按 6-4 预检 P1 裁定进入红测。
+- 2026-07-08 01:29：新增 `tests/test_skill_content_question_generation.py`，聚焦测试因 6-4 内容文件缺失失败，完成 red 阶段确认。
+- 2026-07-08 01:31：落地 `question_generation_v1` prompt/schema/fixtures/contract，聚焦测试 `python -B -m unittest tests.test_skill_content_question_generation -q` 通过 6/6。
+- 2026-07-08 01:32：验证通过：`python -B -m unittest tests.test_skill_content_question_generation tests.test_skill_content_coverage_plan tests.test_skill_loader -q` 通过 21/21；`python -B -m superinterviewer.contracts.validate` 返回 `ok=true`；全量 `python -B -m unittest discover -s tests -p "test_*.py"` 通过 269/269；no-excuse 检查通过。
+- 2026-07-08 01:33：`mcp__lsp.diagnostics` 检查 `tests/test_skill_content_question_generation.py`，未发现 error 级诊断。
 
 ### Completion Notes
 
-- 待填写。
+- 已落地完整中文 prompt template，覆盖 `initial` 与 `follow_up` 两种 `question_mode`，并显式写入“禁止输出：故事库主动引用”红线。
+- 已落地 output schema：Skill 输出使用 `question_text`，补齐 `coverage_name`，并用 `x-runtime_mapping` 明确 `content.question_text -> question_created.payload.question`。
+- 已落地两个成功 fixture 与两个失败 fixture；`story_card` 被排除在 schema `source_type` 枚举外，并通过 `audit_summary` / `blocking_conditions` 解释为 Reviewer 阻塞语义。
+- 已落地完整 `contract.json`：`version=skill_contract.v1`、`allowed_agents=["WriterAgent"]`、12 个 `SKILL_CONTRACT_FIELDS` 齐全，`question` 三条阻塞条件已编码。
+- 2026-07-08 13:47 状态登记：采用复审 `_bmad-output/implementation-artifacts/audits/code-review/6-4-skill-content-question-generation-v1-review-20260708-0153.md` 的 `Verdict: PASS` / `Done Eligibility: YES` / `Allowed Status Transition: review -> done`，代码提交 `8945a021cc7534dc5bbd0dd4135e4687e71f2129`，Story / sprint / index / ledger 已同步为 `done`。
 
 ### File List
 
-- 待填写。
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `_bmad-output/implementation-artifacts/stories/6-4-skill-content-question-generation-v1.md`
+- `superinterviewer/skills/fixtures/skill_content/question_generation_v1/contract.json`
+- `superinterviewer/skills/fixtures/skill_content/question_generation_v1/failure_example_no_coverage.json`
+- `superinterviewer/skills/fixtures/skill_content/question_generation_v1/failure_example_story_library_reference.json`
+- `superinterviewer/skills/fixtures/skill_content/question_generation_v1/output_schema.json`
+- `superinterviewer/skills/fixtures/skill_content/question_generation_v1/prompt_template.md`
+- `superinterviewer/skills/fixtures/skill_content/question_generation_v1/success_example_follow_up.json`
+- `superinterviewer/skills/fixtures/skill_content/question_generation_v1/success_example_initial.json`
+- `tests/test_skill_content_question_generation.py`
+
+### Change Log
+
+- 2026-07-08：实现 `question_generation_v1` Skill 内容定义并补充聚焦测试；状态待最终验证后推进到 `review`。
+- 2026-07-08：完成验证并将 Story 推进到 `review`；未执行 done registration。
+- 2026-07-08：完成 `review -> done` 状态登记；代码提交 `8945a021cc7534dc5bbd0dd4135e4687e71f2129`，关闭 `PHASE-ISSUE-011`，同步 `story-index.md` 的 6-4 状态滞后 P2。

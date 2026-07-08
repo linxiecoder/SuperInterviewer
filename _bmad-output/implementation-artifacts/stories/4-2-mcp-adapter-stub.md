@@ -1,6 +1,10 @@
+---
+baseline_commit: 711ce52692800736b42a343ba546f9ad50600ff9
+---
+
 # Story 4-2: MCPAdapter stub 与远程 MCP 默认禁用校验
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -27,26 +31,26 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：实现 `MCPRegistry`（AC 1, 2）
-  - [ ] 1.1 新建 `superinterviewer/tools/mcp_registry.py`
-  - [ ] 1.2 实现能力登记：`register_capability(server_spec, capability)`，固化 `name`/`schema`/`version`
-  - [ ] 1.3 实现发现前置校验：`is_remote=true` 且未 `enabled=true` -> 登记/发现请求本身被拒绝（不进入注册表，或注册但标记为不可发现，Dev Agent 二选一并说明）
-- [ ] Task 2：实现 `MCPAdapter` stub（AC 3, 5, 6, 7, 10）
-  - [ ] 2.1 新建 `superinterviewer/tools/mcp_adapter.py`
-  - [ ] 2.2 实现 `discover(server_id) -> list[ToolSpec]`（从 `MCPRegistry` 读取已登记且可发现的能力，转换为 `ToolSpec` 列表供 `ToolRouter.list_allowed` 消费）
-  - [ ] 2.3 实现 `execute_via_mcp(request: ToolRequest) -> ToolResult`：先调用 4-1 的 `ToolPolicyEngine` 校验（复用，不重写），通过后调用 stub/fake MCP server 模拟执行，再归一化为 `ToolResult`
-  - [ ] 2.4 构造 1-2 个 stub/fake MCP server（进程内模拟，或本地 fixture 驱动），一个标记 `is_remote=false`（本地可信），一个标记 `is_remote=true`（默认禁用，用于测试拒绝路径与显式启用路径）
-- [ ] Task 3：数据边界与显式确认校验（AC 4）
-  - [ ] 3.1 实现"启用意图"字段的显式确认校验（未携带明确启用标记时拒绝远程/外部分享/远程仓库写入类操作）
-- [ ] Task 4：禁止字段与写入副作用防御性扫描（AC 8, 9）
-  - [ ] 4.1 递归键扫描确认 `ToolResult` 不含 `event_type`/`state_change`/`DomainEvent`
-  - [ ] 4.2 静态检查确认代码路径无任何事件提交/文件写入调用
-- [ ] Task 5：静态 import 检查（AC 11）
-- [ ] Task 6：编写单元测试（AC 12）
-  - [ ] 6.1 本地可信 MCP server：登记 -> 发现 -> 执行 -> 归一化为合法 `ToolResult`（`ok`）
-  - [ ] 6.2 远程 MCP server 未显式启用：发现请求被拒绝（不出现在 `discover()` 结果中，或标记为不可用）
-  - [ ] 6.3 远程 MCP server 显式加入 allowlist 且 `enabled=true`：发现和执行均可通过（走与本地相同的 `ToolPolicyEngine` 校验链）
-  - [ ] 6.4 `execute_via_mcp` 复用 `ToolPolicyEngine`：断言未重复实现校验逻辑（可通过代码结构审查或 mock 断言调用了共享的策略引擎实例）
+- [x] Task 1：实现 `MCPRegistry`（AC 1, 2）
+  - [x] 1.1 新建 `superinterviewer/tools/mcp_registry.py`
+  - [x] 1.2 实现能力登记：`register_capability(server_spec, capability)`，固化 `name`/`schema`/`version`
+  - [x] 1.3 实现发现前置校验：`is_remote=true` 且未 `enabled=true` -> 登记/发现请求本身被拒绝（不进入注册表，或注册但标记为不可发现，Dev Agent 二选一并说明）
+- [x] Task 2：实现 `MCPAdapter` stub（AC 3, 5, 6, 7, 10）
+  - [x] 2.1 新建 `superinterviewer/tools/mcp_adapter.py`
+  - [x] 2.2 实现 `discover(server_id) -> list[ToolSpec]`（从 `MCPRegistry` 读取已登记且可发现的能力，转换为 `ToolSpec` 列表供 `ToolRouter.list_allowed` 消费）
+  - [x] 2.3 实现 `execute_via_mcp(request: ToolRequest) -> ToolResult`：先调用 4-1 的 `ToolPolicyEngine` 校验（复用，不重写），通过后调用 stub/fake MCP server 模拟执行，再归一化为 `ToolResult`
+  - [x] 2.4 构造 1-2 个 stub/fake MCP server（进程内模拟，或本地 fixture 驱动），一个标记 `is_remote=false`（本地可信），一个标记 `is_remote=true`（默认禁用，用于测试拒绝路径与显式启用路径）
+- [x] Task 3：数据边界与显式确认校验（AC 4）
+  - [x] 3.1 实现"启用意图"字段的显式确认校验（未携带明确启用标记时拒绝远程/外部分享/远程仓库写入类操作）
+- [x] Task 4：禁止字段与写入副作用防御性扫描（AC 8, 9）
+  - [x] 4.1 递归键扫描确认 `ToolResult` 不含 `event_type`/`state_change`/`DomainEvent`
+  - [x] 4.2 静态检查确认代码路径无任何事件提交/文件写入调用
+- [x] Task 5：静态 import 检查（AC 11）
+- [x] Task 6：编写单元测试（AC 12）
+  - [x] 6.1 本地可信 MCP server：登记 -> 发现 -> 执行 -> 归一化为合法 `ToolResult`（`ok`）
+  - [x] 6.2 远程 MCP server 未显式启用：发现请求被拒绝（不出现在 `discover()` 结果中，或标记为不可用）
+  - [x] 6.3 远程 MCP server 显式加入 allowlist 且 `enabled=true`：发现和执行均可通过（走与本地相同的 `ToolPolicyEngine` 校验链）
+  - [x] 6.4 `execute_via_mcp` 复用 `ToolPolicyEngine`：断言未重复实现校验逻辑（可通过代码结构审查或 mock 断言调用了共享的策略引擎实例）
 
 ## Dev Notes（开发说明）
 
@@ -132,16 +136,64 @@ superinterviewer/
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
+
+### Conditional Preflight Triage
+
+- Preflight Verdict：`GO`。
+- P0：无。
+- P1：无。
+- P2：`PHASE-ISSUE-001`（PROCESS-GATE-ALL，OPEN）。
+- Story Issue IDs：`PHASE-ISSUE-001`。
+- `PHASE-ISSUE-001` 分类：`DEFERRED_NON_BLOCKING`。该 Issue 只约束后续 `done registration` 的证据标准，不阻塞当前 dev/review；目标阶段为本 Story 后续 `done registration`。
+- 阻塞类分类：`BLOCKED_PRODUCT_DECISION_REQUIRED` 无；`BLOCKED_SCOPE_EXPANSION_REQUIRED` 无；`BLOCKED_DEPENDENCY_APPROVAL_REQUIRED` 无。
+
+### Issue Handling Summary
+
+- `PHASE-ISSUE-001`：本次开发阶段不直接修改台账；建议保持 `OPEN`，开发处理状态记为 `DEFERRED`，后续 `done registration` 必须引用最新 review/re-review 的 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done` 证据标准。
+- 本 Story 无 `IN_SCOPE_FOR_DEV` 台账 Issue；未处理其他 Story 的台账问题。
+
+### Implementation Decisions
+
+- `MCPRegistry` 对同一 `server_id + name + version` 的完全相同能力采用幂等登记；若同键内容不同或同名 tool 被其他 server/version 抢占，则显式拒绝为 `MCPCapabilityConflict`。
+- 远程 MCP server 若 `is_remote=true` 且 `enabled=false`，登记阶段直接拒绝为 `MCPDiscoveryDenied`，不进入注册表，因此不可发现。
+- `MCPAdapter.execute_via_mcp` 先调用共享 `ToolPolicyEngine.evaluate(request, spec)`，通过后才检查 MCP 显式启用意图并调用 stub server；未复制 allowlist/scope/privacy/source_refs 校验逻辑。
+- 显式启用意图字段为 `request.arguments.explicit_mcp_enable == true`；远程 MCP、`external_share`、`remote_repository_write` 均未携带该字段时返回 `denied`。
 
 ### Debug Log References
 
-待实现时填写
+- `python -B -m unittest tests.test_mcp_adapter_stub -q`：红灯，预期失败为 `ModuleNotFoundError: No module named 'superinterviewer.tools.mcp_adapter'`。
+- `python -B -m unittest tests.test_mcp_adapter_stub -q`：10/10 通过。
+- `python -B -m unittest tests.test_mcp_adapter_stub tests.test_tool_router_and_policy_engine tests.test_tool_contract -q`：28/28 通过。
+- `python -B -m superinterviewer.contracts.validate`：`ok: true`。
+- `python -B -m compileall superinterviewer tests -q`：通过。
+- `Select-String -Path superinterviewer\tools\mcp_registry.py,superinterviewer\tools\mcp_adapter.py,tests\test_mcp_adapter_stub.py -Pattern "\bAny\b|type: ignore|pyright: ignore|except Exception|except BaseException|import asyncio|pandas|cast\(" -CaseSensitive`：无命中。
+- `Select-String -Path superinterviewer\tools\mcp_registry.py,superinterviewer\tools\mcp_adapter.py -Pattern "superinterviewer\.runtime|superinterviewer\.storage|append_event|rebuild_state|events\.jsonl|state\.json" -CaseSensitive`：无命中。
+- pure LOC：`mcp_registry.py` 64、`mcp_adapter.py` 129、`tests/test_mcp_adapter_stub.py` 220；测试文件处于 200-250 warning band，未超过 250 上限，下一次继续增长前建议拆分测试 helper。
+- LSP diagnostics：`mcp_registry.py`、`mcp_adapter.py`、`tests/test_mcp_adapter_stub.py` 均为 `No diagnostics found`。
+- `python -B -m unittest discover -s tests -p "test_*.py" -q`：257/257 通过。
 
 ### Completion Notes List
 
-待实现时填写
+- 已新增 `MCPRegistry` / `MCPServerSpec` / `MCPCapability`，支持 tool/resource/prompt 能力登记并固化 `name`、`input_schema`/`output_schema`、`version`。
+- 已实现远程 server 默认不可发现：`is_remote=true` 且 `enabled=false` 在登记阶段直接拒绝，不进入注册表。
+- 已新增 `MCPAdapter` 与 `StubMCPServer`，`discover(server_id)` 将已登记 tool 能力转换为 0-5 `ToolSpec`，`execute_via_mcp` 复用 4-1 `ToolPolicyEngine` 后再执行 stub handler。
+- 已实现远程 MCP、外部分享、远程仓库写入的显式启用意图校验；未携带 `explicit_mcp_enable=true` 时返回 `ToolResult.status="denied"`。
+- 已对 MCP 结果执行递归禁止字段扫描与 0-5 `ToolResult` 校验；发现 `event_type` / `state_change` / `DomainEvent` 时返回安全 `error`，不泄漏禁止字段。
+- 已新增本地 fixture `superinterviewer/tools/fixtures/mcp/local_capabilities.json`，覆盖 tool/resource/prompt 能力发现输入。
+- 未新增依赖，未修改 `runtime/`、`storage/`、`agents/` 实现文件，未写 `events.jsonl` / `state.json`，未直接修改台账。
+- Story 状态已推进到 `review`；`sprint-status.yaml` 中 `4-2-mcp-adapter-stub` 同步推进到 `review`。
+- 2026-07-07 23:36 状态登记：采用复审报告 `4-2-mcp-adapter-stub-review-20260707-2327.md` 的 `Verdict: PASS` / `Done Eligibility: YES` / `Allowed Status Transition: review -> done`，代码提交 `01582f7`，Story 与 sprint 状态登记为 `done`。
 
 ### File List
 
-待实现时填写
+- `_bmad-output/implementation-artifacts/stories/4-2-mcp-adapter-stub.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `superinterviewer/tools/mcp_registry.py`
+- `superinterviewer/tools/mcp_adapter.py`
+- `superinterviewer/tools/fixtures/mcp/local_capabilities.json`
+- `tests/test_mcp_adapter_stub.py`
+
+### Suggested Ledger Status Changes
+
+- `PHASE-ISSUE-001`：建议保持 `OPEN`；本次 dev/review 处理状态为 `DEFERRED`，目标阶段为后续 `done registration`，届时必须引用最新 review/re-review 的 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done` 证据标准。

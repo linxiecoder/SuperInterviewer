@@ -1,6 +1,10 @@
+---
+baseline_commit: 94d6e38bf77018deb7433985250f86fdae528d5a
+---
+
 # Story 4-1: ToolRouter + ToolPolicyEngine（allowlist/scope/privacy/source_refs 校验，本地可信工具注册，远程默认禁用）
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -29,33 +33,35 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：定义 `ToolRouter`/`ToolPolicyEngine`/`NativeToolAdapter` 类骨架（AC 1）
-  - [ ] 1.1 新建 `superinterviewer/tools/router.py`（`ToolRouter`）
-  - [ ] 1.2 新建 `superinterviewer/tools/policy_engine.py`（`ToolPolicyEngine`）
-  - [ ] 1.3 新建 `superinterviewer/tools/native_adapter.py`（`NativeToolAdapter`，包装 1-2 个本地读工具）
-- [ ] Task 2：实现 `ToolPolicyEngine` 校验链（AC 2, 3, 6, 7, 8, 10）
-  - [ ] 2.1 allowlist 校验：`tool_name` 未注册 -> `denied`
-  - [ ] 2.2 scope 校验：`scope.scope_type` 缺失/越界 -> `denied`
-  - [ ] 2.3 远程默认拒绝：`is_remote=true` 且未显式 `enabled=true` -> `denied`
-  - [ ] 2.4 `caller` 合法性校验
-  - [ ] 2.5 `source_refs_required` 校验：无法产出有效 `source_refs` 时不得返回 `ok`
-  - [ ] 2.6 确保任何校验分支都不读取或依赖 `ToolResult.data` 的具体内容来改变判定
-- [ ] Task 3：实现 `ToolRouter.execute`/`register`/`list_allowed`（AC 1, 4, 5, 9, 11）
-  - [ ] 3.1 `register`：写入内存态 `ToolSpec` 注册表（本 Story 不要求持久化到磁盘，内存注册表即可，若需要持久化需在 Dev Notes 说明选型但不得落到 `storage/`）
-  - [ ] 3.2 `list_allowed`：按 `caller`+`scope` 过滤注册表
-  - [ ] 3.3 `execute`：先过 `ToolPolicyEngine`，通过后调用 `NativeToolAdapter`，归一化为 `ToolResult`；`denied` 分支直接短路，不调用 adapter
-  - [ ] 3.4 错误处理：adapter 抛出异常时归一化为 `status="error"`，`error` 字段只含脱敏摘要
-- [ ] Task 4：禁止字段与写入副作用防御性扫描（AC 4, 12）
-  - [ ] 4.1 递归键扫描确认 `ToolResult` 不含 `event_type`/`state_change`/`DomainEvent`
-  - [ ] 4.2 静态检查确认代码路径无任何事件提交/文件写入调用
-- [ ] Task 5：静态 import 检查（AC 13）
-- [ ] Task 6：编写单元测试（AC 14）
-  - [ ] 6.1 成功路径：合法工具、合法 scope、本地可信、非远程 -> `ok` 且 `source_refs` 非空
-  - [ ] 6.2 allowlist miss -> `denied`
-  - [ ] 6.3 scope invalid -> `denied`
-  - [ ] 6.4 remote 未启用 -> `denied`
-  - [ ] 6.5 `source_refs_required=true` 但无法产出 -> 不返回 `ok`
-  - [ ] 6.6 `register`/`list_allowed` 行为正确性
+- [x] Task 1：定义 `ToolRouter`/`ToolPolicyEngine`/`NativeToolAdapter` 类骨架（AC 1）
+  - [x] 1.1 新建 `superinterviewer/tools/router.py`（`ToolRouter`）
+  - [x] 1.2 新建 `superinterviewer/tools/policy_engine.py`（`ToolPolicyEngine`）
+  - [x] 1.3 新建 `superinterviewer/tools/native_adapter.py`（`NativeToolAdapter`，包装 1-2 个本地读工具）
+- [x] Task 2：实现 `ToolPolicyEngine` 校验链（AC 2, 3, 6, 7, 8, 10）
+  - [x] 2.1 allowlist 校验：`tool_name` 未注册 -> `denied`
+  - [x] 2.2 scope 校验：`scope.scope_type` 缺失/越界 -> `denied`
+  - [x] 2.3 远程默认拒绝：`is_remote=true` 且未显式 `enabled=true` -> `denied`
+  - [x] 2.4 `caller` 合法性校验
+  - [x] 2.5 `source_refs_required` 校验：无法产出有效 `source_refs` 时不得返回 `ok`
+  - [x] 2.6 确保任何校验分支都不读取或依赖 `ToolResult.data` 的具体内容来改变判定
+- [x] Task 3：实现 `ToolRouter.execute`/`register`/`list_allowed`（AC 1, 4, 5, 9, 11）
+  - [x] 3.1 `register`：写入内存态 `ToolSpec` 注册表（本 Story 不要求持久化到磁盘，内存注册表即可，若需要持久化需在 Dev Notes 说明选型但不得落到 `storage/`）
+  - [x] 3.2 `list_allowed`：按 `caller`+`scope` 过滤注册表
+  - [x] 3.3 `execute`：先过 `ToolPolicyEngine`，通过后调用 `NativeToolAdapter`，归一化为 `ToolResult`；`denied` 分支直接短路，不调用 adapter
+  - [x] 3.4 错误处理：adapter 抛出异常时归一化为 `status="error"`，`error` 字段只含脱敏摘要
+- [x] Task 4：禁止字段与写入副作用防御性扫描（AC 4, 12）
+  - [x] 4.1 递归键扫描确认 `ToolResult` 不含 `event_type`/`state_change`/`DomainEvent`
+  - [x] 4.2 静态检查确认代码路径无任何事件提交/文件写入调用
+- [x] Task 5：静态 import 检查（AC 13）
+- [x] Task 6：编写单元测试（AC 14）
+  - [x] 6.1 成功路径：合法工具、合法 scope、本地可信、非远程 -> `ok` 且 `source_refs` 非空
+  - [x] 6.2 allowlist miss -> `denied`
+  - [x] 6.3 scope invalid -> `denied`
+  - [x] 6.4 remote 未启用 -> `denied`
+  - [x] 6.5 `source_refs_required=true` 但无法产出 -> 不返回 `ok`
+  - [x] 6.6 `register`/`list_allowed` 行为正确性
+- [x] Review Follow-ups（审计修复）
+  - [x] P1-1：`ToolRouter.execute` 合成的 `denied`/`error` `ToolResult.error` 从字符串错误码改为 schema 合规 object，并补充 denied/error 回归断言。
 
 ## Dev Notes（开发说明）
 
@@ -142,20 +148,96 @@ superinterviewer/
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/architecture/control-resolution-plan.md#5.4 Reviewer Requirement 表, 121-131行（tool_result 行 131 行）]
 - [Source: _bmad-output/implementation-artifacts/stories/0-5-tool-request-result-schema.md（ToolRequest/ToolResult/ToolSpec 结构定义权威来源）]
 
+## Change Log
+
+- 2026-07-07 22:41：依据复审 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done` 与代码提交 `711ce52692800736b42a343ba546f9ad50600ff9`，完成 `review -> done` 状态登记；同步 Story、`sprint-status.yaml`、`story-index.md`、台账与 done-registration 报告。
+- 2026-07-07 22:03：修复审计 P1-1，将合成 `ToolResult.error` 改为 `{"code": ...}`，补充 allowlist miss 与 adapter error 路径断言，生成 fix report，Story 保持 `review`。
+- 2026-07-07 21:15：实现 `ToolRouter`、`ToolPolicyEngine`、`NativeToolAdapter`、工具层结构化错误与单元测试覆盖；`PHASE-ISSUE-009` 的 caller 边界、敏感工具 default-deny + 显式 allowlist、不扩展 `allowed_callers` 理由已在实现和测试中闭合；Story 与 `sprint-status.yaml` 推进到 `review`。
+
 ## Dev Agent Record（开发代理记录）
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
+
+### Conditional Preflight Triage
+
+- Preflight Verdict：`CONDITIONAL_GO`。
+- P0：无。
+- P1：无。
+- P2：`PHASE-ISSUE-009`。
+- Story Issue IDs：`PHASE-ISSUE-009`。
+- `PHASE-ISSUE-001`：`PROCESS-GATE-ALL`，只约束后续 done registration 证据标准；本次 dev/review 分类为 `DEFERRED_NON_BLOCKING`。
+- `PHASE-ISSUE-022`：已 `RESOLVED`，本次遵循其结论：`source_refs_required` 由 `ToolRequest` / `ToolSpec` 输入决定，不从 `ToolResult` 读取。
+- `PHASE-ISSUE-009` 分类：`IN_SCOPE_FOR_DEV`。caller 边界、`privacy_class=sensitive` default-deny + 显式 allowlist、远程默认拒绝与不扩展 `allowed_callers` 的理由均落在本 Story 允许的 `superinterviewer/tools/` 与对应测试范围内；无新增依赖、无 Runtime/Storage/Agent 越权修改。
+- 阻塞类分类：`BLOCKED_PRODUCT_DECISION_REQUIRED` 无；`BLOCKED_SCOPE_EXPANSION_REQUIRED` 无；`BLOCKED_DEPENDENCY_APPROVAL_REQUIRED` 无。
+
+### Issue Handling Summary
+
+- `PHASE-ISSUE-009`：已处理为建议 `RESOLVED_PENDING_REVIEW`。实现证据：`ToolPolicyEngine` 只允许已注册、`enabled=true`、caller 属于 `allowed_callers` 且 scope/resource_ids 合法的请求；`ToolRouter` 对 allowlist miss 先短路，不调用 adapter；远程 `is_remote=true` 且 `enabled=false` 返回 `denied`；`NativeToolAdapter` 默认仅包装本地可信读工具；测试覆盖 caller 越权、scope 越界、resource_ids 越界、remote disabled、allowlist miss、source_refs 缺失、递归禁止字段与脱敏错误。
+- `PHASE-ISSUE-022`：保持 `RESOLVED`，本 Story 未重新打开。实现中 `source_refs_required` 只来自 `ToolRequest`/`ToolSpec`，未从 `ToolResult` 读取该字段。
+- `PHASE-ISSUE-001`：保持 `OPEN`，分类为 `DEFERRED_NON_BLOCKING`；后续 done registration 仍需引用最新 review/re-review 的 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done` 证据标准。
+- 未处理其他 Story 的台账问题，未直接修改 `phase-issue-ledger.md`。
+
+### Preflight Closure Task
+
+- 已将 `PHASE-ISSUE-009` 的绑定约束并入 Task 2 / Task 3 / Task 4 / Task 5：`caller=runtime` 运行期校验、敏感工具 default-deny + 显式 allowlist、远程默认拒绝、`ToolResult` 禁止字段递归扫描、无 Runtime/Storage import 与无状态写入调用。
+- 不扩展 `allowed_callers` 的理由：MVP 范围内只有 Runtime 生成 `ToolRequest`，0-5 `ToolSpec.allowed_callers` 契约已限定为 `runtime`，Skill 不执行工具，本 Story 只做工具访问与策略校验，不新增 Skill 内部工具调用入口。
+- 产品场景层面的 sensitive 工具白名单覆盖范围仍建议在 review 前由产品确认；当前实现采用 default-deny + 显式注册策略，不把未确认场景放行。
+
+### Review Follow-ups
+
+- P1-1：已修复。`superinterviewer/tools/router.py` 的 `_base_result` 现在返回 `error: {"code": <error_code>}`，使合成 `denied`/`error` `ToolResult` 符合 0-5 schema 的 `object|null` 约束；`tests/test_tool_router_and_policy_engine.py` 新增 `error_code` 断言并覆盖 allowlist miss 与 adapter error 路径。
+- P0：无。
+- P2：本次仅登记和分类，不主动修复。P2-1 归 `fix-during-status-registration`；P2-2 至 P2-7 保持审计报告分类 `defer`。
 
 ### Debug Log References
 
-待实现时填写
+- `python -B -m unittest tests.test_tool_router_and_policy_engine -q`：红灯，2 个失败均为预期原因：旧实现返回字符串 `error`，不符合对象形态。
+- `python -B -m unittest tests.test_tool_router_and_policy_engine -q`：修复后 11/11 通过。
+- `python -B -m unittest tests.test_tool_router_and_policy_engine tests.test_tool_contract -q`：18/18 通过。
+- `python -B -m superinterviewer.contracts.validate`：`ok: true`。
+- `python -B -m compileall superinterviewer tests -q`：通过。
+- `python -B -m unittest discover -s tests -p "test_*.py" -q`：247/247 通过。
+- 静态边界扫描：`superinterviewer/tools/*.py` 无 Runtime/Storage import、事件提交、`events.jsonl` 或 `state.json` 命中。
+- `python -B -m unittest tests.test_tool_router_and_policy_engine -q`：红灯，失败原因为 `ModuleNotFoundError: No module named 'superinterviewer.tools'`。
+- `python -B -m unittest tests.test_tool_router_and_policy_engine -q`：红灯后修正测试 helper 空 `source_refs` 回退问题；最终 11/11 通过。
+- `python -B -m unittest tests.test_tool_router_and_policy_engine tests.test_tool_contract -q`：18/18 通过。
+- `python -B -m superinterviewer.contracts.validate`：`ok: true`，全部契约 fixture 符合预期 accepted/rejected。
+- `python -B -m compileall superinterviewer tests -q`：通过。
+- `python -B -m unittest discover -s tests -p "test_*.py" -q`：247/247 通过。
+- LSP diagnostics：`superinterviewer/tools/errors.py`、`native_adapter.py`、`policy_engine.py`、`router.py`、`tests/test_tool_router_and_policy_engine.py` 均为 `No diagnostics found`。
+- `Select-String -Path superinterviewer\tools\*.py,tests\test_tool_router_and_policy_engine.py -Pattern "\bAny\b|type: ignore|pyright: ignore|except Exception|except BaseException|import asyncio|pandas|cast\(" -CaseSensitive`：无命中。
+- `Select-String -Path superinterviewer\tools\*.py -Pattern "superinterviewer\.runtime|superinterviewer\.storage|append_event|rebuild_state|events\.jsonl|state\.json" -CaseSensitive`：无命中。
+- pure LOC：`errors.py` 13、`native_adapter.py` 53、`policy_engine.py` 82、`router.py` 79、`tests/test_tool_router_and_policy_engine.py` 130，均低于 250 上限。
+- `git diff --check`：退出 0；仅提示既有 `_bmad-output` 文件 LF/CRLF 工作树警告。
 
 ### Completion Notes List
 
-待实现时填写
+- 已新增 `ToolRouter.register` / `execute` / `list_allowed`，使用内存态 `ToolSpec` 注册表，不持久化到磁盘。
+- 已新增 `ToolPolicyEngine`，复用 0-5 `tool_validate` 契约函数，校验 allowlist、caller、scope/resource_ids、operation、privacy、remote/enabled 与 `source_refs_required` 输入语义。
+- 已新增 `NativeToolAdapter`，默认包装 `read_resume_fragment` 与 `read_job_fragment` 两个本地可信读工具；测试中也可注入窄 handler 驱动失败路径。
+- `ToolRouter.execute` 在 allowlist miss / policy denied 时短路，不调用底层 adapter；adapter 异常归一化为 `status="error"` 且 `error={"code": "native_tool_error"}`，不泄漏异常原文。
+- `ToolResult` 返回前执行递归禁止字段扫描；发现 `event_type` / `state_change` / `DomainEvent` 时返回安全 `error` 结果。
+- `status="ok"` 且要求 `source_refs` 的结果必须带非空 `source_refs`；否则降级为 `denied`。
+- 本 Story 未新增依赖，未修改 `runtime/`、`storage/`、`agents/` 实现文件，未写 `events.jsonl` / `state.json`，未直接修改台账。
+- Story 状态已推进到 `review`；`sprint-status.yaml` 中 `4-1-tool-router-and-policy-engine` 同步推进到 `review`。
+- 本次审计修复只处理 P1-1；P2 均按审计报告分类保留为后续 `status-registration-only` 或后续阶段事项。
+- 2026-07-07 22:41 状态登记：代码提交 `711ce52692800736b42a343ba546f9ad50600ff9` 后，依据复审 PASS 完成 `review -> done`；P2-1 已在 `story-index.md` 同步修复，P2-2 至 P2-7 保持 `defer`；`PHASE-ISSUE-009` 按台账枚举登记为 `RESOLVED`，`PHASE-ISSUE-001` 保持 `OPEN`。
 
 ### File List
 
-待实现时填写
+- `_bmad-output/implementation-artifacts/stories/4-1-tool-router-and-policy-engine.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `superinterviewer/tools/errors.py`
+- `superinterviewer/tools/native_adapter.py`
+- `superinterviewer/tools/policy_engine.py`
+- `superinterviewer/tools/router.py`
+- `tests/test_tool_router_and_policy_engine.py`
+- `_bmad-output/implementation-artifacts/audits/fixes/4-1-tool-router-and-policy-engine-fix-20260707-2203.md`
+
+### Suggested Ledger Status Changes
+
+- `PHASE-ISSUE-009`：建议 `OPEN -> RESOLVED_PENDING_REVIEW`。证据为本 Story 实现、`tests/test_tool_router_and_policy_engine.py`、聚焦/相邻/全量测试与静态边界扫描。review 阶段仍需确认产品是否接受当前 sensitive 工具白名单的 default-deny + 显式注册策略覆盖第一版场景。
+- `PHASE-ISSUE-001`：建议保持 `OPEN`，作为 `PROCESS-GATE-ALL` 留给后续 done registration 逐次引用。
+- `PHASE-ISSUE-022`：建议保持 `RESOLVED`，本 Story 已遵循其输入边界结论。

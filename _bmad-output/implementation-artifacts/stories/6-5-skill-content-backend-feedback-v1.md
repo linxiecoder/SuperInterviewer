@@ -1,6 +1,10 @@
+---
+baseline_commit: 8945a021cc7534dc5bbd0dd4135e4687e71f2129
+---
+
 # Story 6-5: backend_feedback_v1 Skill 内容定义（EvaluatorAgent 后端工程点评：prompt template + output payload schema + fixture）
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -36,19 +40,19 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：编写 `backend_feedback_v1` 中文 prompt template（对应 AC 1-7）
-  - [ ] 1.1 落地到 `superinterviewer/skills/fixtures/skill_content/backend_feedback_v1/prompt_template.md`。
-  - [ ] 1.2 显式列出五个评分维度、权重、1-5 分锚点定义、免责声明固定文本、2 分钟/30 秒参考回答要求。
-  - [ ] 1.3 显式加入"不得输出考点状态更新"和"不得保存隐藏思维链"的红线声明。
-- [ ] Task 2：定义 output payload schema（对应 AC 8、11）
-  - [ ] 2.1 落地到 `superinterviewer/skills/fixtures/skill_content/backend_feedback_v1/output_schema.json`。
-  - [ ] 2.2 交叉核对字段与 `feedback_generated` 事件 payload 一致（`feedback_id`、`answer_id`、`score`、`evidence`、`loss_points`、`next_actions`）。
-- [ ] Task 3：编写成功与失败示例 fixture（对应 AC 9、10）
-  - [ ] 3.1 `superinterviewer/skills/fixtures/skill_content/backend_feedback_v1/success_example.json`。
-  - [ ] 3.2 `superinterviewer/skills/fixtures/skill_content/backend_feedback_v1/failure_example_no_evidence.json`（无证据引用）。
-  - [ ] 3.3 `superinterviewer/skills/fixtures/skill_content/backend_feedback_v1/failure_example_out_of_scope_scoring.json`（岗位范围外评分，如混入前端框架维度）。
-- [ ] Task 4：把三要素组装为完整 `SkillContract` 实例（`skill_id=backend_feedback_v1`, `version=v1`），确保能被 6-1 的 `SkillLoader` 正确加载和校验（`allowed_agents=[EvaluatorAgent]`）。
-- [ ] Task 5：在 Dev Notes 写明本 Story 与 `3-3`、`3-8` 的前置关系（对应 AC 12）。
+- [x] Task 1：编写 `backend_feedback_v1` 中文 prompt template（对应 AC 1-7）
+  - [x] 1.1 落地到 `superinterviewer/skills/fixtures/skill_content/backend_feedback_v1/prompt_template.md`。
+  - [x] 1.2 显式列出五个评分维度、权重、1-5 分锚点定义、免责声明固定文本、2 分钟/30 秒参考回答要求。
+  - [x] 1.3 显式加入"不得输出考点状态更新"和"不得保存隐藏思维链"的红线声明。
+- [x] Task 2：定义 output payload schema（对应 AC 8、11）
+  - [x] 2.1 落地到 `superinterviewer/skills/fixtures/skill_content/backend_feedback_v1/output_schema.json`。
+  - [x] 2.2 交叉核对字段与 `feedback_generated` 事件 payload 一致（`feedback_id`、`answer_id`、`score`、`evidence`、`loss_points`、`next_actions`）。
+- [x] Task 3：编写成功与失败示例 fixture（对应 AC 9、10）
+  - [x] 3.1 `superinterviewer/skills/fixtures/skill_content/backend_feedback_v1/success_example.json`。
+  - [x] 3.2 `superinterviewer/skills/fixtures/skill_content/backend_feedback_v1/failure_example_no_evidence.json`（无证据引用）。
+  - [x] 3.3 `superinterviewer/skills/fixtures/skill_content/backend_feedback_v1/failure_example_out_of_scope_scoring.json`（岗位范围外评分，如混入前端框架维度）。
+- [x] Task 4：把三要素组装为完整 `SkillContract` 实例（`skill_id=backend_feedback_v1`, `version=v1`），确保能被 6-1 的 `SkillLoader` 正确加载和校验（`allowed_agents=[EvaluatorAgent]`）。
+- [x] Task 5：在 Dev Notes 写明本 Story 与 `3-3`、`3-8` 的前置关系（对应 AC 12）。
 
 ## Dev Notes（开发说明）
 
@@ -353,24 +357,62 @@ JSON Schema（简化 draft）：
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/prd-rewritten-v2.1.md#FR-16, 275-286行（评分维度、锚点、免责声明）；#FR-17, 287-295行（证据化点评）；#FR-18, 296-304行（改进方向、参考回答）；#NFR-2, 435-437行（模型调用最小化）；#NFR-3, 439-441行（禁止保存隐藏推理）]
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/epics_v2-1.md#SKILL CONTENT READINESS, 546-576行（明确 `backend_feedback_v1` 是 4 个必须在 `3-8-real-model-harness-integration` 之前完成的核心 Skill 之一）]
 
+## Change Log
+
+- 2026-07-08 14:22：实现 `backend_feedback_v1` prompt template、output schema、成功/失败 fixture、完整 `SkillContract` 与 unittest 覆盖；Story 与 sprint-status 推进到 `review`。
+- 2026-07-08 15:28：完成 status registration；依据复审 `PASS` / `Done Eligibility: YES` / `Allowed Status Transition: review -> done` 与代码提交 `7b6932d`，Story 状态推进到 `done`。
+
 ## Dev Agent Record（开发代理记录）
 
 ### Context Reference
 
-- 待开发阶段填写（本 Story 由 create-story 批量生成，尚未进入 dev-story 阶段）。
+- Story：`_bmad-output/implementation-artifacts/stories/6-5-skill-content-backend-feedback-v1.md`
+- Sprint：`_bmad-output/implementation-artifacts/sprint-status.yaml`
+- Preflight：`_bmad-output/implementation-artifacts/audits/preflight/6-5-skill-content-backend-feedback-v1-preflight-20260708-1401.md`
+- Ledger：`_bmad-output/implementation-artifacts/audits/phase/phase-issue-ledger.md`
+- 前置核对：硬前置 `6-1-skill-loader-and-enforcement` 为 `done`，`loader.py`、`enforcement.py`、`tests/test_skill_loader.py` 等产物实测存在；传递前置 `0-6-skill-contract-schema` 为 `done`；建议参考 `6-2-reviewer-requirement-fixtures` 为 `done`。
 
 ### Agent Model Used
 
-- 待填写。
+- GPT-5 Codex
 
 ### Debug Log
 
-- 待填写。
+- 已读取 Story、`sprint-status.yaml`、预检报告与 phase issue ledger；当前 Story 命中台账 Issue 为 `PHASE-ISSUE-012`，`PHASE-ISSUE-001` 为 done-registration 阶段 `PROCESS-GATE-ALL`，本次 dev/review 不直接关闭。
+- bmad workflow customization：`activation_steps_prepend=[]`、`activation_steps_append=[]`、`on_complete=""`；项目未发现 `project-context.md`。
+- Conditional Preflight Triage：Verdict=`CONDITIONAL_GO`；P0=`无`；P1=`P1-1/P1-2/P1-3`；P2=`P2-1..P2-7`。分类：`P1-1=IN_SCOPE_FOR_DEV`（content -> `feedback_generated` 显式映射）、`P1-2=IN_SCOPE_FOR_DEV`（`version="skill_contract.v1"`）、`P1-3=IN_SCOPE_FOR_DEV`（schema 层 vs reviewer 层分轨）、`PHASE-ISSUE-012=IN_SCOPE_FOR_DEV`；后续 sibling/阶段项为 `DEFERRED_NON_BLOCKING`；阻塞类分类为空。
+- CodeGraph 已核对 6-1/6-3/6-4 现有模式：`SkillLoader` 从指定 registry 目录加载 `contract.json`，`SkillContractEnforcer.check_output_schema` 只做结构校验；本 Story 不修改 `loader.py` / `enforcement.py`。
+- 红阶段：新增 `tests/test_skill_content_backend_feedback.py` 后，`python -B -m unittest tests.test_skill_content_backend_feedback -q` 因 `backend_feedback_v1` 内容文件缺失失败，确认测试指向本 Story 交付物。
+- 绿阶段：新增 `prompt_template.md`、`output_schema.json`、`success_example.json`、`failure_example_no_evidence.json`、`failure_example_out_of_scope_scoring.json`、`contract.json`；未新增依赖。
+- `python -B -m unittest tests.test_skill_content_backend_feedback -q`：6/6 通过。
+- `python -B -m unittest tests.test_skill_content_backend_feedback tests.test_skill_content_coverage_plan tests.test_skill_content_question_generation -q`：18/18 通过。
+- `python -B -m superinterviewer.contracts.validate`：`ok=true`。
+- `python -B -m unittest discover -s tests -p "test_*.py" -q`：275/275 通过。
+- `python -B -m compileall superinterviewer tests -q`：通过。
+- `git diff --check`：通过；仅输出既有 LF/CRLF 工作树提示，无 whitespace error。
+- LSP diagnostics：`tests/test_skill_content_backend_feedback.py` 为 `No diagnostics found`；环境中 `basedpyright` 未安装，实际可用 Python LSP 为 `pyright`。
+- 代码质量扫描：`tests/test_skill_content_backend_feedback.py` 未命中 `Any`、`type: ignore`、`pyright: ignore`、宽泛异常、`cast(`、`import asyncio`、`import pandas`；pure LOC 为 166。
+- 禁用字段扫描：`backend_feedback_v1` 内容目录未命中 `next_state`、`state_change`、`transition`、`commit_intent`、`event_type`、`coverage_status`、`coverage_progress`、`coverage_status_update`；命中仅出现在测试禁用字段常量中。
 
 ### Completion Notes
 
-- 待填写。
+- 已交付完整中文 prompt template，包含五维评分权重、1-5 分锚点、固定免责声明、证据化点评、2 分钟/30 秒参考回答、岗位范围边界、不得输出考点状态更新、不得保存或输出隐藏思维链。
+- `output_schema.json` 明确 `content.overall_score -> feedback_generated.payload.score`、`content.dimensions[].rationale + content.source_refs -> feedback_generated.payload.evidence`、`content.dimensions[].loss_points -> feedback_generated.payload.loss_points`、Runtime 从 `content.dimensions[].improvement` 派生 `next_actions`，关闭 P1-1。
+- `contract.json` 使用 `version="skill_contract.v1"`，包含 12 个 `SKILL_CONTRACT_FIELDS`，`allowed_agents=["EvaluatorAgent"]`，`task_type="feedback"`，通过 `SkillLoader` 与 `validate_skill_contract`，关闭 P1-2、P2-2、P2-3。
+- 失败 fixture 分轨：`failure_example_no_evidence.json` 缺少 `content.source_refs`，由 schema 层返回 `retryable_error`；`failure_example_out_of_scope_scoring.json` 结构合法但混入前端框架评分依据，由 `contract.blocking_conditions` + `audit_summary` 标记 reviewer 层 `out_of_scope_scoring`。`hidden_chain_of_thought` 已编码在 `contract.blocking_conditions` / `reviewer_requirement` 中；本 Story 不额外新增未列入 Tasks 的第三个失败 fixture。
+- 本 Story 只声明 `backend_feedback_v1` 内容，不调用模型、不写事件、不写状态、不刷新考点进展、不修改 Runtime / Agent / Tool / Memory 边界文件。
+- Story Issue IDs：`PHASE-ISSUE-012`。Issue Handling Summary：本次以 prompt/schema/fixture/contract/test 证据处理为 `RESOLVED_PENDING_REVIEW`；台账不在本 Story 允许写入范围，未直接修改。`PHASE-ISSUE-001` 保持 `OPEN`，待 done registration 采用 review/re-review 证据标准逐次登记。
+- Suggested Ledger Status Changes：`PHASE-ISSUE-012: OPEN -> RESOLVED_PENDING_REVIEW`（review 通过前不建议写 `RESOLVED`）；`PHASE-ISSUE-001: OPEN -> OPEN`（PROCESS-GATE-ALL，done-registration 阶段登记证据标准）。
+- Status Registration：已采用 `_bmad-output/implementation-artifacts/audits/code-review/6-5-skill-content-backend-feedback-v1-review-20260708-1446.md` 的 `Verdict: PASS` / `Done Eligibility: YES` / `Allowed Status Transition: review -> done` 作为完成证据标准；代码提交 `7b6932d` 已提交 6-5 实现、fixture、schema、prompt 与测试；`PHASE-ISSUE-012` 已在台账推进为 `RESOLVED`，`PHASE-ISSUE-001` 保持 `OPEN` 作为跨 Story 流程门禁。
 
 ### File List
 
-- 待填写。
+- `_bmad-output/implementation-artifacts/stories/6-5-skill-content-backend-feedback-v1.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `superinterviewer/skills/fixtures/skill_content/backend_feedback_v1/prompt_template.md`
+- `superinterviewer/skills/fixtures/skill_content/backend_feedback_v1/output_schema.json`
+- `superinterviewer/skills/fixtures/skill_content/backend_feedback_v1/success_example.json`
+- `superinterviewer/skills/fixtures/skill_content/backend_feedback_v1/failure_example_no_evidence.json`
+- `superinterviewer/skills/fixtures/skill_content/backend_feedback_v1/failure_example_out_of_scope_scoring.json`
+- `superinterviewer/skills/fixtures/skill_content/backend_feedback_v1/contract.json`
+- `tests/test_skill_content_backend_feedback.py`

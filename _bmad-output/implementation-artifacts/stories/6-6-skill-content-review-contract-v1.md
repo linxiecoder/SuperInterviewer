@@ -1,6 +1,10 @@
+---
+baseline_commit: 7b6932d043f712f2eeafc14bfd3aca4f0171a8a1
+---
+
 # Story 6-6: review_contract_v1 Skill 内容定义（ReviewerAgent 审查规则：prompt template + policy checks payload schema + fixture）
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -34,19 +38,19 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：编写 `review_contract_v1` 中文 prompt template（对应 AC 1-5）
-  - [ ] 1.1 落地到 `superinterviewer/skills/fixtures/skill_content/review_contract_v1/prompt_template.md`。
-  - [ ] 1.2 六类 `output_type` 的阻塞条件逐条列出，并与 `6-2-reviewer-requirement-fixtures` 的声明数据交叉核对一致。
-  - [ ] 1.3 显式加入"不接收隐藏思维链作为输入""不得提交事件/写状态"的红线声明。
-- [ ] Task 2：定义 policy checks payload schema（对应 AC 6、9）
-  - [ ] 2.1 落地到 `superinterviewer/skills/fixtures/skill_content/review_contract_v1/output_schema.json`。
-  - [ ] 2.2 交叉核对字段与 `contraction.md` 第 138-159 行 `ReviewResult` schema 逐字段一致。
-- [ ] Task 3：编写成功与失败示例 fixture（对应 AC 7、8）
-  - [ ] 3.1 `superinterviewer/skills/fixtures/skill_content/review_contract_v1/success_example_feedback_accepted.json`。
-  - [ ] 3.2 `superinterviewer/skills/fixtures/skill_content/review_contract_v1/failure_example_story_card_unreviewed_missing.json`。
-  - [ ] 3.3 （建议补充）`failure_example_report_unresolved_conflict.json`，覆盖 `report` 阻塞条件"存在未解决事实冲突"，增强测试覆盖广度。
-- [ ] Task 4：把三要素组装为完整 `SkillContract` 实例（`skill_id=review_contract_v1`, `version=v1`），确保能被 6-1 的 `SkillLoader` 正确加载和校验（`allowed_agents=[ReviewerAgent]`）。
-- [ ] Task 5：在 Dev Notes 写明本 Story 与 `3-5`、`3-8`、`6-2` 的关系（对应 AC 10、11）。
+- [x] Task 1：编写 `review_contract_v1` 中文 prompt template（对应 AC 1-5）
+  - [x] 1.1 落地到 `superinterviewer/skills/fixtures/skill_content/review_contract_v1/prompt_template.md`。
+  - [x] 1.2 六类 `output_type` 的阻塞条件逐条列出，并与 `6-2-reviewer-requirement-fixtures` 的声明数据交叉核对一致。
+  - [x] 1.3 显式加入"不接收隐藏思维链作为输入""不得提交事件/写状态"的红线声明。
+- [x] Task 2：定义 policy checks payload schema（对应 AC 6、9）
+  - [x] 2.1 落地到 `superinterviewer/skills/fixtures/skill_content/review_contract_v1/output_schema.json`。
+  - [x] 2.2 交叉核对字段与 `contraction.md` 第 138-159 行 `ReviewResult` schema 逐字段一致。
+- [x] Task 3：编写成功与失败示例 fixture（对应 AC 7、8）
+  - [x] 3.1 `superinterviewer/skills/fixtures/skill_content/review_contract_v1/success_example_feedback_accepted.json`。
+  - [x] 3.2 `superinterviewer/skills/fixtures/skill_content/review_contract_v1/failure_example_story_card_unreviewed_missing.json`。
+  - [x] 3.3 （建议补充）`failure_example_report_unresolved_conflict.json`，覆盖 `report` 阻塞条件"存在未解决事实冲突"，增强测试覆盖广度。
+- [x] Task 4：把三要素组装为完整 `SkillContract` 实例（`skill_id=review_contract_v1`, `version=v1`），确保能被 6-1 的 `SkillLoader` 正确加载和校验（`allowed_agents=[ReviewerAgent]`）。
+- [x] Task 5：在 Dev Notes 写明本 Story 与 `3-5`、`3-8`、`6-2` 的关系（对应 AC 10、11）。
 
 ## Dev Notes（开发说明）
 
@@ -56,7 +60,7 @@ Status: ready-for-dev
 
 ### 契约不变量
 
-- FA-INV-07（`final-architecture-v1.md` 第 257 行）：Policy 由 Runtime 强制执行，ReviewerAgent 只返回审查结果——本 Story 的核心不变量：`ReviewResult` 是**信号**，不是**动作**；`decision=accepted` 之后仍需 Runtime 二次 `StateGuard` 校验才能提交 `DomainEvent`（`mvp_execution_design.md` 第 141-146 行 Runtime Commit Pipeline Step 6-7）。
+- FA-INV-07（`final-architecture-v1.md` 第 257 行）：Policy 由 Runtime 强制执行，ReviewerAgent 只返回审查结果——本 Story 的核心不变量：`ReviewResult` 是**信号**，不是**动作**；`decision=accepted` 之后仍需 Runtime 二次 `StateGuard` 校验才能提交 `DomainEvent`（`control-resolution-plan.md` 第 133-146 行 Runtime Commit Pipeline Step 6-7；`mvp_execution_design.md` 第 551 行也记录 accepted review 后的二次 StateGuard）。
 - `ReviewerAgent` 输出边界（`final-architecture-v1.md` 第 115 行、`mvp_execution_design.md` 第 116 行）：允许输出 `accepted / retryable_error / blocking_error`（或 `ReviewResult`）；禁止输出"提交事件、写状态、调用写工具"。
 - `ReviewContext` 禁用输入（`contraction.md` 第 424 行）：`ReviewerAgent` 不接收 hidden chain-of-thought。
 - `ReviewResult.decision` 行为（`contraction.md` 第 161-167 行）：`accepted` → Runtime 二次 StateGuard 通过后提交事件；`retryable_error` → 最多触发 1 次有限重试，不写事件；`blocking_error` → 返回阻塞原因，不写事件。这三种行为均由 Runtime 执行，本 Skill 只负责给出正确的 `decision` 判定。
@@ -305,8 +309,8 @@ JSON Schema（简化 draft）：
 ### References（来源引用）
 
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/architecture/final-architecture-v1.md#3.2 Agent Architecture, 115行（`ReviewerAgent` 输出 `accepted / retryable_error / blocking_error`，边界"不提交事件，不写状态"）；#3.6 Skill System Placement, 176-198行（第 198 行 `review_contract_v1` → `ReviewerAgent` → POLICY_LAYER 校验协议）；#5. 最终不变量, 257行 FA-INV-07]
-- [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/architecture/mvp_execution_design.md#1.2 Agent Interface, 116行（`ReviewerAgent` 允许输出 `ReviewResult`，禁止"提交事件、写状态、调用写工具"）；#3.1 Runtime Commit Pipeline, 135-146行（Step 6-7：ReviewerAgent 产出 ReviewResult 后，Runtime 二次 StateGuard 校验才提交 DomainEvent）]
-- [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/architecture/control-resolution-plan.md#5.4 Reviewer Requirement, 121-131行（六类 output_type 阻塞条件表）]
+- [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/architecture/mvp_execution_design.md#1.2 Agent Interface, 116行（`ReviewerAgent` 允许输出 `ReviewResult`，禁止"提交事件、写状态、调用写工具"）；#3.1 CLI -> Runtime -> Agent -> Reviewer -> Commit 主流程, 540-554行（第 551 行：accepted review 后 Runtime 二次 StateGuard 校验才提交 DomainEvent）]
+- [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/architecture/control-resolution-plan.md#5.4 Reviewer Requirement, 121-131行（六类 output_type 阻塞条件表）；#6 Runtime Commit Pipeline, 133-146行（Step 6-7：ReviewerAgent 产出 ReviewResult 后，Runtime 二次 StateGuard 校验才提交 DomainEvent）]
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/contraction.md#1.5 ReviewResult schema, 138-159行（决策枚举、policy_checks 六项、decision 行为表）；#2.6 ReviewContext definition, 413-424行（禁用输入：不接收隐藏思维链）；#4.3 reviewer requirement, 524-533行]
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/prd-rewritten-v2.1.md#FR-28, 406-416行（第 411 行故事卡片必须标记 unreviewed）；#NFR-3, 439-441行（禁止保存隐藏推理）]
 - [Source: _bmad-output/planning-artifacts/prds/prd-SuperInterviewer-2026-07-01/epics_and_stories/epics_v2-1.md#SKILL CONTENT READINESS, 546-576行（明确 `review_contract_v1` 是 4 个必须在 `3-8-real-model-harness-integration` 之前完成的核心 Skill 之一）]
@@ -315,20 +319,43 @@ JSON Schema（简化 draft）：
 
 ### Context Reference
 
-- 待开发阶段填写（本 Story 由 create-story 批量生成，尚未进入 dev-story 阶段）。
+- Story 全文、`sprint-status.yaml` 全文、预检报告 `6-6-skill-content-review-contract-v1-preflight-20260708-1546.md` 全文、`phase-issue-ledger.md` 全文已读取。
+- 前置 Story `6-1-skill-loader-and-enforcement`、`6-2-reviewer-requirement-fixtures` 已再次核对为 `done`，且 `SkillLoader`/`SkillContractEnforcer`/`ReviewerRequirement` 相关产物与测试文件存在。
+- 允许修改范围：`superinterviewer/skills/fixtures/skill_content/review_contract_v1/*`、`tests/test_skill_content_review_contract.py`、本 Story 允许记录区域、`sprint-status.yaml` 中本 Story 状态。
 
 ### Agent Model Used
 
-- 待填写。
+- GPT-5 Codex
 
 ### Debug Log
 
-- 待填写。
+- Conditional Preflight Triage：`Verdict=CONDITIONAL_GO`；P0=无；P1=`PF-6-6-P1-1`（引用归属错误）分类 `IN_SCOPE_FOR_DEV`；P2=`PHASE-ISSUE-013` 分类 `IN_SCOPE_FOR_DEV`；`PHASE-ISSUE-001` 分类 `DEFERRED_NON_BLOCKING` 至 done registration；阻塞类为空。
+- Preflight Closure Task：已将 `mvp_execution_design.md` Runtime Commit Pipeline Step 6-7 误引修正为 `control-resolution-plan.md` 第 133-146 行，并保留 `mvp_execution_design.md` 第 551 行作为二次 StateGuard 辅助出处。
+- Red：新增 `tests/test_skill_content_review_contract.py` 后，聚焦测试因 `review_contract_v1` 目标目录文件缺失失败，符合预期。
+- Green：新增 prompt template、ReviewResult output schema、成功/失败 fixture、完整 `SkillContract` 实例，聚焦测试通过。
+- PHASE-ISSUE-013 Handling：已交付非 `PLACEHOLDER_ONLY` 的 `review_contract_v1` 内容，并用测试证明六类阻塞条件、ReviewerAgent allowlist、禁用控制字段和失败路径可验证。
 
 ### Completion Notes
 
-- 待填写。
+- 已交付 `review_contract_v1` 中文 prompt template，覆盖 `question`、`feedback`、`conflict`、`next_actions`、`report`、`story_card` 六类 output_type 的阻塞条件，并声明 `tool_result` 为后续条件扩展范围。
+- 已交付 ReviewResult payload schema 与三个 fixture：`feedback accepted`、`story_card missing unreviewed blocking_error`、`report unresolved conflict blocking_error`。
+- 已交付 `contract.json`，`allowed_agents=[ReviewerAgent]`，并与 6-2 reviewer requirement fixture 逐字段对齐。
+- Story 与 sprint 状态已推进到 `review`；未修改 ledger，建议台账状态变更见最终输出。
+- 状态登记：复审 `PASS` / `Done Eligibility: YES` / `Allowed Status Transition: review -> done` 已确认；代码提交 `7f6a0af6eba7a6cc583fa932007e8bd350b0071a`；Story、sprint-status、story-index 已同步为 `done`；`PHASE-ISSUE-013` 已关闭为 `RESOLVED`，`PHASE-ISSUE-001` 仅登记本 Story 证据标准并保持 `OPEN`；未解锁 `3-8-real-model-harness-integration`。
 
 ### File List
 
-- 待填写。
+- `_bmad-output/implementation-artifacts/stories/6-6-skill-content-review-contract-v1.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `superinterviewer/skills/fixtures/skill_content/review_contract_v1/prompt_template.md`
+- `superinterviewer/skills/fixtures/skill_content/review_contract_v1/output_schema.json`
+- `superinterviewer/skills/fixtures/skill_content/review_contract_v1/success_example_feedback_accepted.json`
+- `superinterviewer/skills/fixtures/skill_content/review_contract_v1/failure_example_story_card_unreviewed_missing.json`
+- `superinterviewer/skills/fixtures/skill_content/review_contract_v1/failure_example_report_unresolved_conflict.json`
+- `superinterviewer/skills/fixtures/skill_content/review_contract_v1/contract.json`
+- `tests/test_skill_content_review_contract.py`
+
+### Change Log
+
+- 2026-07-08：实现 `review_contract_v1` Skill 内容，补测试与 fixture，修正预检引用缺陷，推进 Story 到 `review`。
+- 2026-07-08：基于复审 PASS 与代码提交 `7f6a0af6eba7a6cc583fa932007e8bd350b0071a` 完成 `review -> done` 状态登记。

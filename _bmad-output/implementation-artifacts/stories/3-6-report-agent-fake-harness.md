@@ -1,6 +1,9 @@
+---
+baseline_commit: 7f6744c577007ab89d491e20e97d8cc31403a90a
+---
 # Story 3-6: ReportAgent fake harness（report.md 草稿生成，不把会话变为 completed）
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -28,24 +31,24 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：确认/复用 `AgentHarness` 抽象接口（AC 1）
-  - [ ] 1.1 复用 3-1~3-5 已落地的 `superinterviewer/agents/harness.py`，不重新定义
-- [ ] Task 2：实现 `ReportAgentFakeHarness`（AC 2, 5-10）
-  - [ ] 2.1 新建 `superinterviewer/agents/report_agent.py`
-  - [ ] 2.2 从 `context` 读取已完成题目/回答/点评/考点覆盖/冲突状态，组装 `question_details[]`、`coverage_summary`、`conflict_records[]`
-  - [ ] 2.3 计算或读取样本不足判定（完成点评题目数 < 3 或考点覆盖数 < 2），回填 `sample_limitations`
-  - [ ] 2.4 硬编码报告文本骨架（`summary`/`weak_points`/`improvement_directions`/`next_session_suggestions`/`story_candidates` 使用固定模板池，标注"fake harness 占位内容"）
-  - [ ] 2.5 组装 `source_refs`，强制引用题目/回答/点评事件 ID 或占位 ID
-  - [ ] 2.6 回填 `task_id`/`session_id`/`draft_id`/`created_at`
-- [ ] Task 3：禁止字段与状态迁移防御性扫描（AC 3, 4）
-  - [ ] 3.1 递归键扫描确认无 `next_state`/`state_change`/`transition`/`commit_intent`/`event_type` 及任何自定义状态迁移字段
-  - [ ] 3.2 确认实现中不存在任何 `commit_domain_event`/文件写入调用
-- [ ] Task 4：静态 import 检查（AC 11）
-- [ ] Task 5：编写单元测试（AC 12）
-  - [ ] 5.1 构造"样本充足"fixture（>=3 题点评、>=2 考点），断言 `sample_limitations` 为假/未触发
-  - [ ] 5.2 构造"样本不足"fixture（<3 题点评或 <2 考点），断言 `sample_limitations` 被正确标注
-  - [ ] 5.3 断言无禁用字段、无自行提交事件的副作用（可通过 mock/spy 断言未调用任何写入接口）
-  - [ ] 5.4 断言 `conflict_records[]` 中若存在记录，均标注为已解决状态
+- [x] Task 1：确认/复用 `AgentHarness` 抽象接口（AC 1）
+  - [x] 1.1 复用 3-1~3-5 已落地的 `superinterviewer/agents/harness.py`，不重新定义
+- [x] Task 2：实现 `ReportAgentFakeHarness`（AC 2, 5-10）
+  - [x] 2.1 新建 `superinterviewer/agents/report_agent.py`
+  - [x] 2.2 从 `context` 读取已完成题目/回答/点评/考点覆盖/冲突状态，组装 `question_details[]`、`coverage_summary`、`conflict_records[]`
+  - [x] 2.3 计算或读取样本不足判定（完成点评题目数 < 3 或考点覆盖数 < 2），回填 `sample_limitations`
+  - [x] 2.4 硬编码报告文本骨架（`summary`/`weak_points`/`improvement_directions`/`next_session_suggestions`/`story_candidates` 使用固定模板池，标注"fake harness 占位内容"）
+  - [x] 2.5 组装 `source_refs`，强制引用题目/回答/点评事件 ID 或占位 ID
+  - [x] 2.6 回填 `task_id`/`session_id`/`draft_id`/`created_at`
+- [x] Task 3：禁止字段与状态迁移防御性扫描（AC 3, 4）
+  - [x] 3.1 递归键扫描确认无 `next_state`/`state_change`/`transition`/`commit_intent`/`event_type` 及任何自定义状态迁移字段
+  - [x] 3.2 确认实现中不存在任何 `commit_domain_event`/文件写入调用
+- [x] Task 4：静态 import 检查（AC 11）
+- [x] Task 5：编写单元测试（AC 12）
+  - [x] 5.1 构造"样本充足"fixture（>=3 题点评、>=2 考点），断言 `sample_limitations` 为假/未触发
+  - [x] 5.2 构造"样本不足"fixture（<3 题点评或 <2 考点），断言 `sample_limitations` 被正确标注
+  - [x] 5.3 断言无禁用字段、无自行提交事件的副作用（可通过 mock/spy 断言未调用任何写入接口）
+  - [x] 5.4 断言 `conflict_records[]` 中若存在记录，均标注为已解决状态
 
 ## Dev Notes（开发说明）
 
@@ -68,7 +71,7 @@ Status: ready-for-dev
 ### 可修改/新增文件位置
 
 - `superinterviewer/agents/report_agent.py`（新增）——`ReportAgentFakeHarness` 实现。
-- 复用 `superinterviewer/agents/harness.py`、`superinterviewer/agents/fake_provider.py`（3-1~3-5 已落地）。
+- 复用 `superinterviewer/agents/harness.py`；沿用 3-1~3-5 各 Agent 文件内直接实现固定 fake 输出的范式，不依赖不存在的 `fake_provider.py`。
 - 不得新增或修改 `superinterviewer/storage/`、`superinterviewer/tools/`、`superinterviewer/runtime/` 下的实现文件。
 
 ### 不得越过的控制边界
@@ -119,7 +122,7 @@ Status: ready-for-dev
 superinterviewer/
   agents/
     harness.py            <- 复用 3-1~3-5 已落地的 AgentHarness 抽象接口
-    fake_provider.py       <- 复用共享的 fake 模式判定工具
+    # 3-6 不依赖共享 fake_provider.py；固定 fake 输出在 report_agent.py 内实现
     report_agent.py         <- 本 Story 产出：ReportAgentFakeHarness
 ```
 
@@ -145,16 +148,53 @@ superinterviewer/
 
 ### Agent Model Used
 
-待实现时填写
+GPT-5 Codex
 
 ### Debug Log References
 
-待实现时填写
+- 2026-07-07 18:14：读取 Story、`sprint-status.yaml`、`story-index.md`、预检报告 `_bmad-output/implementation-artifacts/audits/preflight/3-6-report-agent-fake-harness-preflight-20260707-1758.md` 和 `phase-issue-ledger.md`；确认 `Verdict=CONDITIONAL_GO`，P0 无，`fake_provider.py` 陈旧引用为 `IN_SCOPE_FOR_DEV`，`PHASE-ISSUE-024`/`025` 残余集成子项不归 3-6 关闭。
+- 2026-07-07 18:14：执行计划写入本 Dev Agent Record → Implementation Plan（执行计划）：纳入预检 §7 Required During Dev 10 条约束；本 Story 沿用 3-1~3-4 范式，不创建/不依赖 `fake_provider.py`。
+- 2026-07-07 18:14：CodeGraph 定位 `AgentHarness`、`ContextPack`、`EvaluatorAgentFakeHarness`、`ReviewerAgentFakeHarness` 与现有测试范式；确认最小改动面为 `report_agent.py`、`agents/__init__.py`、新增 report 单测与导出测试。
+- Red：`python -m unittest tests.test_report_agent_fake_harness tests.test_agents_package_exports -q` 预期失败，原因为 `ModuleNotFoundError: No module named 'superinterviewer.agents.report_agent'`。
+- Green：新增 `ReportAgentFakeHarness` 与导出；`python -m unittest tests.test_report_agent_fake_harness tests.test_agents_package_exports -q` 4/4 通过。
+- 兼容性验证：`python -m unittest tests.test_report_agent_fake_harness tests.test_agents_package_exports tests.test_reviewer_agent_fake_harness -q` 17/17 通过；`python -m superinterviewer.contracts.validate` 返回 `"ok": true`。
+- 全量验证：`python -m unittest discover -s tests -p "test_*.py" -q` 233/233 通过；`git diff --check` exit 0（仅 CRLF warning）；LSP diagnostics 对 `superinterviewer/agents/report_agent.py` 与 `tests/test_report_agent_fake_harness.py` 均为 No diagnostics found。
+- LOC（纯代码行）：`superinterviewer/agents/report_agent.py=244`，`tests/test_report_agent_fake_harness.py=214`，均未超过 250 上限；`report_agent.py` 处于 200-250 warning band（警戒带），后续若继续增加逻辑应先拆分。
+
+### Implementation Plan（执行计划）
+
+1. 不创建/不依赖 `fake_provider.py`：在 `superinterviewer/agents/report_agent.py` 内直接实现 `ReportAgentFakeHarness`，仅复用 `superinterviewer/agents/harness.py`。
+2. 不复制 `fake_harness.py` 临时桩的 `report_summary` 内容形状：`content` 使用 FR-25 骨架字段 `summary`、`coverage_summary`、`weak_points`、`improvement_directions`、`next_session_suggestions`、`story_candidates`、`question_details`、`conflict_records`、`sample_limitations`。
+3. `source_refs` 非空：顶层、`content.source_refs`、每条 `question_details[].source_refs` 均提供真实来源或占位来源。
+4. 样本不足标记真实反映输入：完成点评题目 < 3 或考点覆盖 < 2 时，`sample_limitations.is_limited=true` 并记录原因；同时保留 `sample_size_marked=true` 以兼容现有 Reviewer 条件。
+5. 冲突记录已解决前提：`conflict_records[]` 若存在，统一标注 `status="resolved"`，不输出未解决冲突。
+6. 禁止字段与无副作用：递归键扫描禁止 `next_state`、`state_change`、`transition`、`commit_intent`、`event_type`，并禁止 `lifecycle_state` / `report_generated` 等流程语义键；实现不写文件、不提交事件。
+7. 不关闭 `PHASE-ISSUE-024`/`025` 残余集成子项：3-6 只产出 `AgentDraft`，不触碰 commit/runtime/storage；剩余集成子项保留给后续集成链路。
+8. done-registration 证据标准：后续 done 阶段须引用复审报告 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done`。
+9. `6-8-skill-content-report-generation-v1` 不阻塞 3-6：本 Story 只在 `skill.skill_id` 层面兼容，不读取真实 prompt template（提示词模板）。
+10. 测试覆盖：使用标准库 `unittest`，覆盖样本充足、样本不足、FR-25 字段、source_refs、禁用字段、Reviewer accepted（审查通过）路径和静态 import 边界。
 
 ### Completion Notes List
 
-待实现时填写
+- 实现 `ReportAgentFakeHarness.run(task, context, skill) -> AgentDraft`，固定 `agent_id="ReportAgent"`、`output_type="report"`、`confidence="medium"`，回填 `task_id`、`session_id`、`draft_id`、`created_at`。
+- `content` 按 FR-25 骨架输出 `summary`、`coverage_summary`、`weak_points`、`improvement_directions`、`next_session_suggestions`、`story_candidates`、`question_details`、`conflict_records`、`sample_limitations`，不使用旧桩 `report_summary`。
+- 样本不足判定来自 `ContextPack` 中已完成反馈事实数量和覆盖考点数量；不足时写入 `sample_limitations.reasons`，充足时 `is_limited=false`。
+- 来源追溯覆盖顶层 `AgentDraft.source_refs`、`content.source_refs`、`question_details[].source_refs`；缺少输入来源时使用 `feedback` 占位 `SourceRef`，避免无来源报告。
+- `conflict_records[]` 只输出已解决状态；`ReportAgentFakeHarness` 不设置 `lifecycle_state`、不生成 `report_generated` 事件、不写 `report.md`。
+- 新增静态 import 测试确认 `report_agent.py` 不 import `superinterviewer.runtime`、`superinterviewer.storage`、`superinterviewer.tools`。
+- P2 disposition（P2 处置结论）：`fake_harness.py` 临时桩形状未复制；无独立 report content schema 时以 AC 5 + FR-25 作为事实 schema；`PHASE-ISSUE-024`/`025` 残余集成子项保留给后续集成；`PHASE-ISSUE-001` 延后到 done-registration。
+- 状态登记：2026-07-07 19:21 依据复审 `PASS` / `Done Eligibility=YES` / `Allowed Status Transition=review -> done` 完成 `review -> done`，代码提交 `f01139f18d0ffc5f8355241e2bb39057c447cdd8`。
 
 ### File List
 
-待实现时填写
+- `_bmad-output/implementation-artifacts/stories/3-6-report-agent-fake-harness.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `superinterviewer/agents/report_agent.py`
+- `superinterviewer/agents/__init__.py`
+- `tests/test_report_agent_fake_harness.py`
+- `tests/test_agents_package_exports.py`
+
+### Change Log
+
+- 2026-07-07：实现 ReportAgent fake harness，补 FR-25 报告骨架、样本不足判定、来源追溯、已解决冲突记录、Reviewer accepted 路径与 import 边界测试；Story / sprint 状态推进到 `review`。
+- 2026-07-07：完成状态登记，Story 状态由 `review` 更新为 `done`；同步清理复审 P2-1 的 `fake_provider.py` 陈旧引用。

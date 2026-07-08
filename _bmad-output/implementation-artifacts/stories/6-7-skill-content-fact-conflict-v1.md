@@ -1,6 +1,10 @@
+---
+baseline_commit: 7f6a0af6eba7a6cc583fa932007e8bd350b0071a
+---
+
 # Story 6-7: fact_conflict_v1 Skill 内容定义（ConflictAgent 事实冲突检测：prompt template + output payload schema + fixture）
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -36,19 +40,19 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：编写 `fact_conflict_v1` 中文 prompt template（对应 AC 1-4）
-  - [ ] 1.1 落地到 `superinterviewer/skills/fixtures/skill_content/fact_conflict_v1/prompt_template.md`。
-  - [ ] 1.2 模板内清楚区分 `detect`（检测冲突）与 `resolve`（处理冲突候选）两种 `conflict_mode` 分支提示文本。
-  - [ ] 1.3 显式加入"绝不能设置/清理 blocking_issue"的红线声明，措辞需与 `final-architecture-v1.md` 第 112 行一致。
-- [ ] Task 2：定义 output payload schema（对应 AC 5、8）
-  - [ ] 2.1 落地到 `superinterviewer/skills/fixtures/skill_content/fact_conflict_v1/output_schema.json`。
-  - [ ] 2.2 交叉核对字段与 `conflict_detected`/`conflict_resolved` 事件 payload 一致；显式在 schema 中用 `additionalProperties` 或字段清单声明排除 `blocking_issue`。
-- [ ] Task 3：编写成功与失败示例 fixture（对应 AC 6、7）
-  - [ ] 3.1 `superinterviewer/skills/fixtures/skill_content/fact_conflict_v1/success_example_detect.json`。
-  - [ ] 3.2 `superinterviewer/skills/fixtures/skill_content/fact_conflict_v1/success_example_resolve.json`（建议补充，覆盖 resolve 模式）。
-  - [ ] 3.3 `superinterviewer/skills/fixtures/skill_content/fact_conflict_v1/failure_example_bypass_blocking_issue.json`（绕过 `blocking_issue`：草稿中直接携带 `blocking_issue` 字段）。
-- [ ] Task 4：把三要素组装为完整 `SkillContract` 实例（`skill_id=fact_conflict_v1`, `version=v1`），确保能被 6-1 的 `SkillLoader` 正确加载和校验（`allowed_agents=[ConflictAgent]`）。
-- [ ] Task 5：在 Dev Notes 写明本 Story 与 `3-4`、`3-8` 的非阻塞关系（对应 AC 9）。
+- [x] Task 1：编写 `fact_conflict_v1` 中文 prompt template（对应 AC 1-4）
+  - [x] 1.1 落地到 `superinterviewer/skills/fixtures/skill_content/fact_conflict_v1/prompt_template.md`。
+  - [x] 1.2 模板内清楚区分 `detect`（检测冲突）与 `resolve`（处理冲突候选）两种 `conflict_mode` 分支提示文本。
+  - [x] 1.3 显式加入"绝不能设置/清理 blocking_issue"的红线声明，措辞需与 `final-architecture-v1.md` 第 112 行一致。
+- [x] Task 2：定义 output payload schema（对应 AC 5、8）
+  - [x] 2.1 落地到 `superinterviewer/skills/fixtures/skill_content/fact_conflict_v1/output_schema.json`。
+  - [x] 2.2 交叉核对字段与 `conflict_detected`/`conflict_resolved` 事件 payload 一致；显式在 schema 中用 `additionalProperties` 或字段清单声明排除 `blocking_issue`。
+- [x] Task 3：编写成功与失败示例 fixture（对应 AC 6、7）
+  - [x] 3.1 `superinterviewer/skills/fixtures/skill_content/fact_conflict_v1/success_example_detect.json`。
+  - [x] 3.2 `superinterviewer/skills/fixtures/skill_content/fact_conflict_v1/success_example_resolve.json`（建议补充，覆盖 resolve 模式）。
+  - [x] 3.3 `superinterviewer/skills/fixtures/skill_content/fact_conflict_v1/failure_example_bypass_blocking_issue.json`（按 P1 决策：草稿 `content` 保持干净，通过顶层 `audit_summary` 标记 `bypass_blocking_issue` reviewer blocking condition）。
+- [x] Task 4：把三要素组装为完整 `SkillContract` 实例（`skill_id=fact_conflict_v1`, `version=v1`），确保能被 6-1 的 `SkillLoader` 正确加载和校验（`allowed_agents=[ConflictAgent]`）。
+- [x] Task 5：在 Dev Notes 写明本 Story 与 `3-4`、`3-8` 的非阻塞关系（对应 AC 9）。
 
 ## Dev Notes（开发说明）
 
@@ -387,20 +391,45 @@ JSON Schema（简化 draft，detect 模式示意，resolve 模式类似不重复
 
 ### Context Reference
 
-- 待开发阶段填写（本 Story 由 create-story 批量生成，尚未进入 dev-story 阶段）。
+- 已完整读取 Story、`sprint-status.yaml`、预检报告 `_bmad-output/implementation-artifacts/audits/preflight/6-7-skill-content-fact-conflict-v1-preflight-20260708-1703.md`、台账 `_bmad-output/implementation-artifacts/audits/phase/phase-issue-ledger.md`。
+- Conditional Preflight Triage：`Verdict=CONDITIONAL_GO`；P0=无；P1=AC8 与 Task 3.3 / 内联失败示例冲突，分类 `IN_SCOPE_FOR_DEV`；P2=`PHASE-ISSUE-014` 分类 `DEFERRED_NON_BLOCKING`（不阻塞 6-7 review，不解锁 3-4 真实模型切换）；`PHASE-ISSUE-001` 分类 `DEFERRED_NON_BLOCKING` / `PROCESS-GATE-ALL`。
+- Story Issue IDs：P1-AC8-TASK3.3-CONFLICT、`PHASE-ISSUE-014`、`PHASE-ISSUE-001`。
+- P1 Decision Applied：AC8 优先；所有 fixture 与 output payload schema 不定义 `blocking_issue` 字段；`failure_example_bypass_blocking_issue.json` 通过顶层 `audit_summary` 表达 `bypass_blocking_issue` / `runtime_boundary_bypass`，`content` 保持干净。
+- Dirty Worktree Classification：`CURRENT_STORY_CODE` = `superinterviewer/skills/fixtures/skill_content/fact_conflict_v1/**`、`tests/test_skill_content_fact_conflict.py`；`CURRENT_STORY_STATUS` = 本 Story、`sprint-status.yaml` 中 6-7 行、6-7 preflight 证据文件；`HISTORICAL_OR_UNRELATED_BMAD_ARTIFACT` = 既有 dirty ledger、3-6/3-7/4-1/4-2/6-3/6-4/6-5/6-6 Story、story-index、相邻 Story preflight/review/status 产物；`BLOCKING_UNCLASSIFIED` = 无。
 
 ### Agent Model Used
 
-- 待填写。
+- Codex / GPT-5
 
 ### Debug Log
 
-- 待填写。
+- 2026-07-08 17:24：按 `bmad-dev-story` Step 4 将 Story 与 sprint 中 6-7 状态从 `ready-for-dev` 更新为 `in-progress`，并记录 `baseline_commit=7f6a0af6eba7a6cc583fa932007e8bd350b0071a`。
+- 2026-07-08 17:24：先新增 `tests/test_skill_content_fact_conflict.py`；首次运行 `python -m unittest tests.test_skill_content_fact_conflict` 红灯，7 个错误均为 `fact_conflict_v1` 内容文件不存在。
+- 2026-07-08 17:25-17:28：创建 `fact_conflict_v1` prompt、output schema、contract、detect/resolve 成功 fixture、结构失败 fixture、reviewer policy 失败 fixture；未修改 `loader.py` / `enforcement.py`。
+- 2026-07-08 17:28：focused test 绿灯 7/7；全量 unittest 288/288；contracts.validate `ok=true`；`git diff --check` 退出 0（仅既有 LF/CRLF warning，无 whitespace error）；新增测试文件 pure LOC = 156，处于 Healthy 区间。
 
 ### Completion Notes
 
-- 待填写。
+- 已交付 `fact_conflict_v1` POLICY_LAYER 内容包：中文 prompt template 明确 detect/resolve 两种 `conflict_mode`，并写明 ConflictAgent 只输出冲突项、证据、处理选项、影响说明，绝不能设置或清理 `blocking_issue`。
+- `output_schema.json` 映射到 `conflict_detected` / `conflict_resolved` payload 所需字段，Runtime state effect 明确归 Runtime；schema 与所有 JSON fixture 递归扫描均无 `next_state`、`state_change`、`transition`、`commit_intent`、`event_type` 和 JSON key `blocking_issue`。
+- `contract.json` 可被 `SkillLoader` 加载，`skill_id=fact_conflict_v1`、`version=skill_contract.v1`、`allowed_agents=[ConflictAgent]`，并覆盖 conflict reviewer requirements 三类阻塞条件。
+- 建议台账状态变更：P1-AC8-TASK3.3-CONFLICT -> `RESOLVED_PENDING_REVIEW`；`PHASE-ISSUE-014` 建议保持 `OPEN` 或标记 `DEFERRED`，直到 6-7 完成 review/done registration 后再解除 3-4 真实模型切换 done 限制；`PHASE-ISSUE-001` 保持 `OPEN`，作为 `PROCESS-GATE-ALL`。
+- 2026-07-08 18:02 状态登记：采用复审报告 `_bmad-output/implementation-artifacts/audits/code-review/6-7-skill-content-fact-conflict-v1-review-20260708-1750.md` 的 `Verdict：PASS` / `Done Eligibility：YES` / `Allowed Status Transition：review -> done` 作为完成证据；代码提交 `a7caccc5b69e5fe4338af9a630982a62ffc88a78` 已提交 6-7 内容包与测试；`PHASE-ISSUE-014` 已登记关闭，`PHASE-ISSUE-001` 保持 `OPEN` 跨 Story 门禁。
 
 ### File List
 
-- 待填写。
+- `superinterviewer/skills/fixtures/skill_content/fact_conflict_v1/prompt_template.md`
+- `superinterviewer/skills/fixtures/skill_content/fact_conflict_v1/output_schema.json`
+- `superinterviewer/skills/fixtures/skill_content/fact_conflict_v1/contract.json`
+- `superinterviewer/skills/fixtures/skill_content/fact_conflict_v1/success_example_detect.json`
+- `superinterviewer/skills/fixtures/skill_content/fact_conflict_v1/success_example_resolve.json`
+- `superinterviewer/skills/fixtures/skill_content/fact_conflict_v1/failure_example_missing_option_impact.json`
+- `superinterviewer/skills/fixtures/skill_content/fact_conflict_v1/failure_example_bypass_blocking_issue.json`
+- `tests/test_skill_content_fact_conflict.py`
+- `_bmad-output/implementation-artifacts/stories/6-7-skill-content-fact-conflict-v1.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+
+### Change Log
+
+- 2026-07-08：实现 `fact_conflict_v1` 内容包、focused test 和 Story review handoff；状态推进到 `review`，未登记 `done`。
+- 2026-07-08：完成 `review -> done` 状态登记；同步 `sprint-status.yaml`、`story-index.md`、`phase-issue-ledger.md` 与 done-registration 报告，未修改产品代码或测试。

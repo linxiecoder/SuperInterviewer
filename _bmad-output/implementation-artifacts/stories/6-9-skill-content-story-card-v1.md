@@ -1,6 +1,10 @@
+---
+baseline_commit: 318f594f73049d09f6e7b4c04c272bcffd47f791
+---
+
 # Story 6-9: story_card_v1 Skill 内容定义（StoryAgent 故事卡片草稿与合并建议：prompt template + output payload schema + fixture）
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -36,19 +40,19 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks（任务/子任务）
 
-- [ ] Task 1：编写 `story_card_v1` 中文 prompt template（对应 AC 1-4）
-  - [ ] 1.1 落地到 `superinterviewer/skills/fixtures/skill_content/story_card_v1/prompt_template.md`。
-  - [ ] 1.2 模板内清楚区分 `new`（新建候选/卡片）与 `merge`（合并更新已有卡片）两种 `story_mode` 分支提示文本。
-  - [ ] 1.3 显式加入"`unreviewed` 必须为 `true`，绝不能自己标记为已核对"的红线声明，措辞需与 `final-architecture-v1.md` 第 114 行一致。
-- [ ] Task 2：定义 output payload schema（对应 AC 5、8）
-  - [ ] 2.1 落地到 `superinterviewer/skills/fixtures/skill_content/story_card_v1/output_schema.json`。
-  - [ ] 2.2 交叉核对字段与 `story_candidate_added`/`story_card_upserted` 事件 payload 一致；在 schema 中用枚举/常量约束把 `unreviewed` 锁定为 `true`。
-- [ ] Task 3：编写成功与失败示例 fixture（对应 AC 6、7）
-  - [ ] 3.1 `superinterviewer/skills/fixtures/skill_content/story_card_v1/success_example_new.json`。
-  - [ ] 3.2 `superinterviewer/skills/fixtures/skill_content/story_card_v1/success_example_merge.json`（建议补充，覆盖合并模式）。
-  - [ ] 3.3 `superinterviewer/skills/fixtures/skill_content/story_card_v1/failure_example_unreviewed_missing.json`（未标记 `unreviewed` 或 `unreviewed=false`）。
-- [ ] Task 4：把三要素组装为完整 `SkillContract` 实例（`skill_id=story_card_v1`, `version=v1`），确保能被 6-1 的 `SkillLoader` 正确加载和校验（`allowed_agents=[StoryAgent]`）。
-- [ ] Task 5：在 Dev Notes 写明本 Story 与 `3-7`、`3-8` 的非阻塞关系（对应 AC 9）。
+- [x] Task 1：编写 `story_card_v1` 中文 prompt template（对应 AC 1-4）
+  - [x] 1.1 落地到 `superinterviewer/skills/fixtures/skill_content/story_card_v1/prompt_template.md`。
+  - [x] 1.2 模板内清楚区分 `new`（新建候选/卡片）与 `merge`（合并更新已有卡片）两种 `story_mode` 分支提示文本。
+  - [x] 1.3 显式加入"`unreviewed` 必须为 `true`，绝不能自己标记为已核对"的红线声明，措辞需与 `final-architecture-v1.md` 第 114 行一致。
+- [x] Task 2：定义 output payload schema（对应 AC 5、8）
+  - [x] 2.1 落地到 `superinterviewer/skills/fixtures/skill_content/story_card_v1/output_schema.json`。
+  - [x] 2.2 交叉核对字段与 `story_candidate_added`/`story_card_upserted` 事件 payload 一致；在 schema 中用枚举/常量约束把 `unreviewed` 锁定为 `true`。
+- [x] Task 3：编写成功与失败示例 fixture（对应 AC 6、7）
+  - [x] 3.1 `superinterviewer/skills/fixtures/skill_content/story_card_v1/success_example_new.json`。
+  - [x] 3.2 `superinterviewer/skills/fixtures/skill_content/story_card_v1/success_example_merge.json`（建议补充，覆盖合并模式）。
+  - [x] 3.3 `superinterviewer/skills/fixtures/skill_content/story_card_v1/failure_example_unreviewed_missing.json`（未标记 `unreviewed` 或 `unreviewed=false`）。
+- [x] Task 4：把三要素组装为完整 `SkillContract` 实例（`skill_id=story_card_v1`, `version=v1`），确保能被 6-1 的 `SkillLoader` 正确加载和校验（`allowed_agents=[StoryAgent]`）。
+- [x] Task 5：在 Dev Notes 写明本 Story 与 `3-7`、`3-8` 的非阻塞关系（对应 AC 9）。
 
 ## Dev Notes（开发说明）
 
@@ -339,20 +343,59 @@ JSON Schema（简化 draft，new 模式示意）：
 
 ### Context Reference
 
-- 待开发阶段填写（本 Story 由 create-story 批量生成，尚未进入 dev-story 阶段）。
+- Story：`_bmad-output/implementation-artifacts/stories/6-9-skill-content-story-card-v1.md`（全文读取）
+- Sprint 状态：`_bmad-output/implementation-artifacts/sprint-status.yaml`（全文读取）
+- Preflight：`_bmad-output/implementation-artifacts/audits/preflight/6-9-skill-content-story-card-v1-preflight-20260708-1928.md`（全文读取，`Verdict：CONDITIONAL_GO`）
+- Ledger：`_bmad-output/implementation-artifacts/audits/phase/phase-issue-ledger.md`（全文读取；本 Story 命中 `PHASE-ISSUE-016`，`PHASE-ISSUE-001` 为 PROCESS-GATE-ALL done-registration 证据门禁）
+- 前置核对：`6-1-skill-loader-and-enforcement` 与 `6-2-reviewer-requirement-fixtures` 均为 `done`；`SkillLoader`/`SkillContractEnforcer`、reviewer requirement `story_card` fixture 与相关测试产物存在。
 
 ### Agent Model Used
 
-- 待填写。
+- GPT-5.5 Codex（bmad-dev-story + omo:programming）
 
 ### Debug Log
 
-- 待填写。
+- Conditional Preflight Triage：
+  - Preflight Verdict：`CONDITIONAL_GO`
+  - P0：无。
+  - P1：无当前 Story 开工阻断；`PHASE-ISSUE-016` 的阻断规则只阻塞 `3-7` 真实模型切换 done，不阻塞 6-9 开工。
+  - P2：`P2-1` Task 4 "SkillLoader 加载"口径按 dedicated registry + `contracts.validate ok=true` 处理，不改 registry/loader；`P2-2` 按 AC5 实现 6-9 嵌套 schema，不复制 3-7 fake 扁平形态，3-7 realignment 后续集成处理；`P2-3` 已补 `success_example_merge.json`。
+  - Story Issue IDs：`PHASE-ISSUE-016`；`PHASE-ISSUE-001` 为 PROCESS-GATE-ALL，当前 review 阶段非阻断。
+  - Issue 分类：`PHASE-ISSUE-016=IN_SCOPE_FOR_DEV`；`PHASE-ISSUE-001=DEFERRED_NON_BLOCKING`（done-registration 阶段继续检查）；`P2-1=IN_SCOPE_FOR_DEV`；`P2-2=IN_SCOPE_FOR_DEV`；`P2-3=IN_SCOPE_FOR_DEV`。
+- Red 阶段：新增 `tests/test_skill_content_story_card.py` 后运行 `python -B -m unittest tests.test_skill_content_story_card -q`，因 `story_card_v1` 内容文件不存在而失败，验证测试能捕捉缺口。
+- Green 阶段：落地 prompt template、output schema、new/merge 成功样例、missing-unreviewed 失败样例与 `contract.json`；聚焦测试 6/6 通过。
+- Task 4 处理决策：不修改 `superinterviewer/skills/loader.py`、`enforcement.py` 或 `fixtures/registry/`；使用 `SkillLoader(registry_dir=临时目录)` 加载 `skill_content/story_card_v1/contract.json` 验证契约可加载，符合 6-7/6-8 先例。
+- Post-write review：新增 Python 测试文件 pure LOC 164，LSP `No diagnostics found`；`contract.json` 为纯数据契约文件，因内嵌 schema 超过 250 行，不拆分源码。
 
 ### Completion Notes
 
-- 待填写。
+- 实现了 `story_card_v1` 中文 prompt template，覆盖 `new` / `merge` 两种 `story_mode`、FR-27 素材筛选、FR-28 去重/合并、`unreviewed=true` 红线、事实冲突未处理 warnings 规则，以及 `StoryAgent` 只输出未核对草稿/合并建议的边界。
+- 实现了嵌套 output schema，映射 `story_candidate_added` 的 `candidate_id` / `source_session_id` / `question_id` 与 `story_card_upserted` 的 `card_id` / `candidate_id` / `unreviewed=true`；schema 中 `story_card_draft.unreviewed` 与 `merge_info.unreviewed` 均用 `enum: [true]` 锁定。
+- 补齐 `success_example_new.json`、`success_example_merge.json` 与 `failure_example_unreviewed_missing.json`；失败样例采用"缺失 unreviewed + 无来源会话和题号"路径，避免实际 fixture 出现 `unreviewed=false`，满足 AC8。
+- `PHASE-ISSUE-016` 建议状态：`RESOLVED_PENDING_REVIEW`；证据为本 Story 内容产物、`tests/test_skill_content_story_card.py`、聚焦/全量测试与 `contracts.validate ok=true`。`PHASE-ISSUE-001` 保持 `OPEN`，在后续 done-registration 阶段继续作为证据标准门禁检查。
+- 状态登记：2026-07-08 20:32 完成 `review -> done`；采用复审报告 `_bmad-output/implementation-artifacts/audits/code-review/6-9-skill-content-story-card-v1-review-20260708-2018.md` 的 `Verdict：PASS` / `Done Eligibility：YES` / `Allowed Status Transition：review -> done` 作为证据标准；代码提交 `ab11470`；`PHASE-ISSUE-016` 关闭为 `RESOLVED`，`PHASE-ISSUE-001` 保持 `OPEN`。
+- 验证命令：
+  - `python -B -m unittest tests.test_skill_content_story_card -q` → 6/6 OK
+  - `python -B -m superinterviewer.contracts.validate` → `ok=true`
+  - `python -B -m compileall -q superinterviewer tests\test_skill_content_story_card.py` → 通过
+  - `python -B -m unittest discover -s tests -p "test_*.py"` → 首次因后台 CodeGraph `.codegraph\codegraph.lock` 消失导致 `test_no_files_created_when_command_routed` 瞬时失败；重跑 301/301 OK
+  - LSP diagnostics：`tests/test_skill_content_story_card.py` → No diagnostics found
+  - `git diff --check -- _bmad-output/implementation-artifacts/stories/6-9-skill-content-story-card-v1.md _bmad-output/implementation-artifacts/sprint-status.yaml tests/test_skill_content_story_card.py` → exit 0（仅 CRLF 提示）
+  - 尾随空白扫描 → 无命中
 
 ### File List
 
-- 待填写。
+- `superinterviewer/skills/fixtures/skill_content/story_card_v1/prompt_template.md`
+- `superinterviewer/skills/fixtures/skill_content/story_card_v1/output_schema.json`
+- `superinterviewer/skills/fixtures/skill_content/story_card_v1/success_example_new.json`
+- `superinterviewer/skills/fixtures/skill_content/story_card_v1/success_example_merge.json`
+- `superinterviewer/skills/fixtures/skill_content/story_card_v1/failure_example_unreviewed_missing.json`
+- `superinterviewer/skills/fixtures/skill_content/story_card_v1/contract.json`
+- `tests/test_skill_content_story_card.py`
+- `_bmad-output/implementation-artifacts/stories/6-9-skill-content-story-card-v1.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+
+### Change Log
+
+- 2026-07-08：实现 `story_card_v1` Skill 内容三要素、测试与 review handoff 状态登记。
+- 2026-07-08：完成 `6-9-skill-content-story-card-v1` `review -> done` 状态登记，代码提交 `ab11470`。

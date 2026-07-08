@@ -1,6 +1,10 @@
+---
+baseline_commit: 01582f7b2998e22f7839bf38e5d7ea8f5f1f0841
+---
+
 # Story 6-3: coverage_plan_v1 Skill 内容定义（PlannerAgent 考点覆盖计划：prompt template + output payload schema + 示例 fixture）
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -31,18 +35,18 @@ Status: ready-for-dev
 
 ## Tasks / Subtasks
 
-- [ ] Task 1：编写 `coverage_plan_v1` 中文 prompt template（对应 AC 1-3）
-  - [ ] 1.1 落地到 `superinterviewer/skills/fixtures/skill_content/coverage_plan_v1/prompt_template.md`。
-  - [ ] 1.2 在模板中显式列出变量占位符清单及取值来源（`{resume_snippet}` 来自 `ContextPack.memory_slice`、`{job_snippet}` 同理）。
-- [ ] Task 2：定义 output payload schema（对应 AC 4、7）
-  - [ ] 2.1 落地到 `superinterviewer/skills/fixtures/skill_content/coverage_plan_v1/output_schema.json`（JSON Schema draft）。
-  - [ ] 2.2 交叉核对字段与 `SessionState.coverage[]`、`coverage_plan_generated` payload 一致，避免后续 EPIC 2/EPIC 1 需要做字段映射转换。
-- [ ] Task 3：编写成功与失败示例 fixture（对应 AC 5、6）
-  - [ ] 3.1 `superinterviewer/skills/fixtures/skill_content/coverage_plan_v1/success_example.json`。
-  - [ ] 3.2 `superinterviewer/skills/fixtures/skill_content/coverage_plan_v1/failure_example_missing_source_refs.json`。
-  - [ ] 3.3 `superinterviewer/skills/fixtures/skill_content/coverage_plan_v1/failure_example_out_of_domain.json`（考点偏离后端工程语境）。
-- [ ] Task 4：把三要素组装为完整 `SkillContract` 实例（`skill_id=coverage_plan_v1`, `version=v1`），确保能被 6-1 的 `SkillLoader` 正确加载和校验（版本、字段完整性、`allowed_agents=[PlannerAgent]`）。
-- [ ] Task 5：在 Dev Notes 写明本 Story 与 `3-1`、`3-8` 的前置关系（对应 AC 8）。
+- [x] Task 1：编写 `coverage_plan_v1` 中文 prompt template（对应 AC 1-3）
+  - [x] 1.1 落地到 `superinterviewer/skills/fixtures/skill_content/coverage_plan_v1/prompt_template.md`。
+  - [x] 1.2 在模板中显式列出变量占位符清单及取值来源（`{resume_snippet}` 来自 `ContextPack.memory_slice`、`{job_snippet}` 同理）。
+- [x] Task 2：定义 output payload schema（对应 AC 4、7）
+  - [x] 2.1 落地到 `superinterviewer/skills/fixtures/skill_content/coverage_plan_v1/output_schema.json`（JSON Schema draft）。
+  - [x] 2.2 交叉核对字段与 `SessionState.coverage[]`、`coverage_plan_generated` payload 一致，避免后续 EPIC 2/EPIC 1 需要做字段映射转换。
+- [x] Task 3：编写成功与失败示例 fixture（对应 AC 5、6）
+  - [x] 3.1 `superinterviewer/skills/fixtures/skill_content/coverage_plan_v1/success_example.json`。
+  - [x] 3.2 `superinterviewer/skills/fixtures/skill_content/coverage_plan_v1/failure_example_missing_source_refs.json`。
+  - [x] 3.3 `superinterviewer/skills/fixtures/skill_content/coverage_plan_v1/failure_example_out_of_domain.json`（考点偏离后端工程语境）。
+- [x] Task 4：把三要素组装为完整 `SkillContract` 实例（`skill_id=coverage_plan_v1`, `version=v1`），确保能被 6-1 的 `SkillLoader` 正确加载和校验（版本、字段完整性、`allowed_agents=[PlannerAgent]`）。
+- [x] Task 5：在 Dev Notes 写明本 Story 与 `3-1`、`3-8` 的前置关系（对应 AC 8）。
 
 ## Dev Notes
 
@@ -401,20 +405,59 @@ JSON Schema（简化 draft）：
 
 ### Context Reference
 
-- 待开发阶段填写（本 Story 由 create-story 批量生成，尚未进入 dev-story 阶段）。
+- Story：`_bmad-output/implementation-artifacts/stories/6-3-skill-content-coverage-plan-v1.md`
+- Sprint：`_bmad-output/implementation-artifacts/sprint-status.yaml`
+- Preflight：`_bmad-output/implementation-artifacts/audits/preflight/6-3-skill-content-coverage-plan-v1-preflight-20260707-2307.md`
+- Ledger：`_bmad-output/implementation-artifacts/audits/phase/phase-issue-ledger.md`
+- 前置核对：`6-1-skill-loader-and-enforcement` 与传递前置 `0-6-skill-contract-schema` 在 Story / sprint / story-index 中均为 `done`；6-1 复审、完成登记与 `SkillLoader` 产物存在；0-6 schema/validator 产物存在。
 
 ### Agent Model Used
 
-- 待填写。
+GPT-5 Codex
 
 ### Debug Log
 
-- 待填写。
+- 已读取 Story、`sprint-status.yaml`、preflight、phase issue ledger 全文，并再次核对前置 Story 状态与产物。
+- Conditional Preflight Triage：Preflight Verdict=`CONDITIONAL_GO`；P0=`无`；P1=`P1-1 schema 字段名与 SessionState.coverage[] 不一致`、`P1-2 SkillContract.version 风险`；P2=`P2-1 PHASE-ISSUE-010`、`P2-2 contract.json 发现机制`、`P2-3 12 个 SkillContract 字段`、`P2-4 POLICY_LAYER/EXECUTION 协议措辞张力`、`P2-5 FR-4 原文核对`。
+- Story Issue IDs：`PHASE-ISSUE-010`。
+- Issue 分类：P1-1=`IN_SCOPE_FOR_DEV`；P1-2=`IN_SCOPE_FOR_DEV`；P2-1/`PHASE-ISSUE-010`=`IN_SCOPE_FOR_DEV`；P2-2=`IN_SCOPE_FOR_DEV`；P2-3=`IN_SCOPE_FOR_DEV`；P2-4=`DEFERRED_NON_BLOCKING`；P2-5=`IN_SCOPE_FOR_DEV`。阻塞类分类为空。
+- 字段裁定：`coverage_plan_v1` output payload 直接使用 `status="new"` 与 `evidence_refs`，对齐 `SessionState.coverage[]` / `coverage_plan_generated`，不采用需要后续转换的 `initial_status` / `source_refs`。
+- Red：新增 `tests/test_skill_content_coverage_plan.py` 后运行 `python -B -m unittest tests.test_skill_content_coverage_plan -q`，确认因 `prompt_template.md`、`output_schema.json`、`success_example.json`、失败 fixture 与 `contract.json` 缺失而失败。
+- Green：新增 6 个 `coverage_plan_v1` Skill 内容文件；`contract.json` 使用 `version="skill_contract.v1"`，包含全部 `SKILL_CONTRACT_FIELDS`，`allowed_agents=["PlannerAgent"]`，并嵌入与 `output_schema.json` 一致的 `content_schema`。
+- P2-2 处理方式：6-1 `SkillLoader` 的 registry 目录语义是“只包含 SkillContract JSON 的目录”；本 Story 的 mixed fixture 目录同时包含 AgentDraft 示例，因此测试用临时 dedicated registry 复制 `contract.json` 后调用 `SkillLoader(registry_dir).load("coverage_plan_v1")`，不修改 6-1 loader 或全局 registry。
+- `python -B -m unittest tests.test_skill_content_coverage_plan -q`：6/6 OK。
+- `python -B -m unittest tests.test_skill_loader tests.test_skill_content_coverage_plan -q`：15/15 OK。
+- `python -B -m superinterviewer.contracts.validate`：`ok: true`。
+- `python -B -m compileall superinterviewer tests -q`：通过。
+- `python -B -m unittest discover -s tests -p "test_*.py" -q`：263/263 OK。
+- `python C:\Users\Administrator\.codex\plugins\cache\sisyphuslabs\omo\4.12.1\skills\programming\scripts\python\check-no-excuse-rules.py tests\test_skill_content_coverage_plan.py`：no violations。
+- `git diff --check`：通过；仅输出既有 LF/CRLF 工作树提示。
 
 ### Completion Notes
 
-- 待填写。
+- 已交付 `coverage_plan_v1` 中文 prompt template，包含 `{resume_snippet}`、`{job_snippet}`、`{persona_id}` 占位符、FR-4 数量/语境/来源引用约束，以及 Runtime 边界声明。
+- 已交付 output payload schema，采用 `coverage[].coverage_id/name/weight/status/rationale/evidence_refs`，避免 EPIC 1/EPIC 2 后续字段映射转换。
+- 已交付 1 个成功 `AgentDraft` fixture 与 2 个失败 fixture：缺少 evidence refs 触发 `missing_source_refs`，偏离后端/服务端工程语境触发 `domain_scope_invalid`。
+- 已交付完整 `SkillContract` 实例；测试证明其通过 6-1 `SkillLoader` 版本/字段完整性校验与 `SkillContractEnforcer.check_output_schema` 成功/失败路径。
+- 本 Story 未新增依赖，未修改 `superinterviewer/skills/loader.py`、`enforcement.py`、`errors.py`，未触碰 Runtime/Storage/Tool/Agent 产品实现，未修改台账文件。
+- Dev Handoff Ledger Suggestion：`PHASE-ISSUE-010` 在开发交接时建议从 `OPEN` 更新为 `RESOLVED_PENDING_REVIEW`（内容已实现并有测试/fixture 证据，等待 code review）；`PHASE-ISSUE-001` 由后续 done registration 阶段按复审证据标准处理。
+- Dev Handoff Status Transition：开发交接时 Story 与 sprint-status 已从 `ready-for-dev` 推进到 `review`；`done` 登记必须另行基于复审证据执行。
+- Done Registration：2026-07-08 00:50 采用复审 `_bmad-output/implementation-artifacts/audits/code-review/6-3-skill-content-coverage-plan-v1-review-20260708-0031.md` 的 `Verdict: PASS` / `Done Eligibility: YES` / `Allowed Status Transition: review -> done`，代码提交 `f766a1eb84bf5d16d12f42d073dde965d316faf3`，完成 `review -> done` 登记。
+- P2 Disposition：P2-2（`story-index.md` 状态快照滞后）已在本次登记修复；P2-1 保留 `fix-before-wave-closeout`；P2-3 保留 `defer`；P2-4 保留 `fix-before-integration`。
 
 ### File List
 
-- 待填写。
+- `_bmad-output/implementation-artifacts/stories/6-3-skill-content-coverage-plan-v1.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- `superinterviewer/skills/fixtures/skill_content/coverage_plan_v1/prompt_template.md`
+- `superinterviewer/skills/fixtures/skill_content/coverage_plan_v1/output_schema.json`
+- `superinterviewer/skills/fixtures/skill_content/coverage_plan_v1/success_example.json`
+- `superinterviewer/skills/fixtures/skill_content/coverage_plan_v1/failure_example_missing_source_refs.json`
+- `superinterviewer/skills/fixtures/skill_content/coverage_plan_v1/failure_example_out_of_domain.json`
+- `superinterviewer/skills/fixtures/skill_content/coverage_plan_v1/contract.json`
+- `tests/test_skill_content_coverage_plan.py`
+
+## Change Log
+
+- 2026-07-08 00:00：实现 `coverage_plan_v1` Skill 内容三要素、成功/失败 fixture、完整 `SkillContract` 与 unittest 证据；Story 与 sprint-status 推进到 `review`。
+- 2026-07-08 00:50：基于复审 PASS / Done Eligibility YES / Allowed Status Transition `review -> done` 与代码提交 `f766a1e`，完成 Story、sprint-status、story-index、ledger 的 `done` 状态登记。
