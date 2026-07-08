@@ -1,0 +1,370 @@
+{
+  "skill_id": "story_card_v1",
+  "version": "skill_contract.v1",
+  "task_type": "story_card",
+  "input_schema": {
+    "agent_task": {
+      "required_fields": [
+        "task_id",
+        "session_id",
+        "agent_id",
+        "skill_id",
+        "output_type",
+        "context_pack_id"
+      ]
+    },
+    "context_pack": {
+      "required_fields": [
+        "answer_excerpt_pool",
+        "project_profile_context",
+        "existing_story_cards",
+        "story_mode"
+      ]
+    },
+    "required_source_refs": [
+      "session",
+      "question"
+    ],
+    "privacy_scope": "private"
+  },
+  "output_schema": {
+    "output_type": "story_card",
+    "content_schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://superinterviewer.local/skills/story_card_v1/output_schema.json",
+      "title": "story_card_v1 AgentDraft.content schema",
+      "description": "StoryAgent story-card draft or merge suggestion output. Runtime maps reviewed content to story_candidate_added and story_card_upserted event payload fields and owns all trusted-story side effects.",
+      "x-runtime_mapping": {
+        "candidate_id": "content.candidate_id -> story_candidate_added.payload.candidate_id",
+        "source_session_id": "content.source_session_id -> story_candidate_added.payload.source_session_id",
+        "question_id": "content.question_id -> story_candidate_added.payload.question_id",
+        "card_id": "content.story_card_draft.card_id -> story_card_upserted.payload.card_id",
+        "unreviewed": "content.story_card_draft.unreviewed -> story_card_upserted.payload.unreviewed=true",
+        "merge_info": "content.merge_info -> story_card_upserted merge suggestion metadata before Runtime write",
+        "runtime_state_effect": "Runtime owns story_card_upserted writes and user-confirmed trusted-story transitions"
+      },
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id",
+        "story_mode",
+        "source_session_id",
+        "question_id",
+        "warnings",
+        "source_refs"
+      ],
+      "properties": {
+        "candidate_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "story_mode": {
+          "type": "string",
+          "enum": [
+            "new",
+            "merge"
+          ]
+        },
+        "source_session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "question_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "story_card_draft": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "card_id",
+            "theme",
+            "project_background",
+            "key_implementation",
+            "challenges_and_tradeoffs",
+            "result_metrics",
+            "related_coverage",
+            "unreviewed",
+            "source_refs"
+          ],
+          "properties": {
+            "card_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "theme": {
+              "type": "string",
+              "minLength": 1
+            },
+            "project_background": {
+              "type": "string"
+            },
+            "key_implementation": {
+              "type": "string"
+            },
+            "challenges_and_tradeoffs": {
+              "type": "string"
+            },
+            "result_metrics": {
+              "type": "string"
+            },
+            "related_coverage": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "unreviewed": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "source_refs": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "source_type",
+                  "source_id",
+                  "summary"
+                ],
+                "properties": {
+                  "source_type": {
+                    "type": "string",
+                    "enum": [
+                      "session",
+                      "question",
+                      "answer",
+                      "report"
+                    ]
+                  },
+                  "source_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "summary": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "merge_info": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "target_card_id",
+            "new_content_summary",
+            "change_log",
+            "unreviewed"
+          ],
+          "properties": {
+            "target_card_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "new_content_summary": {
+              "type": "string",
+              "minLength": 1
+            },
+            "change_log": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "old_summary",
+                "new_summary",
+                "reason",
+                "source_session_id",
+                "source_question_id",
+                "duplicate_topic_note"
+              ],
+              "properties": {
+                "old_summary": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "new_summary": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_session_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_question_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "duplicate_topic_note": {
+                  "type": "string"
+                }
+              }
+            },
+            "unreviewed": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            }
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_type",
+              "source_id",
+              "summary"
+            ],
+            "properties": {
+              "source_type": {
+                "type": "string",
+                "enum": [
+                  "session",
+                  "question",
+                  "answer"
+                ]
+              },
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "summary": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "story_card_draft"
+          ],
+          "properties": {
+            "story_mode": {
+              "const": "new"
+            }
+          }
+        },
+        {
+          "required": [
+            "merge_info"
+          ],
+          "properties": {
+            "story_mode": {
+              "const": "merge"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "prompt_template": "StoryAgent 中文故事卡片草稿与合并建议模板。变量：{story_mode}、{answer_excerpt_pool}、{project_profile_context}、{existing_story_cards}。只纳入综合评分 >= 3.5/5 且包含项目相关信息的素材；来源必须精确到会话和题号；只能输出未核对故事卡片草稿或合并建议，unreviewed 必须始终为 true；事实冲突未处理时只写 warnings，不生成完整故事卡片正文，不输出状态迁移或事件提交字段。",
+  "allowed_agents": [
+    "StoryAgent"
+  ],
+  "tool_policy": {
+    "state_guard_required": true,
+    "allow_write_operations": false,
+    "read_write_separation": true,
+    "source_refs_required": true,
+    "redact_sensitive_logs": true,
+    "remote_mcp_enabled": false,
+    "treat_tool_output_as_untrusted": true
+  },
+  "privacy_policy": {
+    "store_hidden_chain_of_thought": false,
+    "redact_sensitive_text": true,
+    "audit_summary_allowed_fields": [
+      "error_code",
+      "ids",
+      "source_refs",
+      "duration_ms"
+    ],
+    "remote_mcp_enabled": false
+  },
+  "reviewer_requirement": [
+    {
+      "output_type": "question",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "feedback",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "conflict",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "next_actions",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "report",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "story_card",
+      "requires_reviewer": true,
+      "blocking_conditions": [
+        "未标记 `unreviewed`",
+        "无来源会话和题号",
+        "事实冲突未处理"
+      ]
+    },
+    {
+      "output_type": "tool_result",
+      "requires_reviewer": "条件需要",
+      "blocking_conditions": []
+    }
+  ],
+  "source_ref_policy": {
+    "agent_generated_content_requires_source_refs": true,
+    "raw_input_events_exempt": [
+      "resume_registered",
+      "job_registered",
+      "answer_submitted"
+    ],
+    "requirements_by_output_type": {
+      "question": "可引用简历/岗位片段；不得主动引用故事库。",
+      "feedback": "必须引用问题和回答。",
+      "conflict": "必须引用冲突证据和处理选项影响说明来源。",
+      "next_actions": "必须匹配当前生命周期状态来源。",
+      "report": "必须有来源追溯和样本不足标记。",
+      "story_card": "必须引用来源会话和题号。",
+      "tool_result": "有效结果必须带 source_refs。"
+    }
+  },
+  "blocking_conditions": [
+    "未标记 `unreviewed`",
+    "无来源会话和题号",
+    "事实冲突未处理"
+  ]
+}

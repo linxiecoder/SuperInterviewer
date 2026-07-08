@@ -1,0 +1,73 @@
+{
+  "schema_version": "agent_draft.v1",
+  "draft_id": "draft_story_card_0001",
+  "task_id": "task_story_card_0001",
+  "session_id": "sess_story_0004",
+  "agent_id": "StoryAgent",
+  "skill_id": "story_card_v1",
+  "output_type": "story_card",
+  "content": {
+    "candidate_id": "cand_story_001",
+    "story_mode": "new",
+    "source_session_id": "sess_story_0004",
+    "question_id": "q_story_0002",
+    "story_card_draft": {
+      "card_id": "card_story_001",
+      "theme": "订单系统缓存一致性优化",
+      "project_background": "候选人在订单系统中负责缓存与数据库一致性保障，素材来自综合评分 3.8/5 的项目回答。",
+      "key_implementation": "采用延迟双删、消息补偿和异常告警兜底，降低数据库更新后缓存脏读风险。",
+      "challenges_and_tradeoffs": "延迟时间需要平衡主从同步延迟、缓存命中率和消息重试成本。",
+      "result_metrics": "",
+      "related_coverage": [
+        "cov_cache_consistency"
+      ],
+      "unreviewed": true,
+      "source_refs": [
+        {
+          "source_type": "session",
+          "source_id": "sess_story_0004",
+          "summary": "候选人在该会话第 2 题描述订单系统缓存一致性项目。"
+        },
+        {
+          "source_type": "question",
+          "source_id": "q_story_0002",
+          "summary": "题目要求描述一次缓存与数据库一致性问题的处理方案。"
+        },
+        {
+          "source_type": "answer",
+          "source_id": "ans_story_0007",
+          "summary": "候选人说明延迟双删、消息补偿和告警兜底方案。"
+        }
+      ]
+    },
+    "warnings": [],
+    "source_refs": [
+      {
+        "source_type": "session",
+        "source_id": "sess_story_0004",
+        "summary": "故事候选来源会话。"
+      },
+      {
+        "source_type": "question",
+        "source_id": "q_story_0002",
+        "summary": "故事候选来源题目编号。"
+      }
+    ]
+  },
+  "source_refs": [
+    {
+      "source_type": "session",
+      "source_id": "sess_story_0004",
+      "summary": "故事候选来源会话。"
+    },
+    {
+      "source_type": "question",
+      "source_id": "q_story_0002",
+      "summary": "故事候选来源题目编号。"
+    }
+  ],
+  "confidence": "medium",
+  "warnings": [],
+  "audit_summary": "基于综合评分 3.8/5 且包含项目相关信息的回答片段生成新故事卡片草稿，默认 unreviewed，来源精确到会话和题号。",
+  "created_at": "2026-07-08T11:10:00Z"
+}
