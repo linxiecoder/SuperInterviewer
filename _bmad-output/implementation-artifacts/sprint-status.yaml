@@ -22,7 +22,7 @@
 #
 # 命名规则：{epic_num}-{story_num}-{slug}，epic_num 对应 E-00 ~ E-07（去掉前缀 "E-"）。
 
-last_updated: "2026-07-08 21:22"
+last_updated: "2026-07-08 22:29"
 
 development_status:
   # ===== EPIC 0: Contract Bootstrap（契约引导层，CONTRACT_LAYER） =====
@@ -60,7 +60,7 @@ development_status:
   3-5-reviewer-agent-fake-harness: done
   3-6-report-agent-fake-harness: done
   3-7-story-agent-fake-harness: done
-  3-8-real-model-harness-integration: ready-for-dev
+  3-8-real-model-harness-integration: done
 
   # ===== EPIC 4: Tool & MCP Layer（工具与 MCP 层，TOOL_LAYER） =====
   epic-4: in-progress

@@ -10,12 +10,12 @@
 | --- | --- |
 | Story 总数 | 41 |
 | EPIC 数 | 8（E-00 ~ E-07） |
-| Status = ready-for-dev | 1（`3-8-real-model-harness-integration`） |
-| Status = done | 40（`0-1` 至 `0-8`、`1-1` 至 `1-5`、`1-5-runtime-gap-repair`、`1-5-menu-actions-repair`、`2-1` 至 `2-2`、`3-1` 至 `3-7`、`4-1` 至 `4-2`、`5-1` 至 `5-2`、`6-1` 至 `6-9`、`7-1`、`7-2`、`7-3`） |
+| Status = ready-for-dev | 0（无） |
+| Status = done | 41（`0-1` 至 `0-8`、`1-1` 至 `1-5`、`1-5-runtime-gap-repair`、`1-5-menu-actions-repair`、`2-1` 至 `2-2`、`3-1` 至 `3-8`、`4-1` 至 `4-2`、`5-1` 至 `5-2`、`6-1` 至 `6-9`、`7-1`、`7-2`、`7-3`） |
 | Status = blocked | 0（无） |
 | Status = review | 0（无） |
 | 生成日期 | 2026-07-02 |
-| Sprint 状态文件 | `_bmad-output/implementation-artifacts/sprint-status.yaml`（本次已同步 `3-8-real-model-harness-integration` 的 `blocked -> ready-for-dev` 状态迁移，状态源以 Story 正文 + `sprint-status.yaml` 为准，本文件仅作投影索引） |
+| Sprint 状态文件 | `_bmad-output/implementation-artifacts/sprint-status.yaml`（本次已同步 `3-8-real-model-harness-integration` 的 `review -> done` 状态迁移，状态源以 Story 正文 + `sprint-status.yaml` 为准，本文件仅作投影索引） |
 
 **execution_graph.md 粒度提示核对**：`epics_and_stories/execution_graph.md` 第 279-291 行 "STORY GRANULARITY NOTE" 建议拆分为约 25-35 个 Story。当前清单为 41 个，超出建议上限 6 个，原因见 `sprint-status.yaml` 文件头注释，概括如下（均为用户硬性指令或后续审计归属要求，不可再压缩）：
 
@@ -53,7 +53,7 @@
 | `3-5-reviewer-agent-fake-harness` | ReviewerAgent fake harness（三态审查结果，覆盖六种输出类型） | E-03 | EXECUTION | `6-2`、`0-7`、`1-3` | done | 否（已完成） | — |
 | `3-6-report-agent-fake-harness` | ReportAgent fake harness（report.md 草稿，不设 completed） | E-03 | EXECUTION | `5-2`、`6-1`，排在 `3-1`~`3-5` 之后 | done | 否（已完成） | — |
 | `3-7-story-agent-fake-harness` | StoryAgent fake harness（故事卡片草稿，默认 unreviewed） | E-03 | EXECUTION | `5-2`、`6-1`，排在 `3-1`~`3-5` 之后 | done | 否（已完成） | — |
-| `3-8-real-model-harness-integration` | OpenAI Agents SDK 真实模型接入（取代 fake provider） | E-03 | EXECUTION | `3-1`~`3-7` 全部完成 + 四个核心 Skill 内容 Story（`6-3`/`6-4`/`6-5`/`6-6`）全部完成 | ready-for-dev | 是 | 已解除：四核心 Skill 均已 `done`，`PHASE-ISSUE-010`~`013` 均 `RESOLVED`；随附 R1/R2/R3 `fix-before-integration` 风险见 Story 文档 |
+| `3-8-real-model-harness-integration` | OpenAI Agents SDK 真实模型接入（取代 fake provider） | E-03 | EXECUTION | `3-1`~`3-7` 全部完成 + 四个核心 Skill 内容 Story（`6-3`/`6-4`/`6-5`/`6-6`）全部完成 | done | 否（已完成） | 已完成：复审 `PASS` / `Done Eligibility: YES` / `Allowed Status Transition: review -> done`，代码提交 `17f7a38`，登记报告 `_bmad-output/implementation-artifacts/audits/status/3-8-real-model-harness-integration-done-registration-20260708-2229.md`；Task 9 未授权未执行 |
 | `4-1-tool-router-and-policy-engine` | ToolRouter + ToolPolicyEngine（allowlist/scope/privacy 校验） | E-04 Tool & MCP Layer | TOOL_LAYER | `0-5`、`1-1`、`6-1` | done | 否（已完成） | — |
 | `4-2-mcp-adapter-stub` | MCPAdapter stub 与远程 MCP 默认禁用校验 | E-04 | TOOL_LAYER | `4-1` | done | 否（已完成） | — |
 | `5-1-memory-read-adapter` | MemoryReadAdapter 只读事实、source_refs、重放数据 | E-05 Memory & Context System | MEMORY_LAYER | `2-1`、`2-2` | done | 否（已完成） | — |
@@ -115,13 +115,13 @@
 
 | Story Key | 阻塞类型 | 阻塞条件 | 解除方式 |
 | --- | --- | --- | --- |
-| `3-8-real-model-harness-integration` | 已解除（Status: ready-for-dev） | `6-3`、`6-4`、`6-5`、`6-6` 四个核心 Skill 内容 Story 已全部标记为 `done`，且 `PHASE-ISSUE-010`~`013` 均 `RESOLVED` | 已完成 unblock/readiness 登记；后续可进入 `3-8` dev-story，但必须处理 R1/R2/R3 `fix-before-integration` 风险 |
+| `3-8-real-model-harness-integration` | 已完成（Status: done） | `6-3`、`6-4`、`6-5`、`6-6` 四个核心 Skill 内容 Story 已全部标记为 `done`，且 `PHASE-ISSUE-010`~`013` 均 `RESOLVED` | 已完成 `review -> done` 登记；R1/R2/R3 已由复审确认关闭，Task 9 与 Runtime 接线未授权未执行 |
 | `6-7`/`6-8`/`6-9` | 软阻塞（不阻塞 `3-8`） | 分别只阻塞 `3-4`/`3-6`/`3-7` 各自的"切换真实模型"子任务 | 各自 Skill Story 完成即可解除对应 Agent 的真实模型切换阻塞 |
 
 ## 5. sprint-status.yaml 一致性核对
 
 本次状态登记已核对并同步 `_bmad-output/implementation-artifacts/sprint-status.yaml` 与本索引中 `0-6-skill-contract-schema`、`0-7-review-result-schema`、`0-8-cli-view-model-schema`、`1-1-state-guard`、`1-2-command-router`、`1-3-runtime-validation-gate`、`1-4-commit-domain-event`、`1-5-runtime-full-closed-loop`、`2-1-event-store-append`、`2-2-event-store-replay-rebuild`、`3-1-planner-agent-fake-harness`、`3-2-writer-agent-fake-harness`、`3-3-evaluator-agent-fake-harness`、`3-4-conflict-agent-fake-harness`、`3-5-reviewer-agent-fake-harness`、`3-6-report-agent-fake-harness`、`3-7-story-agent-fake-harness`、`3-8-real-model-harness-integration`、`4-1-tool-router-and-policy-engine`、`4-2-mcp-adapter-stub`、`5-1-memory-read-adapter`、`5-2-context-pack-builder`、`6-1-skill-loader-and-enforcement`、`6-2-reviewer-requirement-fixtures`、`6-3-skill-content-coverage-plan-v1`、`6-4-skill-content-question-generation-v1`、`6-5-skill-content-backend-feedback-v1`、`6-6-skill-content-review-contract-v1`、`6-7-skill-content-fact-conflict-v1`、`6-8-skill-content-report-generation-v1`、`6-9-skill-content-story-card-v1`、`7-1-cli-shell-fake-runtime`、`1-5-menu-actions-repair`、`7-2-session-interaction-loop-integration`、`7-3-cli-entrypoint-and-answer-submit-mode` 的状态：
-- 1 个 Story（`3-8-real-model-harness-integration`）为 `ready-for-dev`，40 个（`0-1` 至 `0-8`、`1-1` 至 `1-5`、`1-5-runtime-gap-repair`、`1-5-menu-actions-repair`、`2-1` 至 `2-2`、`3-1` 至 `3-7`、`4-1` 至 `4-2`、`5-1` 至 `5-2`、`6-1` 至 `6-9`、`7-1`、`7-2`、`7-3`）为 `done`，0 个为 `blocked`，0 个为 `review`。
+- 0 个 Story 为 `ready-for-dev`，41 个（`0-1` 至 `0-8`、`1-1` 至 `1-5`、`1-5-runtime-gap-repair`、`1-5-menu-actions-repair`、`2-1` 至 `2-2`、`3-1` 至 `3-8`、`4-1` 至 `4-2`、`5-1` 至 `5-2`、`6-1` 至 `6-9`、`7-1`、`7-2`、`7-3`）为 `done`，0 个为 `blocked`，0 个为 `review`。
 - 全部 8 个 `epic-*` 汇总状态为 `in-progress`（因为每个 EPIC 下至少已有一个 Story 达到 `ready-for-dev`）。
 - `0-6-skill-contract-schema`、`0-7-review-result-schema`、`0-8-cli-view-model-schema`、`1-1-state-guard`、`1-2-command-router`、`1-3-runtime-validation-gate`、`1-4-commit-domain-event`、`1-5-runtime-full-closed-loop`、`2-1-event-store-append`、`2-2-event-store-replay-rebuild`、`3-1-planner-agent-fake-harness`、`3-2-writer-agent-fake-harness`、`3-3-evaluator-agent-fake-harness`、`3-4-conflict-agent-fake-harness`、`3-5-reviewer-agent-fake-harness`、`3-6-report-agent-fake-harness`、`3-7-story-agent-fake-harness`、`5-1-memory-read-adapter`、`5-2-context-pack-builder`、`6-1-skill-loader-and-enforcement`、`6-2-reviewer-requirement-fixtures`、`7-1-cli-shell-fake-runtime`、`1-5-menu-actions-repair`、`7-2-session-interaction-loop-integration`、`7-3-cli-entrypoint-and-answer-submit-mode` 已完成 `review -> done` 状态登记；本次 `3-7` 完成依据为复审报告 `Verdict：PASS` / `Done Eligibility：YES` / `Allowed Status Transition：review -> done` 与代码提交 `94d6e38bf77018deb7433985250f86fdae528d5a`，未推进 `3-8`，也未把 `6-9` 真实 Skill 内容标为完成。
 - `6-3-skill-content-coverage-plan-v1` 已完成 `review -> done` 状态登记；本次完成依据为复审报告 `Verdict: PASS` / `Done Eligibility: YES` / `Allowed Status Transition: review -> done` 与代码提交 `f766a1eb84bf5d16d12f42d073dde965d316faf3`，未推进 `3-8`，也未把 `6-4`/`6-5`/`6-6` 标为完成。
@@ -132,6 +132,7 @@
 - `6-8-skill-content-report-generation-v1` 已完成 `review -> done` 状态登记；本次完成依据为复审报告 `Verdict：PASS` / `Done Eligibility：YES` / `Allowed Status Transition：review -> done` 与代码提交 `318f594`，关闭 `PHASE-ISSUE-015`，同步 6-8 索引状态并关闭复审 `P2-1` 的索引滞后，未推进或解锁 `3-8`，也未把 `3-6` 真实模型切换标为完成。
 - `6-9-skill-content-story-card-v1` 已完成 `review -> done` 状态登记；本次完成依据为复审报告 `Verdict：PASS` / `Done Eligibility：YES` / `Allowed Status Transition：review -> done` 与代码提交 `ab11470`，关闭 `PHASE-ISSUE-016`，同步 6-9 索引状态并关闭复审 `P2-1` 的索引滞后，未推进或解锁 `3-8`，也未把 `3-7` 真实模型切换标为完成。
 - `3-8-real-model-harness-integration` 已完成 `blocked -> ready-for-dev` unblock/readiness 状态迁移；依据为 `6-3`/`6-4`/`6-5`/`6-6` 均 `done`，`PHASE-ISSUE-010`~`013` 均 `RESOLVED`，四核心 Skill 内容产物齐全且非 `PLACEHOLDER_ONLY`，`3-1`~`3-7` fake harness 均 `done`；本迁移未写任何产品代码，未声称真实模型接入完成，R1/R2/R3 作为 `fix-before-integration` 风险随 3-8 开发消化。
+- `3-8-real-model-harness-integration` 已完成 `review -> done` 状态登记；依据为复审报告 `Verdict：PASS` / `Done Eligibility：YES` / `Allowed Status Transition：review -> done` 与代码提交 `17f7a38`，本次同步 Story Index 并关闭复审 `P2-1` 的索引滞后；Task 9 未授权未执行，未把 `ConflictAgent`、`ReportAgent`、`StoryAgent` 真实模型切换标为完成。
 - 2026-07-06 03:13 real EventStore regression closeout：`1-5-runtime-full-closed-loop` 已在 HEAD `35cfb45` 通过最新执行后审计 `APPROVE_STATUS_REGISTRATION`；Story / sprint / index 状态为 `done -> done`，完成依据同步到 `_bmad-output/implementation-artifacts/audits/status/1-5-real-eventstore-regression-done-registration-20260706-0313.md`。
 
 ## 6. 范围声明
@@ -146,7 +147,7 @@
 - `6-7-skill-content-fact-conflict-v1` 已完成 `review -> done` 状态登记；本次同步当前 Story 索引状态，关闭 6-7 复审 `P2-3` 的索引滞后，不推进或解锁 `3-8`，也不把 `3-4` 真实模型切换标为完成。
 - `6-8-skill-content-report-generation-v1` 已完成 `review -> done` 状态登记；本次同步当前 Story 索引状态，关闭 6-8 复审 `P2-1` 的索引滞后，不推进或解锁 `3-8`，也不把 `3-6` 真实模型切换标为完成。
 - `6-9-skill-content-story-card-v1` 已完成 `review -> done` 状态登记；本次同步当前 Story 索引状态，关闭 6-9 复审 `P2-1` 的索引滞后，不推进或解锁 `3-8`，也不把 `3-7` 真实模型切换标为完成。
-- `3-8-real-model-harness-integration` 已完成 `blocked -> ready-for-dev` 状态迁移；本次仅解除开发门禁，不实现真实 harness，不把真实模型接入标为完成。
+- `3-8-real-model-harness-integration` 已完成 `review -> done` 状态登记；本次只登记 3-8 四核心 Agent real harness 范围，不推进 Runtime 接线，不把 Task 9 三个 Agent 的真实模型切换标为完成。
 - `7-3` 只解决“用户可见 CLI 启动入口/交互提交”缺口，不解决 fake 内容（仍由 `6-3`~`6-6` + `3-8` 轨道闭环）。
 - 未对 `epics_v2-1.md`、`contraction.md`、`final-architecture-v1.md`、`mvp_execution_design.md` 等权威文档做任何修改。
 - `3-8` 的原阻塞条件基于 `epics_v2-1.md` "SKILL CONTENT READINESS" 一节；本次仅登记前置满足并迁移到 `ready-for-dev`，未声称真实模型接入已通过实现解决。

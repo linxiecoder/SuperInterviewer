@@ -1,6 +1,10 @@
+---
+baseline_commit: ddfd27ee141470f6189fce3fdfb0a534220c33d6
+---
+
 # Story 3-8: OpenAI Agents SDK 真实模型接入（用真实 Agent Harness 取代 fake provider，同时保留 fake harness 供测试）
 
-Status: ready-for-dev
+Status: done
 
 > 阻塞已解除：本 Story 已完成 `blocked -> ready-for-dev` 状态迁移。
 >
@@ -43,26 +47,26 @@ Status: ready-for-dev
 
 > 以下任务列表供开发阶段参考。本 Story 已解除阻塞并进入 `ready-for-dev`；3-8 dev-story 仍必须先执行 Task 0，不得跳过前置核对。
 
-- [ ] Task 0（前置门禁，必须最先确认）：确认 `6-3`、`6-4`、`6-5`、`6-6` 四个 Skill Story 在 sprint-status.yaml 中均已标记为 `done`，且各自的 `prompt_template.md`/`output_schema.json`/fixture 文件已实际落地在仓库中；若任一未满足，立即停止后续任务，不得继续。
-- [ ] Task 1：设计并实现 provider 选择机制（AC 3, 10）
-  - [ ] 1.1 在 `superinterviewer/agents/model_provider.py` 中实现"是否存在有效模型密钥"判定函数
-  - [ ] 1.2 实现按 Agent 类型分派到 real/fake harness 的路由逻辑，保持 `AgentHarness.run(task, context, skill)` 统一签名
-- [ ] Task 2：实现 `PlannerAgentRealHarness`（AC 1, 2, 9）
-  - [ ] 2.1 从 `SkillLoader.load("coverage_plan_v1")` 加载 6-3 交付的 `SkillContract`
-  - [ ] 2.2 渲染 `prompt_template`，调用 OpenAI Agents SDK
-  - [ ] 2.3 把 SDK 返回结果适配为 `AgentDraft`，用 `SkillContractEnforcer.check_output_schema` 校验
-  - [ ] 2.4 禁止字段扫描
-- [ ] Task 3：实现 `WriterAgentRealHarness`（覆盖 6-4，同 Task 2 模式）
-- [ ] Task 4：实现 `EvaluatorAgentRealHarness`（覆盖 6-5，同 Task 2 模式）
-- [ ] Task 5：实现 `ReviewerAgentRealHarness`（覆盖 6-6，同 Task 2 模式）
-- [ ] Task 6：落实 SDK 使用限制（AC 4-7）
-  - [ ] 6.1 SDK session 生命周期限定在单次调用内
-  - [ ] 6.2 若使用 SDK tool call，确保转换为 `ToolRequest` 交由 Runtime/ToolRouter 处理
-  - [ ] 6.3 若使用 SDK handoff，限定在单个 Runtime task 内部
-  - [ ] 6.4 SDK trace 配置仅保存脱敏摘要
-- [ ] Task 7：回归验证 fake harness 未被破坏（AC 3）
-  - [ ] 7.1 重跑 3-1~3-7 的既有单元测试，确认全部通过
-- [ ] Task 8：编写真实/fake 切换集成测试（AC 12）
+- [x] Task 0（前置门禁，必须最先确认）：确认 `6-3`、`6-4`、`6-5`、`6-6` 四个 Skill Story 在 sprint-status.yaml 中均已标记为 `done`，且各自的 `prompt_template.md`/`output_schema.json`/fixture 文件已实际落地在仓库中；若任一未满足，立即停止后续任务，不得继续。
+- [x] Task 1：设计并实现 provider 选择机制（AC 3, 10）
+  - [x] 1.1 在 `superinterviewer/agents/model_provider.py` 中实现"是否存在有效模型密钥"判定函数
+  - [x] 1.2 实现按 Agent 类型分派到 real/fake harness 的路由逻辑，保持 `AgentHarness.run(task, context, skill)` 统一签名
+- [x] Task 2：实现 `PlannerAgentRealHarness`（AC 1, 2, 9）
+  - [x] 2.1 从 `SkillLoader.load("coverage_plan_v1")` 加载 6-3 交付的 `SkillContract`
+  - [x] 2.2 渲染 `prompt_template`，调用 OpenAI Agents SDK
+  - [x] 2.3 把 SDK 返回结果适配为 `AgentDraft`，用 `SkillContractEnforcer.check_output_schema` 校验
+  - [x] 2.4 禁止字段扫描
+- [x] Task 3：实现 `WriterAgentRealHarness`（覆盖 6-4，同 Task 2 模式）
+- [x] Task 4：实现 `EvaluatorAgentRealHarness`（覆盖 6-5，同 Task 2 模式）
+- [x] Task 5：实现 `ReviewerAgentRealHarness`（覆盖 6-6，同 Task 2 模式）
+- [x] Task 6：落实 SDK 使用限制（AC 4-7）
+  - [x] 6.1 SDK session 生命周期限定在单次调用内
+  - [x] 6.2 若使用 SDK tool call，确保转换为 `ToolRequest` 交由 Runtime/ToolRouter 处理
+  - [x] 6.3 若使用 SDK handoff，限定在单个 Runtime task 内部
+  - [x] 6.4 SDK trace 配置仅保存脱敏摘要
+- [x] Task 7：回归验证 fake harness 未被破坏（AC 3）
+  - [x] 7.1 重跑 3-1~3-7 的既有单元测试，确认全部通过
+- [x] Task 8：编写真实/fake 切换集成测试（AC 12）
 - [ ] Task 9（可选，视排期）：`ReportAgentRealHarness`、`StoryAgentRealHarness`、`ConflictAgentRealHarness` 的真实接入（这三者对应的 Skill 内容 `report_generation_v1`/`story_card_v1`/`fact_conflict_v1` 不在本 Story 的四个硬性前置条件之列，可视排期在本 Story 或后续 Story 中完成，但仍需各自的 Skill 内容 Story 先完成）。
 
 ## Dev Notes（开发说明）
@@ -154,16 +158,37 @@ Status: ready-for-dev
 
 ### Agent Model Used
 
-不适用——本次仅完成 `blocked -> ready-for-dev` 状态迁移，尚未进入开发阶段。
+Codex（GPT-5.5）。
 
 ### Debug Log References
 
-不适用——本次仅完成 `blocked -> ready-for-dev` 状态迁移，尚未进入开发阶段。
+- Conditional Preflight Triage：`Verdict=UNBLOCK_CONDITIONAL`（按本次 dev-story 规则作为 `CONDITIONAL_GO` 处理）；P0/P1：无；P2/风险：R1、R2、R3 均分类为 `IN_SCOPE_FOR_DEV`；Task 9 分类为 `DEFERRED_NON_BLOCKING`（本次无覆盖全部 7 个 Agent 授权）。
+- Story Issue IDs：`PHASE-ISSUE-010`、`PHASE-ISSUE-011`、`PHASE-ISSUE-012`、`PHASE-ISSUE-013`。
+- R1：`AuthoritativeSkillContractLoader` 通过 `SkillLoader` 子类只读取 `superinterviewer/skills/fixtures/skill_content/<skill>/contract.json`，避免误扫 0-6 占位或同目录样例。
+- R2：prompt 渲染只使用 `SkillContract.prompt_template` 字段，并用 JSON 序列化值替换占位符；测试证明传入 stale `prompt_template` 不会被使用。
+- R3：修复 `review_contract_v1/failure_example_report_unresolved_conflict.json`，将 report 专属阻塞条件与 `state_valid` 语义对齐。
+- LSP diagnostics：尝试对改动 Python 文件运行 LSP diagnostics，但 LSP 服务返回 `Transport closed`，未取得可用诊断结果；以 compileall、no-excuse、聚焦测试和全量 unittest 作为替代验证证据。
 
 ### Completion Notes List
 
-不适用——本次仅完成 `blocked -> ready-for-dev` 状态迁移，尚未进入开发阶段；不得填写为"已完成真实接入"或"已完成实现"等表述。
+- 已新增 `PlannerAgentRealHarness`、`WriterAgentRealHarness`、`EvaluatorAgentRealHarness`、`ReviewerAgentRealHarness`，统一把 SDK 输出降级为 `AgentDraft` / `ReviewResult`，再执行本地 schema 校验和禁用字段扫描。
+- 已新增 `superinterviewer/agents/model_provider.py`：无 `OPENAI_API_KEY` 或显式 `SUPERINTERVIEWER_AGENT_PROVIDER=fake` 时使用 fake harness；有 key 时仅四个核心 Agent 使用 real harness；`ConflictAgent`、`ReportAgent`、`StoryAgent` 因 Task 9 未授权继续走 fake。
+- SDK session/tool/handoff 均默认禁用；SDK trace 默认禁用，测试断言 trace metadata 只含 `task_id`、`agent_id`、`skill_id`、`source_ref_ids`，不保存完整简历、回答或故事正文。
+- fake harness 未修改，3-1~3-7 fake harness 回归通过。
+- 建议台账状态：`PHASE-ISSUE-010`~`013` 保持 `RESOLVED`；R1/R2/R3 建议记为 `RESOLVED_PENDING_REVIEW`，等待 3-8 code review 审计确认。
+- 状态登记：2026-07-08 22:29 依据复审 `_bmad-output/implementation-artifacts/audits/code-review/3-8-real-model-harness-integration-review-20260708-2215.md` 的 `PASS` / `Done Eligibility: YES` / `Allowed Status Transition: review -> done`，以及代码提交 `17f7a38`，完成 `review -> done` 登记；Task 9 未授权未执行。
 
 ### File List
 
-不适用——本次仅完成 `blocked -> ready-for-dev` 状态迁移，尚未进入开发阶段。
+- `superinterviewer/agents/harness.py`
+- `superinterviewer/agents/model_provider.py`
+- `superinterviewer/skills/fixtures/skill_content/review_contract_v1/failure_example_report_unresolved_conflict.json`
+- `tests/test_real_model_harness_integration.py`
+- `tests/test_skill_content_review_contract.py`
+- `_bmad-output/implementation-artifacts/stories/3-8-real-model-harness-integration.md`
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
+
+### Change Log
+
+- 2026-07-08：实现 3-8 四核心 Agent real harness、provider 切换、R1/R2/R3 闭环与回归测试；Story 状态推进到 `review`，Task 9 未授权未执行。
+- 2026-07-08 22:29：完成 `status-registration-only-with-code-commit` 登记；代码提交 `17f7a38` 已先行落地，Story 状态登记为 `done`，P2-1/P2-2 已在本次登记中处理，P2-3/P2-4/P2-5 保留为后续 Runtime/真实调用集成前事项，P2-6 保留为 `defer`。
