@@ -1,0 +1,342 @@
+{
+  "skill_id": "fact_conflict_v1",
+  "version": "skill_contract.v1",
+  "task_type": "conflict",
+  "input_schema": {
+    "agent_task": {
+      "required_fields": [
+        "task_id",
+        "session_id",
+        "agent_id",
+        "skill_id",
+        "output_type",
+        "context_pack_id"
+      ]
+    },
+    "context_pack": {
+      "required_fields": [
+        "conflict_mode",
+        "answer_text",
+        "question_text",
+        "resume_snippet",
+        "job_snippet",
+        "story_library_snippet",
+        "session_history_snippet"
+      ]
+    },
+    "required_source_refs": [
+      "answer",
+      "resume"
+    ],
+    "privacy_scope": "private"
+  },
+  "output_schema": {
+    "output_type": "conflict",
+    "content_schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://superinterviewer.local/skills/fact_conflict_v1/output_schema.json",
+      "title": "fact_conflict_v1 AgentDraft.content schema",
+      "description": "ConflictAgent fact-conflict output. Runtime maps reviewed content to conflict_detected or conflict_resolved event payloads and owns all blocking side effects.",
+      "x-runtime_mapping": {
+        "conflict_id": "content.conflict_id -> conflict_detected.payload.conflict_id / conflict_resolved.payload.conflict_id",
+        "evidence": "content.conflicts[].evidence + content.source_refs -> conflict_detected.payload.evidence",
+        "options": "content.conflicts[].options -> conflict_detected.payload.options",
+        "resolution": "content.resolution -> conflict_resolved.payload.resolution",
+        "impact_summary": "content.impact_summary -> conflict_detected.payload.impact_summary / conflict_resolved.payload.impact_summary",
+        "runtime_state_effect": "Runtime owns blocking_issue side effects after reviewed conflict events"
+      },
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conflict_id",
+        "conflict_mode",
+        "conflicts",
+        "resolution",
+        "impact_summary",
+        "source_refs"
+      ],
+      "properties": {
+        "conflict_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "conflict_mode": {
+          "type": "string",
+          "enum": [
+            "detect",
+            "resolve"
+          ]
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "description",
+              "evidence",
+              "impact_summary",
+              "options"
+            ],
+            "properties": {
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "source_type",
+                    "source_id",
+                    "summary"
+                  ],
+                  "properties": {
+                    "source_type": {
+                      "type": "string",
+                      "enum": [
+                        "answer",
+                        "resume",
+                        "job",
+                        "session",
+                        "story_card"
+                      ]
+                    },
+                    "source_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "summary": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "impact_summary": {
+                "type": "string",
+                "minLength": 1
+              },
+              "options": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "choice",
+                    "impact",
+                    "recommendation_rationale"
+                  ],
+                  "properties": {
+                    "choice": {
+                      "type": "string",
+                      "enum": [
+                        "use_resume",
+                        "use_answer",
+                        "keep_both",
+                        "defer"
+                      ]
+                    },
+                    "impact": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "recommendation_rationale": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "resolution": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "choice",
+            "change_log"
+          ],
+          "properties": {
+            "choice": {
+              "type": "string",
+              "enum": [
+                "use_resume",
+                "use_answer",
+                "keep_both",
+                "defer"
+              ]
+            },
+            "change_log": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "old_content",
+                "new_content",
+                "reason",
+                "source_session_id",
+                "confirmed_at_placeholder"
+              ],
+              "properties": {
+                "old_content": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "new_content": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_session_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "confirmed_at_placeholder": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "impact_summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_type",
+              "source_id",
+              "summary"
+            ],
+            "properties": {
+              "source_type": {
+                "type": "string",
+                "enum": [
+                  "answer",
+                  "resume",
+                  "job",
+                  "session",
+                  "story_card"
+                ]
+              },
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "summary": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "prompt_template": "ConflictAgent 中文事实冲突模板。变量：{conflict_mode}、{answer_text}、{question_text}、{resume_snippet}、{job_snippet}、{story_library_snippet}、{session_history_snippet}、{pending_conflict}、{user_choice}。detect 模式输出冲突项、证据、处理选项和影响说明；resolve 模式输出待确认 resolution.change_log。绝不能设置或清理 blocking_issue，不输出状态迁移、事件提交或 Runtime state effect。",
+  "allowed_agents": [
+    "ConflictAgent"
+  ],
+  "tool_policy": {
+    "state_guard_required": true,
+    "allow_write_operations": false,
+    "read_write_separation": true,
+    "source_refs_required": true,
+    "redact_sensitive_logs": true,
+    "remote_mcp_enabled": false,
+    "treat_tool_output_as_untrusted": true
+  },
+  "privacy_policy": {
+    "store_hidden_chain_of_thought": false,
+    "redact_sensitive_text": true,
+    "audit_summary_allowed_fields": [
+      "error_code",
+      "ids",
+      "source_refs",
+      "duration_ms"
+    ],
+    "remote_mcp_enabled": false
+  },
+  "reviewer_requirement": [
+    {
+      "output_type": "question",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "feedback",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "conflict",
+      "requires_reviewer": true,
+      "blocking_conditions": [
+        "无冲突证据",
+        "处理选项无影响说明",
+        "绕过 `blocking_issue`"
+      ]
+    },
+    {
+      "output_type": "next_actions",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "report",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "story_card",
+      "requires_reviewer": true,
+      "blocking_conditions": []
+    },
+    {
+      "output_type": "tool_result",
+      "requires_reviewer": "条件需要",
+      "blocking_conditions": []
+    }
+  ],
+  "source_ref_policy": {
+    "agent_generated_content_requires_source_refs": true,
+    "raw_input_events_exempt": [
+      "resume_registered",
+      "job_registered",
+      "answer_submitted"
+    ],
+    "requirements_by_output_type": {
+      "question": "可引用简历/岗位片段；不得主动引用故事库。",
+      "feedback": "必须引用问题和回答。",
+      "conflict": "必须引用冲突证据和处理选项影响说明来源。",
+      "next_actions": "必须匹配当前 lifecycle_state 来源。",
+      "report": "必须有来源追溯；样本不足必须标记。",
+      "story_card": "必须引用来源会话和题号。",
+      "tool_result": "有效结果必须带 source_refs。"
+    }
+  },
+  "blocking_conditions": [
+    "无冲突证据",
+    "处理选项无影响说明",
+    "绕过 `blocking_issue`",
+    "bypass_blocking_issue"
+  ]
+}

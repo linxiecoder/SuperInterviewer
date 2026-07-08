@@ -1,0 +1,43 @@
+{
+  "schema_version": "agent_draft.v1",
+  "draft_id": "draft_conf_0002",
+  "task_id": "task_0041",
+  "session_id": "sess_0004",
+  "agent_id": "ConflictAgent",
+  "skill_id": "fact_conflict_v1",
+  "output_type": "conflict",
+  "content": {
+    "conflict_id": "conf_001",
+    "conflict_mode": "resolve",
+    "conflicts": [],
+    "resolution": {
+      "choice": "use_answer",
+      "change_log": {
+        "old_content": "简历中记录订单系统使用 PostgreSQL。",
+        "new_content": "订单系统当前使用 MySQL，PostgreSQL 为历史阶段技术栈。",
+        "reason": "候选人在追问后说明了数据库迁移的时间线和业务原因。",
+        "source_session_id": "sess_0004",
+        "confirmed_at_placeholder": "待用户确认"
+      }
+    },
+    "impact_summary": "该处理草稿仅影响本会话上下文、后续报告和故事卡片候选内容，不自动修改简历原文或岗位材料。",
+    "source_refs": [
+      {
+        "source_type": "answer",
+        "source_id": "answer_0011",
+        "summary": "候选人补充说明数据库迁移发生在项目二期。"
+      }
+    ]
+  },
+  "source_refs": [
+    {
+      "source_type": "answer",
+      "source_id": "answer_0011",
+      "summary": "候选人补充说明数据库迁移发生在项目二期。"
+    }
+  ],
+  "confidence": "medium",
+  "warnings": [],
+  "audit_summary": "resolve 模式生成待确认变更草稿，未声明任何自动写入。",
+  "created_at": "2026-07-08T17:26:00Z"
+}

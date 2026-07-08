@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superinterviewer.local/skills/fact_conflict_v1/output_schema.json",
+  "title": "fact_conflict_v1 AgentDraft.content schema",
+  "description": "ConflictAgent fact-conflict output. Runtime maps reviewed content to conflict_detected or conflict_resolved event payloads and owns all blocking side effects.",
+  "x-runtime_mapping": {
+    "conflict_id": "content.conflict_id -> conflict_detected.payload.conflict_id / conflict_resolved.payload.conflict_id",
+    "evidence": "content.conflicts[].evidence + content.source_refs -> conflict_detected.payload.evidence",
+    "options": "content.conflicts[].options -> conflict_detected.payload.options",
+    "resolution": "content.resolution -> conflict_resolved.payload.resolution",
+    "impact_summary": "content.impact_summary -> conflict_detected.payload.impact_summary / conflict_resolved.payload.impact_summary",
+    "runtime_state_effect": "Runtime owns blocking_issue side effects after reviewed conflict events"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "conflict_id",
+    "conflict_mode",
+    "conflicts",
+    "resolution",
+    "impact_summary",
+    "source_refs"
+  ],
+  "properties": {
+    "conflict_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "conflict_mode": {
+      "type": "string",
+      "enum": [
+        "detect",
+        "resolve"
+      ]
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "description",
+          "evidence",
+          "impact_summary",
+          "options"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source_type",
+                "source_id",
+                "summary"
+              ],
+              "properties": {
+                "source_type": {
+                  "type": "string",
+                  "enum": [
+                    "answer",
+                    "resume",
+                    "job",
+                    "session",
+                    "story_card"
+                  ]
+                },
+                "source_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "summary": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "impact_summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "options": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "choice",
+                "impact",
+                "recommendation_rationale"
+              ],
+              "properties": {
+                "choice": {
+                  "type": "string",
+                  "enum": [
+                    "use_resume",
+                    "use_answer",
+                    "keep_both",
+                    "defer"
+                  ]
+                },
+                "impact": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "recommendation_rationale": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "resolution": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "choice",
+        "change_log"
+      ],
+      "properties": {
+        "choice": {
+          "type": "string",
+          "enum": [
+            "use_resume",
+            "use_answer",
+            "keep_both",
+            "defer"
+          ]
+        },
+        "change_log": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "old_content",
+            "new_content",
+            "reason",
+            "source_session_id",
+            "confirmed_at_placeholder"
+          ],
+          "properties": {
+            "old_content": {
+              "type": "string",
+              "minLength": 1
+            },
+            "new_content": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_session_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "confirmed_at_placeholder": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "impact_summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_type",
+          "source_id",
+          "summary"
+        ],
+        "properties": {
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "answer",
+              "resume",
+              "job",
+              "session",
+              "story_card"
+            ]
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

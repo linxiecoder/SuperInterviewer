@@ -1,0 +1,83 @@
+{
+  "schema_version": "agent_draft.v1",
+  "draft_id": "draft_conf_0001",
+  "task_id": "task_0040",
+  "session_id": "sess_0004",
+  "agent_id": "ConflictAgent",
+  "skill_id": "fact_conflict_v1",
+  "output_type": "conflict",
+  "content": {
+    "conflict_id": "conf_001",
+    "conflict_mode": "detect",
+    "conflicts": [
+      {
+        "description": "候选人在本次回答中描述订单系统使用 MySQL，但简历片段记录该项目使用 PostgreSQL。",
+        "evidence": [
+          {
+            "source_type": "answer",
+            "source_id": "answer_0009",
+            "summary": "候选人在本题中描述订单系统当前使用 MySQL。"
+          },
+          {
+            "source_type": "resume",
+            "source_id": "resume_snippet_5",
+            "summary": "简历中记录同一订单系统项目使用 PostgreSQL。"
+          }
+        ],
+        "impact_summary": "该冲突影响项目技术栈口径和后续故事卡片的事实准确性。",
+        "options": [
+          {
+            "choice": "use_resume",
+            "impact": "以简历为准，后续会话上下文仍按 PostgreSQL 记录该项目技术栈。",
+            "recommendation_rationale": "简历是已有正式材料，候选人尚未解释技术栈变化原因。"
+          },
+          {
+            "choice": "use_answer",
+            "impact": "以本次回答为准，需先追问缺失信息，再做表达结构优化。",
+            "recommendation_rationale": "若候选人能说明迁移背景，本次回答可能反映更新事实。"
+          },
+          {
+            "choice": "keep_both",
+            "impact": "保留两者并标注场景差异，后续追问聚焦技术栈迁移时间线。",
+            "recommendation_rationale": "该项目可能经历过数据库迁移，保留差异有利于进一步核实。"
+          },
+          {
+            "choice": "defer",
+            "impact": "暂不更新，冲突记录保留，当前模拟面试可以继续。",
+            "recommendation_rationale": "用户可能希望先完成本轮问答，再统一处理材料差异。"
+          }
+        ]
+      }
+    ],
+    "resolution": null,
+    "impact_summary": "检测到一处事实冲突，影响技术栈描述、故事卡片草稿和后续报告的事实一致性。",
+    "source_refs": [
+      {
+        "source_type": "answer",
+        "source_id": "answer_0009",
+        "summary": "本次回答提到 MySQL。"
+      },
+      {
+        "source_type": "resume",
+        "source_id": "resume_snippet_5",
+        "summary": "简历片段记录 PostgreSQL。"
+      }
+    ]
+  },
+  "source_refs": [
+    {
+      "source_type": "answer",
+      "source_id": "answer_0009",
+      "summary": "本次回答提到 MySQL。"
+    },
+    {
+      "source_type": "resume",
+      "source_id": "resume_snippet_5",
+      "summary": "简历片段记录 PostgreSQL。"
+    }
+  ],
+  "confidence": "high",
+  "warnings": [],
+  "audit_summary": "基于回答与简历片段的直接矛盾比对，未使用隐藏推理。",
+  "created_at": "2026-07-08T17:25:00Z"
+}

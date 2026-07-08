@@ -1,0 +1,79 @@
+{
+  "schema_version": "agent_draft.v1",
+  "draft_id": "draft_conf_0003",
+  "task_id": "task_0042",
+  "session_id": "sess_0005",
+  "agent_id": "ConflictAgent",
+  "skill_id": "fact_conflict_v1",
+  "output_type": "conflict",
+  "content": {
+    "conflict_id": "conf_002",
+    "conflict_mode": "detect",
+    "conflicts": [
+      {
+        "description": "候选人对项目角色的描述前后不一致。",
+        "evidence": [
+          {
+            "source_type": "answer",
+            "source_id": "answer_0012",
+            "summary": "候选人本次称自己是项目负责人。"
+          },
+          {
+            "source_type": "session",
+            "source_id": "history_0003",
+            "summary": "此前会话中候选人称自己是核心开发成员。"
+          }
+        ],
+        "impact_summary": "该冲突影响项目角色和贡献度口径。",
+        "options": [
+          {
+            "choice": "use_resume",
+            "recommendation_rationale": "简历材料更稳定，应先按简历口径处理。"
+          },
+          {
+            "choice": "use_answer",
+            "impact": "以本次回答为准，需先追问缺失信息，再做表达结构优化。",
+            "recommendation_rationale": "候选人可能补充了新的职责边界。"
+          },
+          {
+            "choice": "keep_both",
+            "impact": "保留两者并标注场景差异。",
+            "recommendation_rationale": "角色可能在不同阶段发生变化。"
+          },
+          {
+            "choice": "defer",
+            "impact": "暂不更新，冲突记录保留。",
+            "recommendation_rationale": "可在后续统一确认。"
+          }
+        ]
+      }
+    ],
+    "resolution": null,
+    "impact_summary": "处理选项缺影响说明，Reviewer 应要求重试。",
+    "source_refs": [
+      {
+        "source_type": "answer",
+        "source_id": "answer_0012",
+        "summary": "本次回答自称项目负责人。"
+      },
+      {
+        "source_type": "session",
+        "source_id": "history_0003",
+        "summary": "历史会话自称核心开发成员。"
+      }
+    ]
+  },
+  "source_refs": [
+    {
+      "source_type": "answer",
+      "source_id": "answer_0012",
+      "summary": "本次回答自称项目负责人。"
+    }
+  ],
+  "confidence": "low",
+  "warnings": [
+    "缺少一个处理选项的影响说明"
+  ],
+  "audit_summary": "missing_option_impact：处理选项缺影响说明，预期 schema 层拒绝。",
+  "created_at": "2026-07-08T17:27:00Z"
+}
