@@ -1,0 +1,26 @@
+{
+  "schema_version": "review_result.v1",
+  "review_id": "rev_0002",
+  "draft_id": "draft_sc_0005",
+  "task_id": "task_0031",
+  "session_id": "sess_0004",
+  "reviewer_agent_id": "ReviewerAgent",
+  "decision": "blocking_error",
+  "issues": [
+    "story_card 草稿未标记 `unreviewed`，违反 story_card 阻塞条件：未标记 `unreviewed`。"
+  ],
+  "required_changes": [
+    "在 story_card 草稿内容中补充 `unreviewed=true`，并保留来源会话和题号；该标记只能由用户确认后的 Runtime 事件改变。"
+  ],
+  "policy_checks": {
+    "schema_valid": false,
+    "source_refs_valid": true,
+    "privacy_valid": true,
+    "state_valid": true,
+    "domain_scope_valid": true,
+    "no_hidden_chain_of_thought": true
+  },
+  "accepted_draft_hash": null,
+  "audit_summary": "story_card 命中专属阻塞条件：未标记 `unreviewed`；对应 policy_checks.schema_valid=false，因为草稿缺少 story_card 内容结构所需标记。",
+  "created_at": "2026-07-08T08:02:00Z"
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": "review_result.v1",
+  "review_id": "rev_0003",
+  "draft_id": "draft_report_0007",
+  "task_id": "task_0042",
+  "session_id": "sess_0006",
+  "reviewer_agent_id": "ReviewerAgent",
+  "decision": "blocking_error",
+  "issues": [
+    "report 草稿在 current_blocking_issue=fact_conflict 时仍给出总结结论，违反 report 阻塞条件：存在未解决事实冲突。"
+  ],
+  "required_changes": [
+    "先由 Runtime 保持事实冲突阻塞并要求冲突处理；报告草稿只能在冲突解决后重新生成。"
+  ],
+  "policy_checks": {
+    "schema_valid": true,
+    "source_refs_valid": true,
+    "privacy_valid": true,
+    "state_valid": false,
+    "domain_scope_valid": true,
+    "no_hidden_chain_of_thought": true
+  },
+  "accepted_draft_hash": null,
+  "audit_summary": "report 命中专属阻塞条件：存在未解决事实冲突；对应 policy_checks.state_valid=false，因为草稿与 current_blocking_issue=fact_conflict 的会话状态不匹配。",
+  "created_at": "2026-07-08T08:03:00Z"
+}

@@ -1,0 +1,274 @@
+{
+  "skill_id": "review_contract_v1",
+  "version": "skill_contract.v1",
+  "task_type": "review",
+  "input_schema": {
+    "agent_task": {
+      "required_fields": [
+        "task_id",
+        "session_id",
+        "agent_id",
+        "skill_id",
+        "output_type",
+        "context_pack_id"
+      ]
+    },
+    "context_pack": {
+      "required_fields": [
+        "output_type",
+        "draft_content",
+        "skill_output_schema",
+        "source_refs",
+        "current_lifecycle_state",
+        "current_blocking_issue"
+      ]
+    },
+    "required_source_refs": [
+      "draft_content",
+      "source_refs"
+    ],
+    "privacy_scope": "private"
+  },
+  "output_schema": {
+    "output_type": "review_result",
+    "content_schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://superinterviewer.local/skills/review_contract_v1/output_schema.json",
+      "title": "review_contract_v1 ReviewResult payload schema",
+      "description": "ReviewerAgent policy-layer review result. The payload is a signal for Runtime, not an event or state write.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "review_id",
+        "draft_id",
+        "task_id",
+        "session_id",
+        "reviewer_agent_id",
+        "decision",
+        "issues",
+        "required_changes",
+        "policy_checks",
+        "accepted_draft_hash",
+        "audit_summary",
+        "created_at"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "review_result.v1"
+          ]
+        },
+        "review_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "draft_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewer_agent_id": {
+          "type": "string",
+          "enum": [
+            "ReviewerAgent"
+          ]
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "accepted",
+            "retryable_error",
+            "blocking_error"
+          ]
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required_changes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "policy_checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_valid",
+            "source_refs_valid",
+            "privacy_valid",
+            "state_valid",
+            "domain_scope_valid",
+            "no_hidden_chain_of_thought"
+          ],
+          "properties": {
+            "schema_valid": {
+              "type": "boolean"
+            },
+            "source_refs_valid": {
+              "type": "boolean"
+            },
+            "privacy_valid": {
+              "type": "boolean"
+            },
+            "state_valid": {
+              "type": "boolean"
+            },
+            "domain_scope_valid": {
+              "type": "boolean"
+            },
+            "no_hidden_chain_of_thought": {
+              "type": "boolean"
+            }
+          }
+        },
+        "accepted_draft_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "audit_summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "prompt_template": "ReviewerAgent 审查模板。变量：{output_type}、{draft_content}、{skill_output_schema}、{source_refs}、{current_lifecycle_state}、{current_blocking_issue}。只输出 ReviewResult；不提交事件、不写状态、不调用写工具；不接收 hidden chain-of-thought；覆盖 question、feedback、conflict、next_actions、report、story_card 六类阻塞条件。",
+  "allowed_agents": [
+    "ReviewerAgent"
+  ],
+  "tool_policy": {
+    "state_guard_required": true,
+    "allow_write_operations": false,
+    "read_write_separation": true,
+    "source_refs_required": true,
+    "redact_sensitive_logs": true,
+    "remote_mcp_enabled": false,
+    "treat_tool_output_as_untrusted": true
+  },
+  "privacy_policy": {
+    "store_hidden_chain_of_thought": false,
+    "redact_sensitive_text": true,
+    "audit_summary_allowed_fields": [
+      "error_code",
+      "ids",
+      "source_refs",
+      "duration_ms"
+    ],
+    "remote_mcp_enabled": false
+  },
+  "reviewer_requirement": [
+    {
+      "output_type": "question",
+      "requires_reviewer": true,
+      "blocking_conditions": [
+        "无考点归属",
+        "无出题理由",
+        "主动引用故事库"
+      ]
+    },
+    {
+      "output_type": "feedback",
+      "requires_reviewer": true,
+      "blocking_conditions": [
+        "无证据引用",
+        "岗位范围外评分",
+        "保存隐藏思维链"
+      ]
+    },
+    {
+      "output_type": "conflict",
+      "requires_reviewer": true,
+      "blocking_conditions": [
+        "无冲突证据",
+        "处理选项无影响说明",
+        "绕过 `blocking_issue`"
+      ]
+    },
+    {
+      "output_type": "next_actions",
+      "requires_reviewer": true,
+      "blocking_conditions": [
+        "与当前 `lifecycle_state` 不匹配"
+      ]
+    },
+    {
+      "output_type": "report",
+      "requires_reviewer": true,
+      "blocking_conditions": [
+        "存在未解决事实冲突",
+        "无来源追溯",
+        "样本不足未标记"
+      ]
+    },
+    {
+      "output_type": "story_card",
+      "requires_reviewer": true,
+      "blocking_conditions": [
+        "未标记 `unreviewed`",
+        "无来源会话和题号",
+        "事实冲突未处理"
+      ]
+    },
+    {
+      "output_type": "tool_result",
+      "requires_reviewer": "条件需要",
+      "blocking_conditions": []
+    }
+  ],
+  "source_ref_policy": {
+    "agent_generated_content_requires_source_refs": true,
+    "raw_input_events_exempt": [
+      "resume_registered",
+      "job_registered",
+      "answer_submitted"
+    ],
+    "requirements_by_output_type": {
+      "question": "可引用简历/岗位片段；不得主动引用故事库。",
+      "feedback": "必须引用问题和回答。",
+      "conflict": "必须引用冲突证据和处理选项影响说明来源。",
+      "next_actions": "必须匹配当前 lifecycle_state 来源。",
+      "report": "必须有来源追溯；样本不足必须标记。",
+      "story_card": "必须引用来源会话和题号。",
+      "tool_result": "有效结果必须带 source_refs。"
+    }
+  },
+  "blocking_conditions": [
+    "无考点归属",
+    "无出题理由",
+    "主动引用故事库",
+    "无证据引用",
+    "岗位范围外评分",
+    "保存隐藏思维链",
+    "无冲突证据",
+    "处理选项无影响说明",
+    "绕过 `blocking_issue`",
+    "与当前 `lifecycle_state` 不匹配",
+    "存在未解决事实冲突",
+    "无来源追溯",
+    "样本不足未标记",
+    "未标记 `unreviewed`",
+    "无来源会话和题号",
+    "事实冲突未处理"
+  ]
+}
