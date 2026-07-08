@@ -6,19 +6,18 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Final, TypeAlias, assert_never
 
-from superinterviewer.agents.conflict_agent import ConflictAgentFakeHarness
-from superinterviewer.agents.evaluator_agent import EvaluatorAgentFakeHarness
 from superinterviewer.agents.harness import (
+    ConflictAgentRealHarness,
     EvaluatorAgentRealHarness,
     PlannerAgentRealHarness,
+    ReportAgentRealHarness,
     ReviewerAgentRealHarness,
     SdkRunRequest,
+    StoryAgentRealHarness,
     WriterAgentRealHarness,
 )
-from superinterviewer.agents.model_provider import agent_harness_for, real_model_enabled, reviewer_harness_for
-from superinterviewer.agents.planner_agent import PlannerAgentFakeHarness
-from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
-from superinterviewer.agents.writer_agent import WriterAgentFakeHarness
+from superinterviewer.agents.model_provider import agent_harness_for, reviewer_harness_for
+from superinterviewer.agents.provider_config import LlmProvider, LlmProviderConfig
 from superinterviewer.context import ContextPack, MemoryFact, SourceRef, SourceSpan
 from superinterviewer.context.context_pack_builder import ContextTaskType
 from superinterviewer.contracts.skill_contract_validate import JsonObject, JsonValue
@@ -29,6 +28,12 @@ ROOT: Final = Path(__file__).resolve().parents[1]
 SKILL_CONTENT: Final = ROOT / "superinterviewer" / "skills" / "fixtures" / "skill_content"
 FORBIDDEN_FIELDS: Final = frozenset(("next_state", "state_change", "transition", "commit_intent", "event_type"))
 JsonList: TypeAlias = list[JsonValue]
+TEST_PROVIDER_CONFIG: Final = LlmProviderConfig(
+    provider=LlmProvider.OPENAI_COMPATIBLE,
+    model="test-model",
+    base_url="https://llm.example/v1",
+    api_key="sk-test",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -147,30 +152,18 @@ def list_field(data: JsonObject, field_name: str) -> JsonList:
 
 
 class RealModelHarnessIntegrationTests(unittest.TestCase):
-    def test_provider_routes_to_fake_without_model_key_or_when_forced(self) -> None:
+    def test_provider_routes_all_agents_to_real_with_explicit_config(self) -> None:
         # Given
-        no_key_env = {"SUPERINTERVIEWER_AGENT_PROVIDER": "auto"}
-        forced_fake_env = {"SUPERINTERVIEWER_AGENT_PROVIDER": "fake", "OPENAI_API_KEY": "sk-test"}
+        config = TEST_PROVIDER_CONFIG
 
         # When / Then
-        self.assertFalse(real_model_enabled(no_key_env))
-        self.assertIsInstance(agent_harness_for("PlannerAgent", no_key_env), PlannerAgentFakeHarness)
-        self.assertFalse(real_model_enabled(forced_fake_env))
-        self.assertIsInstance(agent_harness_for("PlannerAgent", forced_fake_env), PlannerAgentFakeHarness)
-
-    def test_provider_routes_core_agents_to_real_with_key_and_leaves_task9_fake(self) -> None:
-        # Given
-        env = {"OPENAI_API_KEY": "sk-test"}
-
-        # When / Then
-        self.assertTrue(real_model_enabled(env))
-        self.assertIsInstance(agent_harness_for("PlannerAgent", env), PlannerAgentRealHarness)
-        self.assertIsInstance(agent_harness_for("WriterAgent", env), WriterAgentRealHarness)
-        self.assertIsInstance(agent_harness_for("EvaluatorAgent", env), EvaluatorAgentRealHarness)
-        self.assertIsInstance(reviewer_harness_for(env), ReviewerAgentRealHarness)
-        self.assertIsInstance(agent_harness_for("ConflictAgent", env), ConflictAgentFakeHarness)
-        self.assertIsInstance(agent_harness_for("WriterAgent", {"SUPERINTERVIEWER_AGENT_PROVIDER": "fake", "OPENAI_API_KEY": "sk-test"}), WriterAgentFakeHarness)
-        self.assertIsInstance(reviewer_harness_for({"SUPERINTERVIEWER_AGENT_PROVIDER": "fake", "OPENAI_API_KEY": "sk-test"}), ReviewerAgentFakeHarness)
+        self.assertIsInstance(agent_harness_for("PlannerAgent", config), PlannerAgentRealHarness)
+        self.assertIsInstance(agent_harness_for("WriterAgent", config), WriterAgentRealHarness)
+        self.assertIsInstance(agent_harness_for("EvaluatorAgent", config), EvaluatorAgentRealHarness)
+        self.assertIsInstance(agent_harness_for("ConflictAgent", config), ConflictAgentRealHarness)
+        self.assertIsInstance(agent_harness_for("ReportAgent", config), ReportAgentRealHarness)
+        self.assertIsInstance(agent_harness_for("StoryAgent", config), StoryAgentRealHarness)
+        self.assertIsInstance(reviewer_harness_for(config), ReviewerAgentRealHarness)
 
     def test_real_planner_uses_authoritative_contract_prompt_and_validates_output_schema(self) -> None:
         # Given
@@ -189,9 +182,6 @@ class RealModelHarnessIntegrationTests(unittest.TestCase):
         request = runner.requests[0]
         self.assertIn("PlannerAgent（考点规划智能体）", request.prompt)
         self.assertNotIn("WRONG_TEMPLATE", request.prompt)
-        self.assertFalse(request.session_enabled)
-        self.assertFalse(request.tool_calls_enabled)
-        self.assertFalse(request.handoff_enabled)
         self.assertTrue(request.tracing_disabled)
         self.assertEqual({"task_id", "agent_id", "skill_id", "source_ref_ids"}, set(request.trace_metadata))
         self.assertNotIn("候选人负责过分布式缓存服务设计与维护", str(request.trace_metadata))

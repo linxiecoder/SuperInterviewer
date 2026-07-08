@@ -6,7 +6,7 @@ from io import StringIO
 from pathlib import Path
 from typing import Final
 
-from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+from tests.support.agents.reviewer import ReviewerAgentFakeHarness
 from superinterviewer.cli.parser import parse_raw_command
 from superinterviewer.cli.renderer import render_menu
 from superinterviewer.cli.session_loop import run_cli_step, run_session_loop

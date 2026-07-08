@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import TypeAlias, assert_never
 
-from superinterviewer.agents.evaluator_agent import EvaluatorAgentFakeHarness
+from tests.support.agents.evaluator_agent import EvaluatorAgentFakeHarness
 from superinterviewer.agents.harness import AgentHarness
 from superinterviewer.context import ContextPack, MemoryFact, SourceRef, SourceSpan
 from superinterviewer.context.context_pack_builder import ContextTaskType
@@ -214,7 +214,7 @@ class EvaluatorAgentFakeHarnessTests(unittest.TestCase):
         # Given
         sources = (
             Path("superinterviewer/agents/harness.py").read_text(encoding="utf-8"),
-            Path("superinterviewer/agents/evaluator_agent.py").read_text(encoding="utf-8"),
+            Path("tests/support/agents/evaluator_agent.py").read_text(encoding="utf-8"),
         )
 
         # When / Then

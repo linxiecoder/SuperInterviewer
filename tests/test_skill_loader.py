@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from superinterviewer.agents.fake_harness import FakeAgentHarness
+from tests.support.agents.fake_harness import FakeAgentHarness
 from superinterviewer.skills.enforcement import SkillContractEnforcer
 from superinterviewer.skills.errors import (
     SkillContractIncompleteError,

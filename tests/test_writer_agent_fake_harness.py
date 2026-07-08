@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import TypeAlias, assert_never
 
 from superinterviewer.agents.harness import AgentHarness
-from superinterviewer.agents.writer_agent import WriterAgentFakeHarness
+from tests.support.agents.writer_agent import WriterAgentFakeHarness
 from superinterviewer.context import ContextPack, MemoryFact, SourceRef, SourceSpan
 from superinterviewer.context.context_pack_builder import ContextTaskType
 
@@ -185,7 +185,7 @@ class WriterAgentFakeHarnessTests(unittest.TestCase):
         # Given
         sources = (
             Path("superinterviewer/agents/harness.py").read_text(encoding="utf-8"),
-            Path("superinterviewer/agents/writer_agent.py").read_text(encoding="utf-8"),
+            Path("tests/support/agents/writer_agent.py").read_text(encoding="utf-8"),
         )
 
         # When / Then

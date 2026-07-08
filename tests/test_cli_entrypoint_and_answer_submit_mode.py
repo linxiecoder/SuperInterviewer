@@ -1,13 +1,18 @@
 from __future__ import annotations
 
 import os
+import json
 import tempfile
 import unittest
+from dataclasses import dataclass, field
 from io import StringIO
 from pathlib import Path
 from typing import Final
 
+from superinterviewer.agents.harness import SdkRunRequest
+from superinterviewer.agents.provider_config import LlmProvider, LlmProviderConfig
 from superinterviewer.cli.session_loop import run_session_loop
+from superinterviewer.contracts.skill_contract_validate import JsonObject
 from superinterviewer.storage.session_store import read_events_for_session, state_path_for_session
 from superinterviewer.__main__ import DEFAULT_WORKSPACE_DIRNAME, build_runtime, main, resolve_workspace
 
@@ -30,6 +35,47 @@ CLI_BOUNDARY_FILES: Final = (
     ROOT / "superinterviewer" / "cli" / "renderer.py",
     ROOT / "superinterviewer" / "cli" / "session_loop.py",
 )
+SKILL_CONTENT: Final = ROOT / "superinterviewer" / "skills" / "fixtures" / "skill_content"
+TEST_PROVIDER_CONFIG: Final = LlmProviderConfig(
+    provider=LlmProvider.OPENAI_COMPATIBLE,
+    model="test-model",
+    base_url="https://llm.example/v1",
+    api_key="sk-test",
+)
+
+
+@dataclass(slots=True)  # noqa: MUTABLE_OK
+class CliSdkRunner:
+    requests: list[SdkRunRequest] = field(default_factory=list)
+
+    def run(self, request: SdkRunRequest) -> JsonObject:
+        self.requests.append(request)
+        match request.agent_name:  # noqa: MATCH_OK - SDK request agent names are registry data.
+            case "EvaluatorAgent":
+                return _skill_content("backend_feedback_v1", "success_example.json")
+            case "ConflictAgent":
+                return _skill_content("fact_conflict_v1", "success_example_resolve.json")
+            case "ReportAgent":
+                return _skill_content("report_generation_v1", "success_example.json")
+            case "ReviewerAgent":
+                return _fixture("review_contract_v1", "success_example_feedback_accepted.json")
+            case unexpected:
+                raise AssertionError(f"unexpected agent call: {unexpected}")
+
+
+def _fixture(skill_id: str, file_name: str) -> JsonObject:
+    with (SKILL_CONTENT / skill_id / file_name).open("r", encoding="utf-8") as handle:
+        value = json.load(handle)
+    if not isinstance(value, dict):
+        raise AssertionError(f"{skill_id}/{file_name} must be an object")
+    return value
+
+
+def _skill_content(skill_id: str, file_name: str) -> JsonObject:
+    value = _fixture(skill_id, file_name).get("content")
+    if not isinstance(value, dict):
+        raise AssertionError(f"{skill_id}/{file_name}.content must be an object")
+    return value
 
 
 def _event_types(workspace: Path) -> list[str]:
@@ -64,6 +110,17 @@ class CliEntrypointAndAnswerSubmitModeTests(unittest.TestCase):
             os.chdir(tmpdir)
             try:
                 output = StringIO()
+                Path(".env").write_text(
+                    "\n".join(
+                        (
+                            "SUPERINTERVIEWER_PROVIDER=openai_compatible",
+                            "SUPERINTERVIEWER_MODEL=test-model",
+                            "SUPERINTERVIEWER_BASE_URL=https://llm.example/v1",
+                            "SUPERINTERVIEWER_API_KEY=sk-test",
+                        )
+                    ),
+                    encoding="utf-8",
+                )
 
                 # When
                 exit_code = main([], input_stream=StringIO("/exit\n"), output_stream=output)
@@ -82,7 +139,7 @@ class CliEntrypointAndAnswerSubmitModeTests(unittest.TestCase):
         # Given
         with tempfile.TemporaryDirectory() as tmpdir:
             workspace = Path(tmpdir)
-            runtime = build_runtime(workspace)
+            runtime = build_runtime(workspace, TEST_PROVIDER_CONFIG, CliSdkRunner())
             inputs = StringIO(
                 f"{START_COMMAND}\n"
                 "/answer\n"
@@ -115,7 +172,7 @@ class CliEntrypointAndAnswerSubmitModeTests(unittest.TestCase):
         # Given
         with tempfile.TemporaryDirectory() as tmpdir:
             workspace = Path(tmpdir)
-            runtime = build_runtime(workspace)
+            runtime = build_runtime(workspace, TEST_PROVIDER_CONFIG, CliSdkRunner())
             inputs = StringIO(f"{START_COMMAND}\n/answer\nline to discard\n/cancel\n/exit\n")
             output = StringIO()
 
@@ -130,7 +187,7 @@ class CliEntrypointAndAnswerSubmitModeTests(unittest.TestCase):
         # Given
         with tempfile.TemporaryDirectory() as tmpdir:
             workspace = Path(tmpdir)
-            runtime = build_runtime(workspace)
+            runtime = build_runtime(workspace, TEST_PROVIDER_CONFIG, CliSdkRunner())
             inputs = StringIO(f"{START_COMMAND}\n/answer\n/exit\n/cancel\n/exit\n")
             output = StringIO()
 

@@ -8,15 +8,15 @@ from pathlib import Path
 from typing import TypeAlias, assert_never
 
 from superinterviewer.agents.harness import AgentHarness
-from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
-from superinterviewer.agents.story_agent import StoryAgentFakeHarness
+from tests.support.agents.reviewer import ReviewerAgentFakeHarness
+from tests.support.agents.story_agent import StoryAgentFakeHarness
 from superinterviewer.context import ContextPack, MemoryFact, SourceRef, SourceSpan
 from superinterviewer.context.context_pack_builder import ContextTaskType
 
 JsonValue: TypeAlias = str | int | float | bool | None | list["JsonValue"] | dict[str, "JsonValue"]
 FORBIDDEN_FIELDS = {"next_state", "state_change", "transition", "commit_intent", "event_type"}
 FORBIDDEN_INTENT_FIELDS = {"question_generation_intent", "scoring_intent", "use_for_question", "use_for_scoring"}
-STORY_AGENT_PATH = Path("superinterviewer/agents/story_agent.py")
+STORY_AGENT_PATH = Path("tests/support/agents/story_agent.py")
 
 
 @dataclass(frozen=True, slots=True)

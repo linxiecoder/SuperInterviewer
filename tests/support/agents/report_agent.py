@@ -264,7 +264,6 @@ def _skill_id(skill: SkillContract) -> str:
         case unreachable:
             assert_never(unreachable)
 
-
 def _ensure_no_forbidden_fields(value: JsonValue, path: str) -> None:
     match value:
         case dict() as data:

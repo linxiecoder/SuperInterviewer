@@ -119,7 +119,6 @@ def _coverage_name(coverage_id: str, fallback: str) -> str:
         case unreachable:
             assert_never(unreachable)
 
-
 def _source_selection(context: ContextPack, mode: QuestionMode) -> SourceSelection:
     refs = tuple(source_ref.to_dict() for source_ref in _candidate_refs(context) if source_ref.source_type in _allowed_source_types(mode))
     if refs:

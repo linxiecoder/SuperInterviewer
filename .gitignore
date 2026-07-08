@@ -1,6 +1,8 @@
 .bmad/
 .claude/
 .codegraph/
+.env
+.env.test
 .idea/
 .omo/
 .venv/

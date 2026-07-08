@@ -8,8 +8,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 import superinterviewer.runtime.runtime as runtime_module
-from superinterviewer.agents.fake_harness import FakeAgentHarness
-from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+from tests.support.agents.fake_harness import FakeAgentHarness
+from tests.support.agents.reviewer import ReviewerAgentFakeHarness
 from superinterviewer.context.memory_read_adapter import MemoryReadAdapter as RealMemoryReadAdapter
 from superinterviewer.contracts.cli_view_model_validate import validate_cli_view_model
 from superinterviewer.runtime.commit import CommitRequest, DomainEvent, JsonObject, JsonValue, commit_domain_event

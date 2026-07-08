@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from superinterviewer.agents.fake_harness import FakeAgentHarness
-from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+from tests.support.agents.fake_harness import FakeAgentHarness
+from tests.support.agents.reviewer import ReviewerAgentFakeHarness
 from superinterviewer.contracts.cli_view_model_validate import validate_cli_view_model
 from superinterviewer.runtime.runtime import RuntimeDependencies, SuperInterviewerRuntime
 from superinterviewer.runtime.validation_gate import RuntimeValidationGate

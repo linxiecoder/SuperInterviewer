@@ -1,27 +1,39 @@
 from __future__ import annotations
 
-from superinterviewer.agents.conflict_agent import ConflictAgentFakeHarness
-from superinterviewer.agents.evaluator_agent import EvaluatorAgentFakeHarness
-from superinterviewer.agents.fake_harness import FakeAgentHarness, FakeReviewerHarness
-from superinterviewer.agents.harness import AgentDraft, AgentHarness, AgentTask, SkillContract
-from superinterviewer.agents.planner_agent import PlannerAgentFakeHarness
-from superinterviewer.agents.report_agent import ReportAgentFakeHarness
-from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness, ReviewerHarness, ReviewResult
-from superinterviewer.agents.writer_agent import WriterAgentFakeHarness
+from superinterviewer.agents.harness import (
+    AgentDraft,
+    AgentHarness,
+    AgentTask,
+    ConflictAgentRealHarness,
+    EvaluatorAgentRealHarness,
+    PlannerAgentRealHarness,
+    ReportAgentRealHarness,
+    ReviewerAgentRealHarness,
+    SkillContract,
+    StoryAgentRealHarness,
+    WriterAgentRealHarness,
+)
+from superinterviewer.agents.model_provider import agent_harness_for, reviewer_harness_for
+from superinterviewer.agents.provider_config import LlmProviderConfig, LlmProvider, ProviderConfigError
+from superinterviewer.agents.reviewer import ReviewerHarness, ReviewResult
 
 __all__ = (
     "AgentDraft",
     "AgentHarness",
     "AgentTask",
-    "ConflictAgentFakeHarness",
-    "EvaluatorAgentFakeHarness",
-    "FakeAgentHarness",
-    "FakeReviewerHarness",
-    "PlannerAgentFakeHarness",
-    "ReportAgentFakeHarness",
+    "ConflictAgentRealHarness",
+    "EvaluatorAgentRealHarness",
+    "LlmProvider",
+    "LlmProviderConfig",
+    "PlannerAgentRealHarness",
+    "ProviderConfigError",
+    "ReportAgentRealHarness",
     "ReviewResult",
-    "ReviewerAgentFakeHarness",
+    "ReviewerAgentRealHarness",
     "ReviewerHarness",
     "SkillContract",
-    "WriterAgentFakeHarness",
+    "StoryAgentRealHarness",
+    "WriterAgentRealHarness",
+    "agent_harness_for",
+    "reviewer_harness_for",
 )

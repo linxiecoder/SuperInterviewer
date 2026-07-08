@@ -85,7 +85,6 @@ def _skill_id(skill: SkillContract) -> str:
         case unreachable:
             assert_never(unreachable)
 
-
 def _source_refs(context: ContextPack) -> tuple[tuple[JsonObject, ...], tuple[str, ...]]:
     if context.source_refs:
         return tuple(source_ref.to_dict() for source_ref in context.source_refs), ()

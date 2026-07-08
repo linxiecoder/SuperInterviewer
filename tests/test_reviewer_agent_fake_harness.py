@@ -81,7 +81,8 @@ def clone_object(value: JsonObject) -> JsonObject:
 class ReviewerAgentFakeHarnessTests(unittest.TestCase):
     def test_review_when_fixture_cases_are_used_returns_expected_decisions(self) -> None:
         # Given
-        from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness, ReviewerHarness
+        from superinterviewer.agents.reviewer import ReviewerHarness
+        from tests.support.agents.reviewer import ReviewerAgentFakeHarness
 
         harness: ReviewerHarness = ReviewerAgentFakeHarness()
 
@@ -115,7 +116,7 @@ class ReviewerAgentFakeHarnessTests(unittest.TestCase):
 
     def test_review_when_schema_policy_failed_without_semantic_block_returns_retryable_error(self) -> None:
         # Given
-        from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+        from tests.support.agents.reviewer import ReviewerAgentFakeHarness
 
         case = load_case("question_pass.json")
         context = dict(review_context(case))
@@ -138,7 +139,7 @@ class ReviewerAgentFakeHarnessTests(unittest.TestCase):
 
     def test_feedback_when_comments_are_missing_blocks_even_with_source_refs(self) -> None:
         # Given
-        from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+        from tests.support.agents.reviewer import ReviewerAgentFakeHarness
 
         case = load_case("feedback_pass.json")
         context = dict(review_context(case))
@@ -160,7 +161,7 @@ class ReviewerAgentFakeHarnessTests(unittest.TestCase):
 
     def test_next_actions_when_state_policy_fails_without_lifecycle_mismatch_does_not_report_mismatch(self) -> None:
         # Given
-        from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+        from tests.support.agents.reviewer import ReviewerAgentFakeHarness
 
         case = load_case("next_actions_pass.json")
         context = dict(review_context(case))
@@ -207,7 +208,7 @@ class ReviewerAgentFakeHarnessTests(unittest.TestCase):
 
     def test_report_when_blocking_issue_present_blocks_without_unresolved_conflict_content(self) -> None:
         # Given
-        from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+        from tests.support.agents.reviewer import ReviewerAgentFakeHarness
 
         case = load_case("report_pass.json")
         context = clone_object(review_context(case))
@@ -224,7 +225,7 @@ class ReviewerAgentFakeHarnessTests(unittest.TestCase):
 
     def test_report_when_question_answer_count_is_bool_does_not_treat_bool_as_sample_count(self) -> None:
         # Given
-        from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+        from tests.support.agents.reviewer import ReviewerAgentFakeHarness
 
         case = load_case("report_pass.json")
         context = clone_object(review_context(case))
@@ -244,7 +245,7 @@ class ReviewerAgentFakeHarnessTests(unittest.TestCase):
 
     def test_conflict_when_resolution_options_are_empty_blocks_as_missing_impact(self) -> None:
         # Given
-        from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+        from tests.support.agents.reviewer import ReviewerAgentFakeHarness
 
         case = load_case("conflict_pass.json")
         context = clone_object(review_context(case))
@@ -263,7 +264,7 @@ class ReviewerAgentFakeHarnessTests(unittest.TestCase):
 
     def test_review_when_draft_identity_is_missing_blocks_without_silent_default(self) -> None:
         # Given
-        from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+        from tests.support.agents.reviewer import ReviewerAgentFakeHarness
 
         case = load_case("question_pass.json")
         draft = draft_from_case(case)
@@ -279,7 +280,7 @@ class ReviewerAgentFakeHarnessTests(unittest.TestCase):
 
     def test_blocking_review_with_schema_mismatch_keeps_schema_required_change(self) -> None:
         # Given
-        from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+        from tests.support.agents.reviewer import ReviewerAgentFakeHarness
 
         case = load_case("question_block_no_coverage.json")
         context = clone_object(review_context(case))
@@ -297,7 +298,7 @@ class ReviewerAgentFakeHarnessTests(unittest.TestCase):
 
     def test_non_feedback_hidden_chain_marker_blocks_with_specific_issue(self) -> None:
         # Given
-        from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+        from tests.support.agents.reviewer import ReviewerAgentFakeHarness
 
         case = load_case("question_pass.json")
         draft = draft_from_case(case)
@@ -314,7 +315,7 @@ class ReviewerAgentFakeHarnessTests(unittest.TestCase):
 
     def test_review_when_forbidden_or_hidden_fields_exist_blocks_without_echoing_hidden_text(self) -> None:
         # Given
-        from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+        from tests.support.agents.reviewer import ReviewerAgentFakeHarness
 
         case = load_case("feedback_pass.json")
         draft = draft_from_case(case)

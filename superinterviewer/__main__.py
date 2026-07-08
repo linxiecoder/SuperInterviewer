@@ -7,8 +7,9 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Final, Mapping, Sequence, TextIO
 
-from superinterviewer.agents.fake_harness import FakeAgentHarness
-from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+from superinterviewer.agents.harness import SdkRunner
+from superinterviewer.agents.model_provider import agent_harness_for, reviewer_harness_for
+from superinterviewer.agents.provider_config import LlmProviderConfig, ProviderConfigError, load_provider_config
 from superinterviewer.cli.session_loop import run_session_loop
 from superinterviewer.context.context_pack_builder import (
     ContextPackBuilder,
@@ -66,35 +67,13 @@ class _RuntimeMemoryAdapter:
         return {"session_id": plan.session_id, "memory_slice_id": "runtime_context_requested"}
 
 
-@dataclass(slots=True)  # noqa: MUTABLE_OK
-class _FakeHarnessTask:
-    """Mutable only to satisfy the existing fake harness protocol shape."""
-
-    task_id: str
-    session_id: str
-    agent_id: str
-    skill_id: str
-    output_type: str
-    retry_count: int
-
-
 class _RuntimeAgentHarness:
-    def __init__(self, harness: FakeAgentHarness) -> None:
-        self._harness = harness
+    def __init__(self, config: LlmProviderConfig, sdk_runner: SdkRunner | None = None) -> None:
+        self._config = config
+        self._sdk_runner = sdk_runner
 
     def run(self, task: AgentTask, context: JsonObject, skill: JsonObject) -> JsonObject:
-        return self._harness.run(
-            _FakeHarnessTask(
-                task.task_id,
-                task.session_id,
-                task.agent_id,
-                task.skill_id,
-                task.output_type,
-                task.retry_count,
-            ),
-            context,
-            skill,
-        )
+        return agent_harness_for(task.agent_id, self._config, self._sdk_runner).run(task, context, skill)
 
 
 class _RuntimeContextBuilder:
@@ -117,7 +96,7 @@ class _RuntimeContextBuilder:
         try:
             return self._reader.read_for_context(plan)
         except MemorySliceContractError:
-            # ponytail: fake harness ignores context content until the 3-8 real-model lane closes source_refs gaps.
+            # ponytail: keep CLI startup usable when early sessions lack enough source_refs; integration can remove this once memory is complete.
             return MemorySlice(facts=(), source_refs=(), summaries=(), replay_data=(), privacy_class="internal")
 
     def _state_summary(self, plan: MemoryContextPlan) -> SessionStateSummary | None:
@@ -127,7 +106,7 @@ class _RuntimeContextBuilder:
         return SessionStateSummary(state.lifecycle_state, state.blocking_issue)
 
 
-def build_runtime(workspace_root: str | Path) -> SuperInterviewerRuntime:
+def build_runtime(workspace_root: str | Path, config: LlmProviderConfig, sdk_runner: SdkRunner | None = None) -> SuperInterviewerRuntime:
     workspace = Path(workspace_root)
     reader = MemoryReadAdapter(workspace)
     return SuperInterviewerRuntime(
@@ -136,8 +115,8 @@ def build_runtime(workspace_root: str | Path) -> SuperInterviewerRuntime:
             memory=_RuntimeMemoryAdapter(reader),
             context_builder=_RuntimeContextBuilder(reader, ContextPackBuilder()),
             skill_loader=SkillLoader(SKILL_CONTRACT_REGISTRY),
-            agent_harness=_RuntimeAgentHarness(FakeAgentHarness()),
-            reviewer_harness=ReviewerAgentFakeHarness(),
+            agent_harness=_RuntimeAgentHarness(config, sdk_runner),
+            reviewer_harness=reviewer_harness_for(config, sdk_runner),
             validation_gate=RuntimeValidationGate(),
         )
     )
@@ -156,13 +135,21 @@ def main(argv: Sequence[str] | None = None, *, input_stream: TextIO | None = Non
     args = parser.parse_args(argv)
 
     output = output_stream or sys.stdout
+    try:
+        config = load_provider_config()
+    except ProviderConfigError as error:
+        output.write(f"LLM provider configuration failed: {error}\n")
+        return 2
+
     workspace = resolve_workspace(args.workspace)
     output.write(f"Workspace: {workspace}\n")
+    output.write(f"Provider: {config.provider.value}\n")
+    output.write(f"Base URL: {config.base_url}\n")
     if args.workspace is None:
         output.write(f"默认 workspace: 当前目录下 {DEFAULT_WORKSPACE_DIRNAME}\n")
 
     run_session_loop(
-        build_runtime(workspace),
+        build_runtime(workspace, config),
         input_stream=input_stream or sys.stdin,
         output_stream=output,
     )

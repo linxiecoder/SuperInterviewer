@@ -7,8 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from superinterviewer.agents.fake_harness import FakeAgentHarness
-from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+from tests.support.agents.fake_harness import FakeAgentHarness
+from tests.support.agents.reviewer import ReviewerAgentFakeHarness
 from superinterviewer.contracts.cli_view_model_validate import validate_cli_view_model
 from superinterviewer.runtime.commit import DomainEvent, JsonObject, JsonValue
 from superinterviewer.runtime.runtime import AgentTask, ContextPlan, RuntimeDependencies, SuperInterviewerRuntime, _event_type

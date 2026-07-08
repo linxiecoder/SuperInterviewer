@@ -5,10 +5,10 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Final
 
-from superinterviewer.cli.fake_runtime import SAMPLE_VIEW_MODELS, SampleName, handle_raw_command, sample_view_model
 from superinterviewer.cli.parser import JsonObject, ParseError, RawCommand, RawIntent, parse_raw_command
 from superinterviewer.cli.renderer import RenderError, render_menu
 from superinterviewer.contracts.cli_view_model_validate import validate_cli_view_model
+from tests.support.cli.fake_runtime import SAMPLE_VIEW_MODELS, SampleName, handle_raw_command, sample_view_model
 
 
 ROOT: Final = Path(__file__).resolve().parents[1]

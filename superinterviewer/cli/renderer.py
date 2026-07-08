@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final, Literal, TypeAlias, assert_never
 
-from superinterviewer.cli.fake_runtime import CliViewModel, JsonObject, JsonValue
+from superinterviewer.cli.view_model import CliViewModel, JsonObject, JsonValue
 
 
 LifecycleState: TypeAlias = Literal["in_progress", "pending_report", "completed"] | None

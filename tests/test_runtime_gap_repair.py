@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from superinterviewer.agents.reviewer import ReviewerAgentFakeHarness
+from tests.support.agents.reviewer import ReviewerAgentFakeHarness
 from superinterviewer.cli.renderer import render_menu
 from superinterviewer.context.memory_read_adapter import MemoryReadAdapter
 from superinterviewer.contracts.cli_view_model_validate import validate_cli_view_model

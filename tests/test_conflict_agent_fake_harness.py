@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import TypeAlias, assert_never
 
-from superinterviewer.agents.conflict_agent import ConflictAgentFakeHarness
+from tests.support.agents.conflict_agent import ConflictAgentFakeHarness
 from superinterviewer.agents.harness import AgentHarness
 from superinterviewer.context import ContextPack, MemoryFact, SourceRef, SourceSpan
 from superinterviewer.context.context_pack_builder import ContextTaskType
@@ -183,7 +183,7 @@ class ConflictAgentFakeHarnessTests(unittest.TestCase):
         # Given
         sources = (
             Path("superinterviewer/agents/harness.py").read_text(encoding="utf-8"),
-            Path("superinterviewer/agents/conflict_agent.py").read_text(encoding="utf-8"),
+            Path("tests/support/agents/conflict_agent.py").read_text(encoding="utf-8"),
         )
 
         # When / Then

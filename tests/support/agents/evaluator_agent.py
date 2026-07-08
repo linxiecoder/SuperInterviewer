@@ -150,7 +150,6 @@ def _coverage_name(coverage_id: str, fallback: str) -> str:
         case unreachable:
             assert_never(unreachable)
 
-
 def _coverage_source_ref(fact: MemoryFact) -> SourceRef:
     for source_ref in fact.source_refs:
         return source_ref

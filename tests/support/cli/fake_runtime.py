@@ -7,15 +7,13 @@ from pathlib import Path
 from typing import Final, Literal, TypeAlias, assert_never
 
 from superinterviewer.cli.parser import RawCommand
+from superinterviewer.cli.view_model import CliViewModel, JsonObject
 from superinterviewer.contracts.cli_view_model_validate import validate_cli_view_model
 
 
-JsonValue: TypeAlias = None | bool | int | float | str | list["JsonValue"] | dict[str, "JsonValue"]
-JsonObject: TypeAlias = dict[str, JsonValue]
-CliViewModel: TypeAlias = JsonObject
 SampleName: TypeAlias = Literal["no_active", "in_progress", "fact_conflict", "pending_report", "completed"]
 
-FIXTURE_DIR: Final = Path(__file__).resolve().parents[1] / "contracts" / "fixtures" / "cli_view_model"
+FIXTURE_DIR: Final = Path(__file__).resolve().parents[3] / "superinterviewer" / "contracts" / "fixtures" / "cli_view_model"
 SAMPLE_VIEW_MODELS: Final[tuple[SampleName, ...]] = ("no_active", "in_progress", "fact_conflict", "pending_report", "completed")
 
 
