@@ -10,7 +10,7 @@
 #
 # 本文件由 bmad-create-story 批量生成模式创建。
 # 派生来源：epics_v2-1.md（EPIC 定义与执行顺序）+ execution_graph.md（STORY GRANULARITY NOTE 与依赖 DAG）。
-# 粒度说明：execution_graph.md 建议 "约 25-35 个" Story；本清单当前为 43 个。
+# 粒度说明：execution_graph.md 建议 "约 25-35 个" Story；本清单当前为 63 个。
 #   超出上限的原因（不可再压缩，均为用户硬性要求或后续审计归属要求）：
 #   1) E-00 Contract Bootstrap 按 execution_graph.md STORY GRANULARITY NOTE 拆为 8 个 schema/fixture Story（不可合并）。
 #   2) 7 个内置 Skill 内容定义（coverage_plan_v1 等）按用户指令必须各自独立成 Story。
@@ -18,12 +18,14 @@
 #   4) Runtime 层缺口与归属剥离分别作为 `1-5-runtime-gap-repair`、`1-5-menu-actions-repair` follow-up 单独跟踪。
 #   5) EPIC 7 用户可见 CLI 闭环缺口（无可启动入口、无终端多行回答提交模式）作为 `7-3-cli-entrypoint-and-answer-submit-mode` follow-up 单独跟踪（不回滚 7-1/7-2 done，不解决 fake 内容）。
 #   6) 2026-07-08 新需求取代旧 fake-first 生产目标，新增 `3-9` 与 `7-4` follow-up 同步真实 LLM 配置、快速失败和 fake 迁移边界。
-#   以上类别已占 21 个 Story，其余 Runtime/EventStore/Memory/Skill 框架/Agent fake harness/Tool/CLI
-#   按依赖图和单一控制边界原则拆分后共 22 个，总计 43 个。
+#   7) 2026-07-09 新增 Epic 8 本地 Markdown 资料库 4 个 Story，覆盖资料扫描、片段缓存、ContextPack 引用与 CLI 选择式创建。
+#   8) 2026-07-09 新增 Epic 9-12 会话交互、反馈闭环、报告门禁与故事库 16 个 Story。
+#   前 6 类已占 21 个 Story，其余 Runtime/EventStore/Memory/Skill 框架/Agent fake harness/Tool/CLI
+#   按依赖图和单一控制边界原则拆分后共 22 个，加上 Epic 8 的 4 个 Story、Epic 9-12 的 16 个 Story，总计 63 个。
 #
-# 命名规则：{epic_num}-{story_num}-{slug}，epic_num 对应 E-00 ~ E-07（去掉前缀 "E-"）。
+# 命名规则：{epic_num}-{story_num}-{slug}，epic_num 对应 E-00 ~ E-12（去掉前缀 "E-"）。
 
-last_updated: "2026-07-09 01:06"
+last_updated: "2026-07-09 18:00"
 
 development_status:
   # ===== EPIC 0: Contract Bootstrap（契约引导层，CONTRACT_LAYER） =====
@@ -92,3 +94,38 @@ development_status:
   7-2-session-interaction-loop-integration: done
   7-3-cli-entrypoint-and-answer-submit-mode: done  # follow-up：补齐 7-1/7-2 后用户可见 CLI 启动入口与终端多行回答提交模式缺口，不回滚 7-1/7-2 done，不解决 fake 内容（6-3~6-6 + 3-8 轨道）
   7-4-cli-production-llm-bootstrap: done  # follow-up：生产 CLI 真实 LLM 启动接线与缺配置快速失败；re-audit PASS，代码提交 aeb5365
+
+  # ===== EPIC 8: Local Markdown Library（本地 Markdown 资料库，ORCHESTRATION 输入资料边界） =====
+  epic-8: in-progress
+  8-1-scan-and-validate-local-markdown-library: done
+  8-2-create-session-source-snippet-cache: done
+  8-3-contextpack-source-snippet-references: done
+  8-4-cli-guided-session-creation-first-question: done
+
+  # ===== EPIC 9: Active Interview Session UX（活跃模拟会话体验，ORCHESTRATION 输入边界） =====
+  epic-9: in-progress
+  9-1-state-aware-menu-active-session-guard: done
+  9-2-answer-submit-and-interrupt-recovery: done
+  9-3-post-feedback-next-actions: done
+  9-4-interviewer-persona-selection-session-lock: done
+  9-5-history-session-list-and-resume: done
+
+  # ===== EPIC 10: Feedback, Coverage & Conflict Loop（点评、考点与冲突闭环，CONTROL_PLANE） =====
+  epic-10: in-progress
+  10-1-session-coverage-analysis-panel: done
+  10-2-fixed-dimension-scoring-evidence-feedback: done
+  10-3-reference-answer-coverage-refresh-next-suggestion: done
+  10-4-fact-conflict-detection-and-blocking-marker: done
+  10-5-conflict-resolution-mode-and-confirm-options: done
+
+  # ===== EPIC 11: Report Lifecycle Gate（报告生命周期门禁，CONTROL_PLANE） =====
+  epic-11: in-progress
+  11-1-end-interview-pending-report: done
+  11-2-one-time-report-generation-gate: done
+
+  # ===== EPIC 12: Story Library（故事库，MEMORY_LAYER） =====
+  epic-12: in-progress
+  12-1-project-profile-create-and-edit: done
+  12-2-story-material-pool: done
+  12-3-story-card-generation-and-merge: done
+  12-4-story-library-view-edit-changelog: done

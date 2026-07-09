@@ -13,3 +13,4 @@ _bmad
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.agents/.story-automator-active
