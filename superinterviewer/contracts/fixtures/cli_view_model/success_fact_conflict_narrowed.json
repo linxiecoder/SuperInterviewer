@@ -26,7 +26,66 @@
     "has_feedback": false,
     "score": null,
     "reference_answer_available": false,
+    "reference_answer": null,
     "source_refs": []
+  },
+  "coverage_analysis": {
+    "status": "需加强",
+    "items": []
+  },
+  "conflict_resolution": {
+    "conflict_id": "conflict_001",
+    "evidence": [
+      {
+        "source_type": "answer",
+        "source_id": "ans_001",
+        "path": "sessions/session_20260703_002/answers/ans_001.md",
+        "span": {
+          "start": 0,
+          "end": 80
+        },
+        "summary": "回答与简历事实存在冲突。"
+      }
+    ],
+    "options": [
+      {
+        "option_id": "use_resume_fact",
+        "label": "以简历为准",
+        "impact": "保留简历事实，当前回答作为需修正证据。",
+        "pros": "与原始资料一致，报告风险低。",
+        "cons": "可能忽略本次回答中的最新事实。",
+        "recommended": true,
+        "recommendation_reason": "默认以用户预先提供的简历资料作为稳定事实源。"
+      },
+      {
+        "option_id": "use_current_answer",
+        "label": "以本次回答为准",
+        "impact": "用本次回答修正会话事实。",
+        "pros": "能吸收用户最新澄清。",
+        "cons": "需要后续更新简历或故事库证据。",
+        "recommended": false,
+        "recommendation_reason": "仅当用户确认本次回答更新事实时选择。"
+      },
+      {
+        "option_id": "keep_both_with_context",
+        "label": "保留两者并标注场景差异",
+        "impact": "同时保留两种说法，并记录适用场景。",
+        "pros": "适合不同项目、时间段或口径并存。",
+        "cons": "后续回答需要显式区分上下文。",
+        "recommended": false,
+        "recommendation_reason": "当两条事实都成立但上下文不同，可避免误删信息。"
+      },
+      {
+        "option_id": "defer_update",
+        "label": "暂不更新",
+        "impact": "保持阻塞，等待用户补充证据。",
+        "pros": "避免过早改写事实。",
+        "cons": "继续模拟和报告生成仍会受阻。",
+        "recommended": false,
+        "recommendation_reason": "证据不足时先不更新，防止引入错误事实。"
+      }
+    ],
+    "impact_summary": "存在事实冲突，已暂停继续模拟和报告生成。"
   },
   "next_actions": [
     {

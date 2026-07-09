@@ -95,6 +95,8 @@ def _no_active() -> CliViewModel:
         ],
         "current_question": None,
         "feedback_summary": None,
+        "coverage_analysis": {"status": "需加强", "items": []},
+        "conflict_resolution": None,
         "next_actions": [],
         "report_path": None,
         "story_deposit_summary": _empty_story_deposit(),

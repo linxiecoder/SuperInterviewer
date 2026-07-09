@@ -14,7 +14,7 @@ ROOT: Final = Path(__file__).resolve().parents[1]
 CONTRACTS_DIR: Final = ROOT / "superinterviewer" / "contracts"
 FIXTURES_DIR: Final = CONTRACTS_DIR / "fixtures"
 
-SESSION_STATE_FIELDS: Final = set("schema_version session_id lifecycle_state blocking_issue resume_id job_id persona_id current_question_id coverage question_order answer_status next_actions report story_deposit last_event_id last_sequence updated_at".split())
+SESSION_STATE_FIELDS: Final = set("schema_version session_id lifecycle_state blocking_issue resume_id job_id persona_id current_question_id coverage question_order answer_status next_actions conflict_resolution report story_deposit last_event_id last_sequence updated_at".split())
 COVERAGE_FIELDS: Final = set("coverage_id name weight status evidence_refs".split())
 LIFECYCLE_STATES: Final = ["in_progress", "pending_report", "completed"]
 BLOCKING_ISSUES: Final = [None, "fact_conflict"]
@@ -150,7 +150,7 @@ class SessionStateSchemaShapeTests(unittest.TestCase):
 
         answer_status = require_object(self, properties["answer_status"], "answer_status")
         self.assertEqual(
-            ["last_answer_id", "pending_feedback_answer_id"],
+            ["last_answer_id", "pending_feedback_answer_id", "answer_records"],
             require_string_list(self, answer_status["required"], "answer_status.required"),
         )
 

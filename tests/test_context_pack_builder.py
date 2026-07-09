@@ -125,9 +125,11 @@ class ContextPackBuilderTests(unittest.TestCase):
     def test_feedback_context_keeps_current_question_answer_coverage_only(self) -> None:
         # Given
         memory = memory_slice(
+            fact("session_created_001", "session_created", (ref("resume_001", "resume"), ref("job_001", "job")), text="bound materials"),
             fact("question_001", "question", (ref("question_001", "question"),), text="current question"),
             fact("answer_001", "answer", (ref("answer_001", "answer"),), text="current answer"),
             fact("coverage_001", "coverage", (ref("coverage_001", "session"),)),
+            fact("story_001", "story_card", (ref("story_001", "story_card"),), text="story library"),
             fact("question_002", "question", (ref("question_002", "question"),), text="unrelated question"),
         )
 
@@ -137,10 +139,31 @@ class ContextPackBuilderTests(unittest.TestCase):
         ).to_dict()
 
         # Then
-        self.assertEqual({"question_001", "answer_001", "coverage_001"}, fact_ids(output))
+        self.assertEqual({"session_created_001", "question_001", "answer_001", "coverage_001"}, fact_ids(output))
         self.assertNotIn("unrelated question", str(output))
+        self.assertNotIn("story library", str(output))
+        self.assertIn("resume_001", {source_ref["source_id"] for source_ref in output["source_refs"]})
+        self.assertIn("job_001", {source_ref["source_id"] for source_ref in output["source_refs"]})
         self.assertTrue(output["source_refs"])
         assert_no_forbidden_keys(self, output)
+
+    def test_feedback_context_keeps_exact_source_refs_when_ids_collide(self) -> None:
+        # Given
+        question_ref = ref("question_001", "question")
+        unrelated_story_ref = ref("question_001", "story_card")
+        memory = MemorySlice(
+            facts=(fact("question_001", "question", (question_ref,), text="current question"),),
+            source_refs=(question_ref, unrelated_story_ref),
+            summaries=("current question",),
+            replay_data=(),
+            privacy_class="private",
+        )
+
+        # When
+        output = ContextPackBuilder().build(plan("feedback", question_id="question_001"), memory).to_dict()
+
+        # Then
+        self.assertEqual([question_ref.to_dict()], output["source_refs"])
 
     def test_conflict_context_requires_fragmented_source_refs(self) -> None:
         # Given
@@ -169,6 +192,7 @@ class ContextPackBuilderTests(unittest.TestCase):
         )
         builder = ContextPackBuilder()
         ready = memory_slice(
+            fact("session_created_001", "session_created", (ref("resume_001", "resume"), ref("job_001", "job")), text="bound materials"),
             fact("feedback_001", "feedback", (ref("feedback_001", "feedback"),)),
             fact("conflict_status_001", "conflict_status", (ref("session_001", "session"),)),
             fact("sample_warning_001", "sample_warning", (ref("session_001", "session"),)),
@@ -182,7 +206,9 @@ class ContextPackBuilderTests(unittest.TestCase):
         output = builder.build(plan("report"), ready, state_summary=pending_report).to_dict()
 
         # Then
-        self.assertEqual({"feedback_001", "conflict_status_001", "sample_warning_001"}, fact_ids(output))
+        self.assertEqual({"session_created_001", "feedback_001", "conflict_status_001", "sample_warning_001"}, fact_ids(output))
+        self.assertIn("resume_001", {source_ref["source_id"] for source_ref in output["source_refs"]})
+        self.assertIn("job_001", {source_ref["source_id"] for source_ref in output["source_refs"]})
         with self.assertRaises(ContextPackBuildError):
             builder.build(plan("report"), ready)
         with self.assertRaises(ContextPackBuildError):

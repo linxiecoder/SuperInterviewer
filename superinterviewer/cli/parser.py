@@ -15,6 +15,8 @@ RawIntent: TypeAlias = Literal[
     "exit",
     "resolve_conflict",
     "generate_report",
+    "ask_follow_up",
+    "select_coverage",
 ]
 
 
@@ -41,6 +43,8 @@ class _InputKind(StrEnum):
     EXIT = "exit"
     RESOLVE_CONFLICT = "resolve_conflict"
     GENERATE_REPORT = "generate_report"
+    ASK_FOLLOW_UP = "ask_follow_up"
+    SELECT_COVERAGE = "select_coverage"
 
 
 _CONFLICT_CHOICES: Final[dict[str, str]] = {
@@ -49,6 +53,8 @@ _CONFLICT_CHOICES: Final[dict[str, str]] = {
     "use latest answer": "use_latest_answer",
 }
 _REPORT_REQUESTS: Final = frozenset({"generate report", "/report", "report"})
+_FOLLOW_UP_REQUESTS: Final = frozenset({"follow_up", "/follow_up", "follow up", "继续追问"})
+_COVERAGE_PREFIXES: Final = ("/coverage ", "coverage ", "select_coverage ", "选择考点 ")
 
 
 def parse_raw_command(raw_text: str, *, submit_answer: bool = False) -> RawCommand:
@@ -72,6 +78,10 @@ def parse_raw_command(raw_text: str, *, submit_answer: bool = False) -> RawComma
             return {"raw_text": raw_text, "intent": "resolve_conflict", "payload": {"choice": _CONFLICT_CHOICES[raw_text.strip().lower()]}}
         case _InputKind.GENERATE_REPORT:
             return {"raw_text": raw_text, "intent": "generate_report"}
+        case _InputKind.ASK_FOLLOW_UP:
+            return {"raw_text": raw_text, "intent": "ask_follow_up", "payload": {"question_mode": "follow_up"}}
+        case _InputKind.SELECT_COVERAGE:
+            return {"raw_text": raw_text, "intent": "select_coverage", "payload": {"coverage_id": _coverage_id(raw_text), "question_mode": "selected_coverage"}}
         case unreachable:
             assert_never(unreachable)
 
@@ -93,6 +103,10 @@ def _classify(raw_text: str, submit_answer: bool) -> _InputKind:
             return _InputKind.EXIT
         case text if text in _REPORT_REQUESTS:
             return _InputKind.GENERATE_REPORT
+        case text if text in _FOLLOW_UP_REQUESTS:
+            return _InputKind.ASK_FOLLOW_UP
+        case text if _has_coverage_prefix(text):
+            return _InputKind.SELECT_COVERAGE
         case text if text in _CONFLICT_CHOICES:
             return _InputKind.RESOLVE_CONFLICT
         case _:
@@ -113,3 +127,16 @@ def _create_session(raw_text: str) -> RawCommand:
             "persona_id": persona_id,
         },
     }
+
+
+def _has_coverage_prefix(normalized: str) -> bool:
+    return any(normalized.startswith(prefix) and normalized.removeprefix(prefix).strip() for prefix in _COVERAGE_PREFIXES)
+
+
+def _coverage_id(raw_text: str) -> str:
+    stripped = raw_text.strip()
+    normalized = stripped.lower()
+    for prefix in _COVERAGE_PREFIXES:
+        if normalized.startswith(prefix):
+            return stripped[len(prefix):].strip()
+    raise ParseError(f"unsupported coverage selection: {stripped}")

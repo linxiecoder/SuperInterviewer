@@ -103,8 +103,9 @@ def _initial_state(session_id: str) -> JsonObject:
         "current_question_id": None,
         "coverage": [],
         "question_order": [],
-        "answer_status": {"last_answer_id": None, "pending_feedback_answer_id": None},
+        "answer_status": {"last_answer_id": None, "pending_feedback_answer_id": None, "answer_records": []},
         "next_actions": [],
+        "conflict_resolution": None,
         "report": {"status": "not_requested", "path": None, "generated_event_id": None},
         "story_deposit": {"candidate_count": 0, "unreviewed_card_count": 0},
         "last_event_id": "",
@@ -126,6 +127,9 @@ def _apply_event(state: JsonObject, event: JsonObject) -> None:
             state["resume_id"] = _text(payload, "resume_id")
             state["job_id"] = _text(payload, "job_id")
             state["persona_id"] = _text(payload, "persona_id")
+            initial_coverage = payload.get("initial_coverage")
+            if isinstance(initial_coverage, list):
+                state["coverage"] = initial_coverage
             state["lifecycle_state"] = "in_progress"
         case "coverage_plan_generated":
             state["coverage"] = _array(payload, "coverage")
@@ -135,16 +139,35 @@ def _apply_event(state: JsonObject, event: JsonObject) -> None:
             _array(state, "question_order").append(question_id)
         case "answer_submitted":
             answer_id = _text(payload, "answer_id")
-            state["current_question_id"] = _text(payload, "question_id")
+            question_id = _text(payload, "question_id")
+            submitted_at = _optional_text(payload, "submitted_at") or _text(event, "occurred_at")
+            state["current_question_id"] = question_id
             answer_status = _object(state, "answer_status")
             answer_status["last_answer_id"] = answer_id
             answer_status["pending_feedback_answer_id"] = answer_id
+            _array(answer_status, "answer_records").append(
+                {
+                    "answer_id": answer_id,
+                    "question_id": question_id,
+                    "answer_text": _text(payload, "answer_text"),
+                    "submitted_at": submitted_at,
+                }
+            )
         case "feedback_generated":
             _object(state, "answer_status")["pending_feedback_answer_id"] = None
+            state["next_actions"] = _array(payload, "next_actions")
+            _apply_coverage_updates(state, _optional_array(payload, "coverage_updates"))
         case "conflict_detected":
             state["blocking_issue"] = "fact_conflict"
+            state["conflict_resolution"] = {
+                "conflict_id": _text(payload, "conflict_id"),
+                "evidence": _array(payload, "evidence"),
+                "options": _array(payload, "options"),
+                "impact_summary": _text(payload, "impact_summary"),
+            }
         case "conflict_resolved":
             state["blocking_issue"] = None
+            state["conflict_resolution"] = None
         case "next_actions_generated":
             state["next_actions"] = _array(payload, "next_actions")
         case "session_ended":
@@ -192,6 +215,43 @@ def _array(data: JsonObject, field: str) -> list[JsonValue]:
         case unreachable:
             _state_error(field, "must be a list")
             assert_never(unreachable)
+
+
+def _optional_array(data: JsonObject, field: str) -> list[JsonValue]:
+    value = data.get(field)
+    if value is None:
+        return []
+    match value:
+        case list() as items:
+            return items
+        case unreachable:
+            _state_error(field, "must be a list")
+            assert_never(unreachable)
+
+
+def _apply_coverage_updates(state: JsonObject, updates: list[JsonValue]) -> None:
+    if not updates:
+        return
+    coverage = _array(state, "coverage")
+    for update in updates:
+        if not isinstance(update, dict):
+            continue
+        coverage_id = update.get("coverage_id")
+        if not isinstance(coverage_id, str) or not coverage_id:
+            continue
+        for item in coverage:
+            if isinstance(item, dict) and item.get("coverage_id") == coverage_id:
+                _apply_coverage_update(item, update)
+                break
+
+
+def _apply_coverage_update(item: JsonObject, update: JsonObject) -> None:
+    status = update.get("status")
+    if isinstance(status, str) and status in {"new", "in_progress", "covered", "weak"}:
+        item["status"] = status
+    evidence_refs = update.get("evidence_refs")
+    if isinstance(evidence_refs, list):
+        item["evidence_refs"] = evidence_refs
 
 
 def _text(data: JsonObject, field: str) -> str:

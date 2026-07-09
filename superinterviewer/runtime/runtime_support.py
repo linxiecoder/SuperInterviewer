@@ -65,19 +65,29 @@ def _payload(command: SessionCommand) -> JsonObject:
 
 def _session_created_payload(command: SessionCommand, session_id: str) -> JsonObject:
     payload = _payload(command)
-    return {
+    created: JsonObject = {
         "session_id": session_id,
         "resume_id": _string(payload, "resume_id", ""),
         "job_id": _string(payload, "job_id", ""),
         "persona_id": _string(payload, "persona_id", ""),
     }
+    _copy_optional_string(payload, created, "resume_title")
+    _copy_optional_string(payload, created, "job_title")
+    _copy_optional_string(payload, created, "material_fragment_cache_path")
+    initial_coverage = _items(payload, "initial_coverage")
+    if initial_coverage:
+        created["initial_coverage"] = initial_coverage
+    source_refs = _items(payload, "source_refs")
+    if source_refs:
+        created["source_refs"] = source_refs
+    return created
 
 
-def _answer_submitted_payload(command: SessionCommand, answer_id: str) -> JsonObject:
+def _answer_submitted_payload(command: SessionCommand, answer_id: str, current_question_id: str = "question_pending_v1") -> JsonObject:
     payload = _payload(command)
     return {
         "answer_id": answer_id,
-        "question_id": _string(payload, "question_id", "question_pending_v1"),
+        "question_id": _string(payload, "question_id", current_question_id),
         "answer_text": _string(payload, "answer_text", command["raw_text"]),
     }
 
@@ -98,6 +108,24 @@ def _feedback_payload(content: JsonObject, draft_id: str, review_id: str, answer
         "evidence": _items(content, "evidence"),
         "loss_points": _items(content, "loss_points"),
         "next_actions": next_actions,
+        "draft_id": draft_id,
+        "review_id": review_id,
+    }
+
+
+def _coverage_payload(content: JsonObject, draft_id: str, review_id: str, source_refs: list[JsonValue]) -> JsonObject:
+    coverage = _items(content, "coverage")
+    if not coverage:
+        coverage = _coverage_from_focus(_items(content, "coverage_focus"), source_refs)
+    return {"coverage": coverage, "draft_id": draft_id, "review_id": review_id}
+
+
+def _question_payload(content: JsonObject, draft_id: str, review_id: str) -> JsonObject:
+    return {
+        "question_id": _string(content, "question_id", f"question_{uuid4().hex}"),
+        "coverage_id": _string(content, "coverage_id", "coverage_001"),
+        "question": _string(content, "question", _string(content, "question_text", "请介绍一个你最有代表性的项目。")),
+        "rationale": _string(content, "rationale", "基于所选简历和岗位生成首题。"),
         "draft_id": draft_id,
         "review_id": review_id,
     }
@@ -130,8 +158,17 @@ def _report_payload(content: JsonObject, draft_id: str, review_id: str, session_
         "path": _string(content, "path", f"sessions/{session_id}/report.md"),
         "draft_id": draft_id,
         "review_id": review_id,
-        "sample_limitations": _items(content, "sample_limitations"),
+        "sample_limitations": _sample_limitations(content),
     }
+
+
+def _sample_limitations(content: JsonObject) -> list[JsonValue]:
+    value = content.get("sample_limitations")
+    if isinstance(value, list):
+        return value
+    if isinstance(value, dict):
+        return [value]
+    return []
 
 
 def _actions(decision: StateDecision) -> list[JsonObject]:
@@ -213,6 +250,23 @@ def _first_object(items: list[JsonValue]) -> JsonObject:
     return {}
 
 
+def _coverage_from_focus(items: list[JsonValue], source_refs: list[JsonValue]) -> list[JsonValue]:
+    names = [item for item in items if isinstance(item, str) and item]
+    if not names:
+        names = ["综合项目经验"]
+    weight = round(1 / len(names), 2)
+    return [
+        {
+            "coverage_id": f"coverage_{index}",
+            "name": name,
+            "weight": weight,
+            "status": "new",
+            "evidence_refs": source_refs,
+        }
+        for index, name in enumerate(names, start=1)
+    ]
+
+
 def _conflict_evidence(content: JsonObject, conflict: JsonObject) -> list[JsonValue]:
     evidence = _items(conflict, "evidence")
     if evidence:
@@ -235,3 +289,9 @@ def _value(data: JsonObject, field: str, fallback: JsonValue) -> JsonValue:
     if field in data:
         return data[field]
     return fallback
+
+
+def _copy_optional_string(source: JsonObject, target: JsonObject, field: str) -> None:
+    value = source.get(field)
+    if isinstance(value, str) and value:
+        target[field] = value

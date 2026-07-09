@@ -15,7 +15,7 @@ JsonValue: TypeAlias = JsonScalar | list["JsonValue"] | dict[str, "JsonValue"]
 JsonObject: TypeAlias = dict[str, JsonValue]
 
 CLI_VIEW_MODEL_FIELDS: Final = set(
-    "schema_version session_id lifecycle_state blocking_issue state_decision allowed_actions current_question feedback_summary next_actions report_path story_deposit_summary message source_refs privacy_summary".split()
+    "schema_version session_id lifecycle_state blocking_issue state_decision allowed_actions current_question feedback_summary coverage_analysis conflict_resolution next_actions report_path story_deposit_summary message source_refs privacy_summary".split()
 )
 ALLOWED_ACTIONS: Final = (
     "answer",
@@ -173,7 +173,7 @@ def validate_feedback_dimension(value: JsonValue, label: str) -> list[str]:
     data = as_object(value)
     if data is None:
         return [f"{label} must be an object"]
-    fields = {"name", "weight", "score", "rationale", "gains", "losses", "improvements"}
+    fields = {"name", "weight", "score", "rationale", "gains", "losses", "improvements", "evidence"}
     errors = validate_known_fields(data, fields, label)
     for field in ["name", "rationale"]:
         errors.extend(require_non_empty_string(data, field, label))
@@ -181,7 +181,7 @@ def validate_feedback_dimension(value: JsonValue, label: str) -> list[str]:
         number = data.get(field)
         if not isinstance(number, int | float) or isinstance(number, bool):
             errors.append(f"{label}.{field} must be a number")
-    for field in ["gains", "losses", "improvements"]:
+    for field in ["gains", "losses", "improvements", "evidence"]:
         errors.extend(validate_string_sequence(data.get(field), f"{label}.{field}"))
     return errors
 
@@ -213,17 +213,100 @@ def validate_feedback_summary(value: JsonValue) -> list[str]:
     data = as_object(value)
     if data is None:
         return ["feedback_summary must be an object or null"]
-    fields = {"has_feedback", "score", "reference_answer_available", "source_refs"}
-    errors = missing_field_errors(data, {"has_feedback", "reference_answer_available", "source_refs"}, "feedback_summary")
+    fields = {"has_feedback", "score", "reference_answer_available", "reference_answer", "source_refs"}
+    errors = missing_field_errors(data, {"has_feedback", "reference_answer_available", "reference_answer", "source_refs"}, "feedback_summary")
     for field in ["has_feedback", "reference_answer_available"]:
         if field in data and not isinstance(data.get(field), bool):
             errors.append(f"feedback_summary.{field} must be boolean")
     if "score" in data and data.get("score") is not None:
         errors.extend(validate_feedback_score(data["score"]))
+    errors.extend(validate_reference_answer(data.get("reference_answer")))
     for error in validate_source_refs(data.get("source_refs"), "feedback_summary.source_refs"):
         add_error(errors, error)
     for field in sorted(set(data) - fields):
         add_error(errors, f"feedback_summary.{field} is not allowed")
+    return errors
+
+
+def validate_reference_answer(value: JsonValue | None) -> list[str]:
+    if value is None:
+        return []
+    data = as_object(value)
+    if data is None:
+        return ["feedback_summary.reference_answer must be an object or null"]
+    fields = {"full", "compact"}
+    errors = validate_known_fields(data, fields, "feedback_summary.reference_answer")
+    errors.extend(require_non_empty_string(data, "full", "feedback_summary.reference_answer"))
+    errors.extend(validate_string_or_null(data.get("compact"), "feedback_summary.reference_answer.compact"))
+    return errors
+
+
+def validate_coverage_analysis(value: JsonValue) -> list[str]:
+    data = as_object(value)
+    if data is None:
+        return ["coverage_analysis must be an object"]
+    errors = validate_known_fields(data, {"status", "items"}, "coverage_analysis")
+    if data.get("status") not in ("已覆盖", "需加强", "可结束"):
+        errors.append("coverage_analysis.status is not allowed")
+    items = as_sequence(data.get("items"))
+    if items is None:
+        errors.append("coverage_analysis.items must be a list")
+        return errors
+    for index, item in enumerate(items):
+        errors.extend(validate_coverage_item(item, f"coverage_analysis.items[{index}]"))
+    return errors
+
+
+def validate_coverage_item(value: JsonValue, label: str) -> list[str]:
+    data = as_object(value)
+    if data is None:
+        return [f"{label} must be an object"]
+    fields = {"coverage_id", "name", "weight", "status", "status_label", "mastery", "evidence_summary", "next_suggestion", "trace_refs"}
+    errors = validate_known_fields(data, fields, label)
+    for field in ["coverage_id", "name", "status", "status_label", "evidence_summary", "next_suggestion"]:
+        errors.extend(require_non_empty_string(data, field, label))
+    if data.get("status") not in ("new", "in_progress", "covered", "weak"):
+        errors.append(f"{label}.status is not allowed")
+    if data.get("status_label") not in ("未开始", "进行中", "已覆盖", "需加强"):
+        errors.append(f"{label}.status_label is not allowed")
+    for field in ["weight", "mastery"]:
+        number = data.get(field)
+        if not isinstance(number, int | float) or isinstance(number, bool):
+            errors.append(f"{label}.{field} must be a number")
+    errors.extend(validate_source_refs(data.get("trace_refs"), f"{label}.trace_refs"))
+    return errors
+
+
+def validate_conflict_resolution(value: JsonValue | None) -> list[str]:
+    if value is None:
+        return []
+    data = as_object(value)
+    if data is None:
+        return ["conflict_resolution must be an object or null"]
+    fields = {"conflict_id", "evidence", "options", "impact_summary"}
+    errors = validate_known_fields(data, fields, "conflict_resolution")
+    errors.extend(require_non_empty_string(data, "conflict_id", "conflict_resolution"))
+    errors.extend(require_non_empty_string(data, "impact_summary", "conflict_resolution"))
+    errors.extend(validate_source_refs(data.get("evidence"), "conflict_resolution.evidence"))
+    options = as_sequence(data.get("options"))
+    if options is None:
+        errors.append("conflict_resolution.options must be a list")
+        return errors
+    for index, option in enumerate(options):
+        errors.extend(validate_conflict_option(option, f"conflict_resolution.options[{index}]"))
+    return errors
+
+
+def validate_conflict_option(value: JsonValue, label: str) -> list[str]:
+    data = as_object(value)
+    if data is None:
+        return [f"{label} must be an object"]
+    fields = {"option_id", "label", "impact", "pros", "cons", "recommended", "recommendation_reason"}
+    errors = validate_known_fields(data, fields, label)
+    for field in ["option_id", "label", "impact", "pros", "cons", "recommendation_reason"]:
+        errors.extend(require_non_empty_string(data, field, label))
+    if "recommended" in data and not isinstance(data.get("recommended"), bool):
+        errors.append(f"{label}.recommended must be boolean")
     return errors
 
 
@@ -282,6 +365,8 @@ def validate_cli_view_model(value: JsonValue) -> list[str]:
     errors.extend(validate_allowed_actions(data.get("allowed_actions")))
     errors.extend(validate_current_question(data.get("current_question")))
     errors.extend(validate_feedback_summary(data.get("feedback_summary")))
+    errors.extend(validate_coverage_analysis(data.get("coverage_analysis")))
+    errors.extend(validate_conflict_resolution(data.get("conflict_resolution")))
     errors.extend(validate_next_actions(data.get("next_actions")))
     errors.extend(validate_story_deposit_summary(data.get("story_deposit_summary")))
     errors.extend(validate_source_refs(data.get("source_refs"), "source_refs"))

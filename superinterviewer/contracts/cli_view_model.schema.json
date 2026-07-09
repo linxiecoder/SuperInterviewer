@@ -32,6 +32,8 @@
     "allowed_actions",
     "current_question",
     "feedback_summary",
+    "coverage_analysis",
+    "conflict_resolution",
     "next_actions",
     "report_path",
     "story_deposit_summary",
@@ -97,6 +99,19 @@
       "oneOf": [
         {
           "$ref": "#/$defs/FeedbackSummary"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "coverage_analysis": {
+      "$ref": "#/$defs/CoverageAnalysis"
+    },
+    "conflict_resolution": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ConflictResolution"
         },
         {
           "type": "null"
@@ -253,6 +268,7 @@
       "required": [
         "has_feedback",
         "reference_answer_available",
+        "reference_answer",
         "source_refs"
       ],
       "properties": {
@@ -271,6 +287,16 @@
         },
         "reference_answer_available": {
           "type": "boolean"
+        },
+        "reference_answer": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ReferenceAnswer"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "source_refs": {
           "type": "array",
@@ -294,6 +320,8 @@
         },
         "dimensions": {
           "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
           "items": {
             "$ref": "#/$defs/FeedbackDimension"
           }
@@ -316,18 +344,35 @@
         "rationale",
         "gains",
         "losses",
-        "improvements"
+        "improvements",
+        "evidence"
       ],
       "properties": {
         "name": {
           "type": "string",
-          "minLength": 1
+          "enum": [
+            "技术深度",
+            "架构设计",
+            "复杂问题解决",
+            "工程化交付",
+            "业务判断与影响力"
+          ]
         },
         "weight": {
-          "type": "number"
+          "type": "number",
+          "enum": [
+            0.3,
+            0.25,
+            0.2,
+            0.15,
+            0.1
+          ]
         },
         "score": {
-          "type": "number"
+          "type": "number",
+          "minimum": 1,
+          "maximum": 5,
+          "multipleOf": 0.1
         },
         "rationale": {
           "type": "string",
@@ -350,6 +395,194 @@
           "items": {
             "type": "string"
           }
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "ReferenceAnswer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "full",
+        "compact"
+      ],
+      "properties": {
+        "full": {
+          "type": "string",
+          "minLength": 1
+        },
+        "compact": {
+          "type": "string"
+        }
+      }
+    },
+    "CoverageAnalysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "items"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "已覆盖",
+            "需加强",
+            "可结束"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CoverageAnalysisItem"
+          }
+        }
+      }
+    },
+    "CoverageAnalysisItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coverage_id",
+        "name",
+        "weight",
+        "status",
+        "status_label",
+        "mastery",
+        "evidence_summary",
+        "next_suggestion",
+        "trace_refs"
+      ],
+      "properties": {
+        "coverage_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weight": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "new",
+            "in_progress",
+            "covered",
+            "weak"
+          ]
+        },
+        "status_label": {
+          "type": "string",
+          "enum": [
+            "未开始",
+            "进行中",
+            "已覆盖",
+            "需加强"
+          ]
+        },
+        "mastery": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidence_summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "next_suggestion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trace_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "common_types.schema.json#/$defs/SourceRef"
+          }
+        }
+      }
+    },
+    "ConflictResolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conflict_id",
+        "evidence",
+        "options",
+        "impact_summary"
+      ],
+      "properties": {
+        "conflict_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "common_types.schema.json#/$defs/SourceRef"
+          }
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConflictOption"
+          }
+        },
+        "impact_summary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ConflictOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "option_id",
+        "label",
+        "impact",
+        "pros",
+        "cons",
+        "recommended",
+        "recommendation_reason"
+      ],
+      "properties": {
+        "option_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "impact": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pros": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cons": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recommended": {
+          "type": "boolean"
+        },
+        "recommendation_reason": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },

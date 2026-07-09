@@ -15,6 +15,7 @@ CommandRole: TypeAlias = Literal[
     "exit_or_resume_display",
     "conflict_resolution_candidate",
     "report_request_candidate",
+    "question_request_candidate",
 ]
 LifecycleState: TypeAlias = Literal["in_progress", "pending_report", "completed"]
 BlockingIssue: TypeAlias = Literal["fact_conflict"] | None
@@ -45,11 +46,13 @@ class StateGuard:
         lifecycle_state = _parse_lifecycle_state(state.lifecycle_state)
         blocking_issue = _parse_blocking_issue(state.blocking_issue)
 
-        if role in ("read_only_menu", "exit_or_resume_display"):
+        if role == "exit_or_resume_display":
+            return _exit_decision(lifecycle_state)
+        if role == "read_only_menu":
             return StateDecision.READ_ONLY
         if role in ("create_session_candidate", "conflict_resolution_candidate"):
             return StateDecision.ALLOWED
-        if role in ("submit_answer_candidate", "finish_intent"):
+        if role in ("submit_answer_candidate", "finish_intent", "question_request_candidate"):
             if _has_fact_conflict(blocking_issue):
                 return StateDecision.BLOCKED
             return StateDecision.ALLOWED
@@ -69,6 +72,7 @@ def _parse_command_role(value: str) -> CommandRole:
         "exit_or_resume_display",
         "conflict_resolution_candidate",
         "report_request_candidate",
+        "question_request_candidate",
     ):
         return value
     raise StateGuardConfigError(field="command_role", value=value)
@@ -102,5 +106,15 @@ def _report_decision(lifecycle_state: LifecycleState) -> StateDecision:
             return StateDecision.ALLOWED
         case "in_progress" | "completed":
             return StateDecision.BLOCKED
+        case _ as unreachable:
+            assert_never(unreachable)
+
+
+def _exit_decision(lifecycle_state: LifecycleState) -> StateDecision:
+    match lifecycle_state:
+        case "in_progress":
+            return StateDecision.ALLOWED
+        case "pending_report" | "completed":
+            return StateDecision.READ_ONLY
         case _ as unreachable:
             assert_never(unreachable)

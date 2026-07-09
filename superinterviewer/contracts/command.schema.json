@@ -30,7 +30,9 @@
     "done": "finish_intent",
     "exit": "exit_or_resume_display",
     "resolve_conflict": "conflict_resolution_candidate",
-    "generate_report": "report_request_candidate"
+    "generate_report": "report_request_candidate",
+    "ask_follow_up": "question_request_candidate",
+    "select_coverage": "question_request_candidate"
   },
   "$defs": {
     "RawCommand": {
@@ -54,7 +56,9 @@
             "done",
             "exit",
             "resolve_conflict",
-            "generate_report"
+            "generate_report",
+            "ask_follow_up",
+            "select_coverage"
           ]
         },
         "payload": {
@@ -84,7 +88,9 @@
             "done",
             "exit",
             "resolve_conflict",
-            "generate_report"
+            "generate_report",
+            "ask_follow_up",
+            "select_coverage"
           ]
         },
         "command_role": {
@@ -96,7 +102,8 @@
             "finish_intent",
             "exit_or_resume_display",
             "conflict_resolution_candidate",
-            "report_request_candidate"
+            "report_request_candidate",
+            "question_request_candidate"
           ]
         },
         "normalized_payload": {
@@ -233,6 +240,44 @@
             "properties": {
               "command_role": {
                 "const": "report_request_candidate"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "raw_intent": {
+                "const": "ask_follow_up"
+              }
+            },
+            "required": [
+              "raw_intent"
+            ]
+          },
+          "then": {
+            "properties": {
+              "command_role": {
+                "const": "question_request_candidate"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "raw_intent": {
+                "const": "select_coverage"
+              }
+            },
+            "required": [
+              "raw_intent"
+            ]
+          },
+          "then": {
+            "properties": {
+              "command_role": {
+                "const": "question_request_candidate"
               }
             }
           }

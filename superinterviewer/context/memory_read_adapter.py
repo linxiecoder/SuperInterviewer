@@ -221,11 +221,16 @@ def _span_from_json(value: JsonValue | None) -> SourceSpan:
 
 
 def _unique_source_refs(facts: Sequence[MemoryFact]) -> tuple[SourceRef, ...]:
-    refs_by_id: dict[str, SourceRef] = {}
+    refs_by_key: dict[tuple[str, str, str, int, int, str], SourceRef] = {}
     for fact in facts:
         for source_ref in fact.source_refs:
-            refs_by_id.setdefault(source_ref.source_id, source_ref)
-    return tuple(refs_by_id.values())
+            refs_by_key.setdefault(_source_ref_key(source_ref), source_ref)
+    return tuple(refs_by_key.values())
+
+
+def _source_ref_key(source_ref: SourceRef) -> tuple[str, str, str, int, int, str]:
+    span = source_ref.span
+    return (source_ref.source_type, source_ref.source_id, source_ref.path, span.start, span.end, source_ref.summary)
 
 
 def _fact_text(event: JsonObject) -> str:

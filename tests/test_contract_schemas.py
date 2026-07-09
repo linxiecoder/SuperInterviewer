@@ -31,6 +31,8 @@ CONFIDENCE_LEVELS = {"high", "medium", "low"}
 RAW_INTENTS = {
     "create_session",
     "submit_answer",
+    "ask_follow_up",
+    "select_coverage",
     "menu",
     "done",
     "exit",
@@ -41,6 +43,8 @@ RAW_COMMAND_FORBIDDEN_FIELDS = {"event_type", "state_change", "lifecycle_state"}
 COMMAND_ROLE_BY_INTENT = {
     "create_session": "create_session_candidate",
     "submit_answer": "submit_answer_candidate",
+    "ask_follow_up": "question_request_candidate",
+    "select_coverage": "question_request_candidate",
     "menu": "read_only_menu",
     "done": "finish_intent",
     "exit": "exit_or_resume_display",
@@ -184,6 +188,8 @@ class CommandSchemaTests(unittest.TestCase):
                 "exit",
                 "resolve_conflict",
                 "generate_report",
+                "ask_follow_up",
+                "select_coverage",
             ],
             raw_command["properties"]["intent"]["enum"],
         )
@@ -200,6 +206,7 @@ class CommandSchemaTests(unittest.TestCase):
                 "exit_or_resume_display",
                 "conflict_resolution_candidate",
                 "report_request_candidate",
+                "question_request_candidate",
             ],
             session_command["properties"]["command_role"]["enum"],
         )
@@ -211,6 +218,8 @@ class CommandSchemaTests(unittest.TestCase):
             {
                 "create_session": "create_session_candidate",
                 "submit_answer": "submit_answer_candidate",
+                "ask_follow_up": "question_request_candidate",
+                "select_coverage": "question_request_candidate",
                 "menu": "read_only_menu",
                 "done": "finish_intent",
                 "exit": "exit_or_resume_display",

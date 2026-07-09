@@ -206,7 +206,7 @@ class RuntimeGapRepairTests(unittest.TestCase):
             conflict_event = events[-1]
             conflict_payload = payload_of(conflict_event)
             self.assertEqual(
-                ["conflict_id", "evidence", "options", "impact_summary", "draft_id", "review_id"],
+                ["conflict_id", "evidence", "options", "impact_summary", "draft_id", "review_id", "source_refs"],
                 list(conflict_payload),
             )
             source_refs = conflict_event.get("source_refs")

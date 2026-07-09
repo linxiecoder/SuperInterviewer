@@ -65,6 +65,7 @@ def payload_for(event_type: FixtureEventType, sequence: int) -> JsonObject:
                 "answer_id": "answer_001",
                 "question_id": "question_003",
                 "answer_text": "q1 answer text",
+                "submitted_at": "2026-07-04T15:20:04Z",
             }
         case "feedback_generated":
             return {
@@ -136,6 +137,7 @@ def append_fixture_events(store: SessionStore) -> None:
             5,
             refs=[
                 source_ref("resume_001", "resume"),
+                {**source_ref("resume_001", "resume"), "span": {"start": 4, "end": 6}, "summary": "source for resume_001 part 2"},
                 source_ref("job_001", "job"),
                 source_ref("tool_result_001", "tool_result"),
             ],
@@ -224,7 +226,9 @@ class MemoryReadAdapterTests(unittest.TestCase):
             self.assertEqual(1, len(memory_slice.facts))
             self.assertEqual("sensitive", memory_slice.facts[0].privacy_class)
             self.assertTrue(memory_slice.facts[0].source_refs)
+            self.assertEqual(4, len(memory_slice.source_refs))
             self.assertEqual({"resume", "job", "tool_result"}, {source_ref.source_type for source_ref in memory_slice.source_refs})
+            self.assertEqual({"source for resume_001", "source for resume_001 part 2"}, {source_ref.summary for source_ref in memory_slice.source_refs if source_ref.source_id == "resume_001"})
             self.assertEqual(["evt_005"], [row["event_id"] for row in memory_slice.replay_data])
             self.assertNotIn("question text 3", json.dumps(output, ensure_ascii=False))
             self.assertNotIn("q1 answer text", json.dumps(output, ensure_ascii=False))

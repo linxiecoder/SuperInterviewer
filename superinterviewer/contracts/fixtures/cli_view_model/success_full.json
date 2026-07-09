@@ -68,12 +68,91 @@
           ],
           "improvements": [
             "补充故障恢复和监控指标"
+          ],
+          "evidence": [
+            "回答提到缓存一致性策略"
+          ]
+        },
+        {
+          "name": "架构设计",
+          "weight": 0.25,
+          "score": 3.8,
+          "rationale": "能说明缓存和数据库的读写路径",
+          "gains": [
+            "覆盖了主要链路"
+          ],
+          "losses": [
+            "缺少消息补偿取舍"
+          ],
+          "improvements": [
+            "补充异步补偿和幂等设计"
+          ],
+          "evidence": [
+            "回答描述读写链路"
+          ]
+        },
+        {
+          "name": "复杂问题解决",
+          "weight": 0.2,
+          "score": 3.7,
+          "rationale": "能识别并发读写交错问题",
+          "gains": [
+            "指出旧值回填风险"
+          ],
+          "losses": [
+            "边界场景不完整"
+          ],
+          "improvements": [
+            "补充删除失败、消息丢失和重试策略"
+          ],
+          "evidence": [
+            "回答提到并发读写交错"
+          ]
+        },
+        {
+          "name": "工程化交付",
+          "weight": 0.15,
+          "score": 3.5,
+          "rationale": "提到监控但缺少上线验证步骤",
+          "gains": [
+            "意识到需要监控"
+          ],
+          "losses": [
+            "缺少灰度和回滚"
+          ],
+          "improvements": [
+            "补充灰度、告警阈值和回滚开关"
+          ],
+          "evidence": [
+            "回答提到监控"
+          ]
+        },
+        {
+          "name": "业务判断与影响力",
+          "weight": 0.1,
+          "score": 3.5,
+          "rationale": "能关联用户读到旧状态的影响",
+          "gains": [
+            "说明了用户体验影响"
+          ],
+          "losses": [
+            "缺少业务优先级"
+          ],
+          "improvements": [
+            "补充不同业务链路的一致性要求"
+          ],
+          "evidence": [
+            "回答提到用户读到旧状态"
           ]
         }
       ],
       "training_disclaimer": "评分用于训练改进，不代表真实招聘评价"
     },
     "reference_answer_available": true,
+    "reference_answer": {
+      "full": "我会先把问题拆成读写交错、删除失败和主从延迟三类场景，再说明延迟双删和消息补偿的取舍，最后补充监控、灰度和回滚。",
+      "compact": "先拆场景，再讲延迟双删和消息补偿，最后补监控、灰度和回滚。"
+    },
     "source_refs": [
       {
         "source_type": "feedback",
@@ -87,6 +166,56 @@
       }
     ]
   },
+  "coverage_analysis": {
+    "status": "需加强",
+    "items": [
+      {
+        "coverage_id": "cov_001",
+        "name": "分布式系统设计",
+        "weight": 0.4,
+        "status": "covered",
+        "status_label": "已覆盖",
+        "mastery": 0.85,
+        "evidence_summary": "候选人已回答分布式系统设计追问。",
+        "next_suggestion": "该考点已覆盖，可视整体情况结束。",
+        "trace_refs": [
+          {
+            "source_type": "answer",
+            "source_id": "ans_003",
+            "path": "sessions/session_20260703_001/answers/ans_003.md",
+            "span": {
+              "start": 0,
+              "end": 120
+            },
+            "summary": "候选人已回答分布式系统设计追问。"
+          }
+        ]
+      },
+      {
+        "coverage_id": "cov_002",
+        "name": "工程化交付",
+        "weight": 0.35,
+        "status": "weak",
+        "status_label": "需加强",
+        "mastery": 0.35,
+        "evidence_summary": "回答中缺少上线验证和回滚证据。",
+        "next_suggestion": "建议重复回答或进行针对性追问。",
+        "trace_refs": [
+          {
+            "source_type": "answer",
+            "source_id": "ans_003",
+            "path": "sessions/session_20260703_001/answers/ans_003.md",
+            "span": {
+              "start": 121,
+              "end": 160
+            },
+            "summary": "回答中缺少上线验证和回滚证据。"
+          }
+        ]
+      }
+    ]
+  },
+  "conflict_resolution": null,
   "next_actions": [
     {
       "action": "follow_up",

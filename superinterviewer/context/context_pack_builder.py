@@ -14,11 +14,11 @@ FORBIDDEN_FIELDS: Final = frozenset(("next_action", "transition", "state_change"
 QUESTION_FACT_TYPES: Final = frozenset(("resume", "job", "coverage", "coverage_plan_generated"))
 QUESTION_SOURCE_TYPES: Final = frozenset(("resume", "job"))
 FEEDBACK_FACT_TYPES: Final = frozenset(("question", "question_created", "answer", "answer_submitted", "coverage"))
-FEEDBACK_SOURCE_TYPES: Final = frozenset(("question", "answer"))
+FEEDBACK_SOURCE_TYPES: Final = frozenset(("question", "answer", "resume", "job"))
 CONFLICT_FACT_TYPES: Final = frozenset(("session_fact", "session_created", "resume", "job", "story_card", "conflict_status"))
 CONFLICT_SOURCE_TYPES: Final = frozenset(("session", "resume", "job", "story_card"))
 REPORT_FACT_TYPES: Final = frozenset(("session_fact", "feedback", "feedback_generated", "conflict_status", "sample_warning", "report"))
-REPORT_SOURCE_TYPES: Final = frozenset(("session", "feedback", "report"))
+REPORT_SOURCE_TYPES: Final = frozenset(("session", "feedback", "report", "resume", "job"))
 STORY_CARD_FACT_TYPES: Final = frozenset(("report_candidate", "report", "session_fact", "question", "conflict_status", "feedback"))
 STORY_CARD_SOURCE_TYPES: Final = frozenset(("report", "session", "question", "feedback"))
 
@@ -142,15 +142,22 @@ def _source_ids(fact: MemoryFact, source_type: str) -> frozenset[str]:
 
 
 def _source_refs_for_facts(memory: MemorySlice, facts: tuple[MemoryFact, ...]) -> tuple[SourceRef, ...]:
-    selected_ids = frozenset(source_ref.source_id for fact in facts for source_ref in fact.source_refs)
-    ordered = tuple(source_ref for source_ref in memory.source_refs if source_ref.source_id in selected_ids)
-    missing = tuple(
-        source_ref
-        for fact in facts
-        for source_ref in fact.source_refs
-        if source_ref.source_id in selected_ids and all(existing.source_id != source_ref.source_id for existing in ordered)
-    )
+    selected_keys = frozenset(_source_ref_key(source_ref) for fact in facts for source_ref in fact.source_refs)
+    ordered = tuple(source_ref for source_ref in memory.source_refs if _source_ref_key(source_ref) in selected_keys)
+    ordered_keys = frozenset(_source_ref_key(source_ref) for source_ref in ordered)
+    missing = tuple(source_ref for fact in facts for source_ref in fact.source_refs if _source_ref_key(source_ref) not in ordered_keys)
     return ordered + missing
+
+
+def _source_ref_key(source_ref: SourceRef) -> tuple[str, str, str, int, int, str]:
+    return (
+        source_ref.source_type,
+        source_ref.source_id,
+        source_ref.path,
+        source_ref.span.start,
+        source_ref.span.end,
+        source_ref.summary,
+    )
 
 
 def _ensure_facts_have_refs(facts: tuple[MemoryFact, ...]) -> None:

@@ -38,6 +38,21 @@
     {
       "raw_text": "generate report",
       "intent": "generate_report"
+    },
+    {
+      "raw_text": "/follow_up",
+      "intent": "ask_follow_up",
+      "payload": {
+        "question_mode": "follow_up"
+      }
+    },
+    {
+      "raw_text": "/coverage coverage_002",
+      "intent": "select_coverage",
+      "payload": {
+        "coverage_id": "coverage_002",
+        "question_mode": "selected_coverage"
+      }
     }
   ]
 }

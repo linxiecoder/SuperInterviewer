@@ -22,6 +22,7 @@ from superinterviewer.context.memory_read_adapter import (
     MemorySlice,
     MemorySliceContractError,
 )
+from superinterviewer.context.session_history import SessionHistoryReader
 from superinterviewer.runtime.dependencies import (
     AgentTask,
     ContextPlan as RuntimeContextPlan,
@@ -40,6 +41,8 @@ SOURCE_REF_POLICY_REQUIRED: Final = "required"
 SKILL_CONTRACT_REGISTRY: Final = Path(__file__).resolve().parent / "contracts" / "fixtures" / "skill_contract"
 TASK_TYPE_BY_COMMAND_ROLE: Final[Mapping[str, str]] = MappingProxyType(
     {
+        "create_session_candidate": "question",
+        "question_request_candidate": "question",
         "submit_answer_candidate": "feedback",
         "conflict_resolution_candidate": "conflict",
         "report_request_candidate": "report",
@@ -152,6 +155,8 @@ def main(argv: Sequence[str] | None = None, *, input_stream: TextIO | None = Non
         build_runtime(workspace, config),
         input_stream=input_stream or sys.stdin,
         output_stream=output,
+        workspace_root=workspace,
+        history_reader=SessionHistoryReader(workspace),
     )
     return 0
 

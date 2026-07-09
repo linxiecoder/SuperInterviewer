@@ -45,6 +45,23 @@
       "raw_text": "generate report",
       "raw_intent": "generate_report",
       "command_role": "report_request_candidate"
+    },
+    {
+      "raw_text": "/follow_up",
+      "raw_intent": "ask_follow_up",
+      "command_role": "question_request_candidate",
+      "normalized_payload": {
+        "question_mode": "follow_up"
+      }
+    },
+    {
+      "raw_text": "/coverage coverage_002",
+      "raw_intent": "select_coverage",
+      "command_role": "question_request_candidate",
+      "normalized_payload": {
+        "coverage_id": "coverage_002",
+        "question_mode": "selected_coverage"
+      }
     }
   ]
 }

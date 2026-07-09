@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+import json
 from io import StringIO
 from pathlib import Path
 from typing import Final
@@ -10,14 +11,24 @@ from tests.support.agents.reviewer import ReviewerAgentFakeHarness
 from superinterviewer.cli.parser import parse_raw_command
 from superinterviewer.cli.renderer import render_menu
 from superinterviewer.cli.session_loop import run_cli_step, run_session_loop
+from superinterviewer.context.session_history import SessionHistoryReader
 from superinterviewer.runtime.commit import JsonValue
-from superinterviewer.runtime.dependencies import AgentHarness, RuntimeDependencies
+from superinterviewer.runtime.dependencies import AgentHarness, ReviewerHarness, RuntimeDependencies
 from superinterviewer.runtime.runtime import SuperInterviewerRuntime
 from superinterviewer.runtime.validation_gate import RuntimeValidationGate
-from superinterviewer.storage.session_store import read_events_for_session
+from superinterviewer.storage.session_store import read_events_for_session, state_path_for_session
 from superinterviewer.storage.workspace_store import WorkspaceStore
 from tests.test_runtime_gap_repair import ExplicitConflictHarness, NoConflictHarness, RealNoActiveMemory
-from tests.test_runtime_real_eventstore import SESSION_ID, ContextPackBuilder, RealStoreMemoryAdapter, SkillLoader, read_state, runtime_for
+from tests.test_runtime_full_closed_loop import ReviewerScript
+from tests.test_runtime_real_eventstore import (
+    SESSION_ID,
+    ContextPackBuilder,
+    RealStoreMemoryAdapter,
+    SkillLoader,
+    payload_of,
+    read_state,
+    runtime_for,
+)
 
 
 ROOT: Final = Path(__file__).resolve().parents[1]
@@ -35,7 +46,13 @@ COMPLETED_MENU_ACTIONS: Final = ("view_report", "deposit_story", "view_story_lib
 CONFLICT_MENU_ACTIONS: Final = ("handle_conflict", "view_evidence", "end_session")
 
 
-def _runtime_with_harness(workspace_root: Path, harness: AgentHarness, *, no_active_memory: bool = False) -> SuperInterviewerRuntime:
+def _runtime_with_harness(
+    workspace_root: Path,
+    harness: AgentHarness,
+    *,
+    no_active_memory: bool = False,
+    reviewer: ReviewerHarness | None = None,
+) -> SuperInterviewerRuntime:
     memory = RealNoActiveMemory(workspace_root) if no_active_memory else RealStoreMemoryAdapter(workspace_root)
     return SuperInterviewerRuntime(
         RuntimeDependencies(
@@ -44,7 +61,7 @@ def _runtime_with_harness(workspace_root: Path, harness: AgentHarness, *, no_act
             context_builder=ContextPackBuilder(),
             skill_loader=SkillLoader(),
             agent_harness=harness,
-            reviewer_harness=ReviewerAgentFakeHarness(),
+            reviewer_harness=reviewer or ReviewerAgentFakeHarness(),
             validation_gate=RuntimeValidationGate(),
         )
     )
@@ -52,6 +69,28 @@ def _runtime_with_harness(workspace_root: Path, harness: AgentHarness, *, no_act
 
 def _event_types(workspace_root: Path) -> list[str]:
     return [event["event_type"] for event in read_events_for_session(workspace_root, SESSION_ID)]
+
+
+def _write_markdown(path: Path, source_id: str, title: str, body: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(("---", f"id: {source_id}", f"title: {title}", "---", "", body)) + "\n", encoding="utf-8")
+
+
+def _source_ref(source_id: str = "resume_001") -> dict[str, JsonValue]:
+    return {
+        "source_type": "resume",
+        "source_id": source_id,
+        "path": f"resumes/{source_id}.md",
+        "span": {"start": 1, "end": 1},
+        "summary": "测试资料片段",
+    }
+
+
+def _created_session_id(workspace_root: Path) -> str:
+    sessions = sorted(path.name for path in (workspace_root / "sessions").iterdir() if (path / "events.jsonl").exists())
+    if len(sessions) != 1:
+        raise AssertionError(f"expected one session directory: {sessions!r}")
+    return sessions[0]
 
 
 def _menu_view(runtime: SuperInterviewerRuntime) -> dict[str, JsonValue]:
@@ -103,7 +142,214 @@ class SessionInteractionLoopIntegrationTests(unittest.TestCase):
             rendered = outputs.getvalue()
             self.assertEqual(2, rendered.count("SuperInterviewer CLI"))
             events = read_events_for_session(workspace, SESSION_ID)
-            self.assertEqual(["session_created"], [event["event_type"] for event in events])
+            self.assertEqual(["session_created", "session_ended"], [event["event_type"] for event in events])
+
+    def test_workspace_menu_guides_document_selection_and_keeps_active_session(self) -> None:
+        # Given
+        with tempfile.TemporaryDirectory() as tmpdir:
+            workspace = Path(tmpdir)
+            _write_markdown(workspace / "resumes" / "resume.md", "resume_001", "后端简历", "## 项目\n负责订单服务。")
+            _write_markdown(workspace / "jobs" / "job.md", "job_001", "后端岗位", "## 要求\n熟悉系统设计。")
+            runtime = runtime_for(workspace)
+            inputs = StringIO("1\n1\n1\n1\n/answer\n回答当前首题\n/send\n/done\n/exit\n")
+            outputs = StringIO()
+
+            # When
+            run_session_loop(
+                runtime,
+                input_stream=inputs,
+                output_stream=outputs,
+                workspace_root=workspace,
+                history_reader=SessionHistoryReader(workspace),
+            )
+
+            # Then
+            rendered = outputs.getvalue()
+            self.assertIn("SuperInterviewer CLI 工作台", rendered)
+            self.assertIn("选择简历", rendered)
+            self.assertIn("选择岗位", rendered)
+            self.assertIn("选择面试官人设", rendered)
+            self.assertIn("回到当前问题", rendered)
+            session_id = _created_session_id(workspace)
+            events = read_events_for_session(workspace, session_id)
+            self.assertEqual(
+                [
+                    "session_created",
+                    "question_created",
+                    "answer_submitted",
+                    "feedback_generated",
+                    "session_ended",
+                ],
+                [event["event_type"] for event in events],
+            )
+            create_payload = payload_of(events[0])
+            self.assertTrue(Path(str(create_payload["material_fragment_cache_path"])).exists())
+            self.assertEqual(3, len(create_payload["initial_coverage"]))
+            self.assertGreater(len(events[0]["source_refs"]), 0)
+            answer_payload = payload_of(events[2])
+            question_payload = payload_of(events[1])
+            self.assertEqual(question_payload["question_id"], answer_payload["question_id"])
+            state = json.loads(state_path_for_session(workspace, session_id).read_text(encoding="utf-8"))
+            self.assertEqual("pending_report", state["lifecycle_state"])
+            self.assertEqual(3, len(state["coverage"]))
+
+    def test_switch_mode_saves_default_and_active_session_locks_persona(self) -> None:
+        # Given
+        with tempfile.TemporaryDirectory() as tmpdir:
+            workspace = Path(tmpdir)
+            _write_markdown(workspace / "resumes" / "resume.md", "resume_001", "后端简历", "## 项目\n负责订单服务。")
+            _write_markdown(workspace / "jobs" / "job.md", "job_001", "后端岗位", "## 要求\n熟悉系统设计。")
+            runtime = runtime_for(workspace)
+            inputs = StringIO("/switch_mode\n2\n1\n1\n1\n\n/switch_mode\n/exit\n")
+            outputs = StringIO()
+
+            # When
+            run_session_loop(
+                runtime,
+                input_stream=inputs,
+                output_stream=outputs,
+                workspace_root=workspace,
+                history_reader=SessionHistoryReader(workspace),
+            )
+
+            # Then
+            rendered = outputs.getvalue()
+            for label in (
+                "默认综合型",
+                "强压迫式深挖",
+                "温和但高标准",
+                "先听完整回答再追问漏洞",
+                "结构化复盘型",
+                "业务影响力型",
+            ):
+                self.assertIn(label, rendered)
+            self.assertIn("已保存默认面试官人设", rendered)
+            self.assertIn("当前会话人设已锁定：强压迫式深挖", rendered)
+            session_id = _created_session_id(workspace)
+            events = read_events_for_session(workspace, session_id)
+            self.assertEqual("pressure", payload_of(events[0])["persona_id"])
+
+    def test_history_lists_and_resumes_only_in_progress_sessions(self) -> None:
+        # Given
+        with tempfile.TemporaryDirectory() as tmpdir:
+            workspace = Path(tmpdir)
+            runtime = runtime_for(workspace)
+            runtime.handle_raw_command(
+                {
+                    "raw_text": "start pending",
+                    "intent": "create_session",
+                    "payload": {
+                        "session_id": "session_pending",
+                        "resume_id": "resume_001",
+                        "job_id": "job_001",
+                        "persona_id": "default",
+                        "resume_title": "后端简历",
+                        "job_title": "后端岗位",
+                        "source_refs": [_source_ref()],
+                    },
+                }
+            )
+            runtime.handle_raw_command({"raw_text": "/done", "intent": "done", "payload": {"session_id": "session_pending"}})
+            runtime.handle_raw_command(
+                {
+                    "raw_text": "start live",
+                    "intent": "create_session",
+                    "payload": {
+                        "session_id": "session_live",
+                        "resume_id": "resume_002",
+                        "job_id": "job_002",
+                        "persona_id": "pressure",
+                        "resume_title": "平台简历",
+                        "job_title": "平台岗位",
+                        "source_refs": [_source_ref("resume_002")],
+                    },
+                }
+            )
+            inputs = StringIO("2\n2\n1\n/answer\n继续回答\n/send\n2\n/exit\n")
+            outputs = StringIO()
+
+            # When
+            run_session_loop(
+                runtime,
+                input_stream=inputs,
+                output_stream=outputs,
+                workspace_root=workspace,
+                history_reader=SessionHistoryReader(workspace),
+            )
+
+            # Then
+            rendered = outputs.getvalue()
+            self.assertIn("历史模拟面试列表", rendered)
+            self.assertIn("简历: 平台简历", rendered)
+            self.assertIn("岗位: 平台岗位", rendered)
+            self.assertIn("日期:", rendered)
+            self.assertIn("创建:", rendered)
+            self.assertIn("更新:", rendered)
+            self.assertIn("状态: in_progress", rendered)
+            self.assertIn("该会话状态为 pending_report，不能继续模拟。", rendered)
+            self.assertIn("活跃模拟期间不能打开其他历史模拟。", rendered)
+            events = read_events_for_session(workspace, "session_live")
+            self.assertEqual(
+                ["session_created", "answer_submitted", "feedback_generated", "session_ended"],
+                [event["event_type"] for event in events],
+            )
+            self.assertEqual("继续回答", payload_of(events[1])["answer_text"])
+
+    def test_follow_up_repeat_and_selected_coverage_keep_question_flow(self) -> None:
+        # Given
+        with tempfile.TemporaryDirectory() as tmpdir:
+            workspace = Path(tmpdir)
+            runtime = runtime_for(workspace)
+
+            # When
+            run_cli_step(START_COMMAND, runtime=runtime)
+            follow_up_output = run_cli_step("/follow_up", runtime=runtime)
+            coverage_output = run_cli_step("/coverage coverage_002", runtime=runtime)
+
+            # Then
+            repeat_output = StringIO()
+            run_session_loop(runtime, input_stream=StringIO("/repeat\n/exit\n"), output_stream=repeat_output, workspace_root=workspace)
+            self.assertIn("SuperInterviewer CLI", follow_up_output)
+            self.assertIn("SuperInterviewer CLI", coverage_output)
+            self.assertIn("保留当前问题", repeat_output.getvalue())
+            events = read_events_for_session(workspace, SESSION_ID)
+            self.assertEqual(["session_created", "question_created", "question_created", "session_ended"], [event["event_type"] for event in events])
+            self.assertEqual("coverage_002", payload_of(events[2])["coverage_id"])
+
+    def test_pending_feedback_resume_keeps_saved_answer_without_auto_retry(self) -> None:
+        # Given
+        with tempfile.TemporaryDirectory() as tmpdir:
+            workspace = Path(tmpdir)
+            runtime = _runtime_with_harness(workspace, NoConflictHarness(), reviewer=ReviewerScript(["blocking_error"]))
+            run_cli_step(START_COMMAND, runtime=runtime)
+
+            # When
+            answer_output = run_cli_step(MULTILINE_ANSWER, runtime=runtime, submit_answer=True)
+            menu_output = run_cli_step("/menu", runtime=runtime)
+
+            # Then
+            self.assertIn("runtime_review_blocked", answer_output)
+            self.assertIn("上次回答已保存但未点评", menu_output)
+            events = read_events_for_session(workspace, SESSION_ID)
+            self.assertEqual(["session_created", "answer_submitted"], [event["event_type"] for event in events])
+            answer_payload = payload_of(events[1])
+            self.assertEqual(MULTILINE_ANSWER, answer_payload["answer_text"])
+            self.assertEqual("question_pending_v1", answer_payload["question_id"])
+            self.assertIn("submitted_at", answer_payload)
+            state = read_state(workspace)
+            answer_status = state["answer_status"]
+            self.assertEqual(answer_payload["answer_id"], answer_status["pending_feedback_answer_id"])
+            self.assertEqual(
+                [
+                    {
+                        "answer_id": answer_payload["answer_id"],
+                        "question_id": "question_pending_v1",
+                        "answer_text": MULTILINE_ANSWER,
+                        "submitted_at": answer_payload["submitted_at"],
+                    }
+                ],
+                answer_status["answer_records"],
+            )
 
     def test_session_loop_continues_after_parse_error(self) -> None:
         # Given
@@ -120,7 +366,7 @@ class SessionInteractionLoopIntegrationTests(unittest.TestCase):
             rendered = outputs.getvalue()
             self.assertIn("输入无法识别: unsupported CLI input: ???", rendered)
             self.assertEqual(2, rendered.count("SuperInterviewer CLI"))
-            self.assertEqual(["session_created"], _event_types(workspace))
+            self.assertEqual(["session_created", "session_ended"], _event_types(workspace))
 
     def test_session_loop_calls_real_runtime_without_store_access(self) -> None:
         # Given / When
@@ -294,15 +540,12 @@ class SessionInteractionLoopIntegrationTests(unittest.TestCase):
             self.assertEqual("completed", state["lifecycle_state"])
             self.assertIsNone(state["blocking_issue"])
 
-    def test_exit_does_not_persist_events(self) -> None:
+    def test_exit_ends_in_progress_session_once(self) -> None:
         # Given
         with tempfile.TemporaryDirectory() as tmpdir:
             workspace = Path(tmpdir)
             runtime = runtime_for(workspace)
             run_cli_step(START_COMMAND, runtime=runtime)
-            before = read_events_for_session(workspace, SESSION_ID)
-            before_state = read_state(workspace)
-
             # When
             rendered = run_cli_step("/exit", runtime=runtime)
 
@@ -310,8 +553,8 @@ class SessionInteractionLoopIntegrationTests(unittest.TestCase):
             self.assertIn("SuperInterviewer CLI", rendered)
             after = read_events_for_session(workspace, SESSION_ID)
             after_state = read_state(workspace)
-            self.assertEqual([event["event_id"] for event in before], [event["event_id"] for event in after])
-            self.assertEqual(before_state, after_state)
+            self.assertEqual(["session_created", "session_ended"], [event["event_type"] for event in after])
+            self.assertEqual("pending_report", after_state["lifecycle_state"])
 
 
 if __name__ == "__main__":

@@ -51,6 +51,7 @@
     "question_order",
     "answer_status",
     "next_actions",
+    "conflict_resolution",
     "report",
     "story_deposit",
     "last_event_id",
@@ -152,7 +153,8 @@
       "additionalProperties": false,
       "required": [
         "last_answer_id",
-        "pending_feedback_answer_id"
+        "pending_feedback_answer_id",
+        "answer_records"
       ],
       "properties": {
         "last_answer_id": {
@@ -166,11 +168,52 @@
             "string",
             "null"
           ]
+        },
+        "answer_records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "answer_id",
+              "question_id",
+              "answer_text",
+              "submitted_at"
+            ],
+            "properties": {
+              "answer_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "question_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "answer_text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "submitted_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
         }
       }
     },
     "next_actions": {
       "type": "array"
+    },
+    "conflict_resolution": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ConflictResolution"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "report": {
       "type": "object",
@@ -232,6 +275,37 @@
     "updated_at": {
       "type": "string",
       "format": "date-time"
+    }
+  },
+  "$defs": {
+    "ConflictResolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conflict_id",
+        "evidence",
+        "options",
+        "impact_summary"
+      ],
+      "properties": {
+        "conflict_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "common_types.schema.json#/$defs/SourceRef"
+          }
+        },
+        "options": {
+          "type": "array"
+        },
+        "impact_summary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
   }
 }

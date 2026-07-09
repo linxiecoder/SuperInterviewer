@@ -23,9 +23,11 @@
       ],
       "answer_status": {
         "last_answer_id": null,
-        "pending_feedback_answer_id": null
+        "pending_feedback_answer_id": null,
+        "answer_records": []
       },
       "next_actions": [],
+      "conflict_resolution": null,
       "report": {
         "status": "not_requested",
         "path": null,
@@ -63,9 +65,34 @@
       ],
       "answer_status": {
         "last_answer_id": "ans_001",
-        "pending_feedback_answer_id": null
+        "pending_feedback_answer_id": null,
+        "answer_records": [
+          {
+            "answer_id": "ans_001",
+            "question_id": "q_002",
+            "answer_text": "存在事实冲突的回答摘要。",
+            "submitted_at": "2026-07-03T16:00:00+08:00"
+          }
+        ]
       },
       "next_actions": [],
+      "conflict_resolution": {
+        "conflict_id": "conflict_001",
+        "evidence": [
+          {
+            "source_type": "answer",
+            "source_id": "ans_001",
+            "path": "sessions/session_20260703_fact_conflict/answers/ans_001.md",
+            "span": {
+              "start": 0,
+              "end": 80
+            },
+            "summary": "回答与简历事实存在冲突。"
+          }
+        ],
+        "options": [],
+        "impact_summary": "存在事实冲突，需要先确认事实口径。"
+      },
       "report": {
         "status": "not_requested",
         "path": null,
@@ -115,9 +142,18 @@
       ],
       "answer_status": {
         "last_answer_id": "ans_003",
-        "pending_feedback_answer_id": null
+        "pending_feedback_answer_id": null,
+        "answer_records": [
+          {
+            "answer_id": "ans_003",
+            "question_id": "q_003",
+            "answer_text": "候选人已回答分布式系统设计追问。",
+            "submitted_at": "2026-07-02T19:37:00+08:00"
+          }
+        ]
       },
       "next_actions": [],
+      "conflict_resolution": null,
       "report": {
         "status": "generated",
         "path": "sessions/session_20260702_002/report.md",

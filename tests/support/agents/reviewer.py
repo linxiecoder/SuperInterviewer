@@ -225,9 +225,21 @@ def _base_policy_checks(context: ReviewContext) -> PolicyChecks:
 
 def _feedback_has_evidence(content: JsonObject) -> bool:
     comments = _list(content.get("evidence_based_comments"))
-    if not comments:
+    if comments:
+        return all(bool(_source_refs(_object(comment))) for comment in comments)
+    dimensions = _list(content.get("dimensions"))
+    if not dimensions:
         return False
-    return all(bool(_source_refs(_object(comment))) for comment in comments)
+    if not _source_refs(content):
+        return False
+    for item in dimensions:
+        dimension = _object(item)
+        rationale = _string_field(dimension, "rationale", "")
+        if "回答中缺失" in rationale:
+            continue
+        if not _list(dimension.get("evidence")) and _blank(rationale):
+            return False
+    return True
 
 
 def _conflict_missing_evidence(content: JsonObject) -> bool:

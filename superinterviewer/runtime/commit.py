@@ -157,6 +157,10 @@ def commit_domain_event(request: CommitRequest) -> SessionState:
 
 
 def _runtime_event_record(event: DomainEvent) -> JsonObject:
+    occurred_at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
+    payload = dict(event.payload)
+    if event.event_type == "answer_submitted":
+        payload.setdefault("submitted_at", occurred_at)
     return {
         "schema_version": "domain_event.v1",
         "event_id": event.event_id,
@@ -167,10 +171,10 @@ def _runtime_event_record(event: DomainEvent) -> JsonObject:
         "sequence": event.sequence,
         "causation_id": event.event_id,
         "correlation_id": event.event_id,
-        "occurred_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+        "occurred_at": occurred_at,
         "actor": {"type": "runtime", "id": "runtime_core"},
-        "payload": event.payload,
-        "source_refs": _source_refs(event.payload.get("source_refs")),
+        "payload": payload,
+        "source_refs": _source_refs(payload.get("source_refs")),
         "privacy_class": "private",
         "audit_summary": "Runtime committed DomainEvent.",
     }

@@ -181,7 +181,7 @@ class CliEntrypointAndAnswerSubmitModeTests(unittest.TestCase):
 
             # Then
             self.assertIn("已取消回答收集", output.getvalue())
-            self.assertEqual(["session_created"], _event_types(workspace))
+            self.assertEqual(["session_created", "session_ended"], _event_types(workspace))
 
     def test_collecting_exit_token_continues_until_cancel_then_exit(self) -> None:
         # Given
@@ -198,7 +198,7 @@ class CliEntrypointAndAnswerSubmitModeTests(unittest.TestCase):
             rendered = output.getvalue()
             self.assertIn("请先 /send 提交或 /cancel 取消", rendered)
             self.assertEqual(2, rendered.count("SuperInterviewer CLI"))
-            self.assertEqual(["session_created"], _event_types(workspace))
+            self.assertEqual(["session_created", "session_ended"], _event_types(workspace))
 
     def test_cli_boundary_files_do_not_import_storage_or_memory(self) -> None:
         # Given / When / Then

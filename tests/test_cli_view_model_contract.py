@@ -27,6 +27,8 @@ CLI_VIEW_MODEL_FIELDS: Final = {
     "allowed_actions",
     "current_question",
     "feedback_summary",
+    "coverage_analysis",
+    "conflict_resolution",
     "next_actions",
     "report_path",
     "story_deposit_summary",
@@ -133,6 +135,8 @@ class CliViewModelSchemaShapeTests(unittest.TestCase):
         feedback_summary = require_object(self, defs["FeedbackSummary"], "FeedbackSummary")
         score = require_object(self, defs["FeedbackScore"], "FeedbackScore")
         story_deposit = require_object(self, defs["StoryDepositSummary"], "StoryDepositSummary")
+        coverage_analysis = require_object(self, defs["CoverageAnalysis"], "CoverageAnalysis")
+        conflict_resolution = require_object(self, defs["ConflictResolution"], "ConflictResolution")
         source_refs = require_object(self, require_object(self, schema["properties"], "properties")["source_refs"], "source_refs")
 
         # Then
@@ -140,9 +144,11 @@ class CliViewModelSchemaShapeTests(unittest.TestCase):
             {"question_id", "question_text", "coverage_id", "coverage_name", "rationale", "source_refs"},
             set(require_string_list(self, current_question["required"], "CurrentQuestion.required")),
         )
-        self.assertEqual({"has_feedback", "reference_answer_available", "source_refs"}, set(require_string_list(self, feedback_summary["required"], "FeedbackSummary.required")))
+        self.assertEqual({"has_feedback", "reference_answer_available", "reference_answer", "source_refs"}, set(require_string_list(self, feedback_summary["required"], "FeedbackSummary.required")))
         self.assertEqual({"weighted_total", "dimensions", "training_disclaimer"}, set(require_string_list(self, score["required"], "FeedbackScore.required")))
         self.assertIn("训练用途边界声明", require_string(self, require_object(self, require_object(self, score["properties"], "score.properties")["training_disclaimer"], "training_disclaimer")["description"], "training_disclaimer.description"))
+        self.assertEqual({"status", "items"}, set(require_string_list(self, coverage_analysis["required"], "CoverageAnalysis.required")))
+        self.assertEqual({"conflict_id", "evidence", "options", "impact_summary"}, set(require_string_list(self, conflict_resolution["required"], "ConflictResolution.required")))
         self.assertEqual({"candidate_count", "unreviewed_card_count", "card_paths"}, set(require_string_list(self, story_deposit["required"], "StoryDepositSummary.required")))
         self.assertEqual("common_types.schema.json#/$defs/SourceRef", require_object(self, source_refs["items"], "source_refs.items")["$ref"])
 
@@ -186,7 +192,10 @@ class CliViewModelFixtureTests(unittest.TestCase):
         self.assertEqual("cli_view_model.v1", full["schema_version"])
         self.assertIsNotNone(full["current_question"])
         self.assertIsNotNone(require_object(self, full["feedback_summary"], "feedback_summary")["score"])
+        self.assertIsNotNone(require_object(self, full["feedback_summary"], "feedback_summary")["reference_answer"])
+        self.assertEqual("需加强", require_object(self, full["coverage_analysis"], "coverage_analysis")["status"])
         self.assertEqual(["view_evidence", "handle_conflict", "end_session"], conflict_actions)
+        self.assertEqual(4, len(require_sequence(self, require_object(self, conflict["conflict_resolution"], "conflict_resolution")["options"], "conflict.options")))
         self.assertNotIn("answer", conflict_actions)
         self.assertNotIn("generate_report", conflict_actions)
 

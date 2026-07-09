@@ -43,6 +43,7 @@ def render_menu(view: CliViewModel) -> str:
     actions = _actions_by_name(view)
     blocking_issue = _blocking_issue(view)
     if blocking_issue == "fact_conflict":
+        _append_conflict_resolution(lines, view)
         _append_actions(lines, ("handle_conflict", "view_evidence", "end_session"), actions, DEFAULT_ACTION_LABELS)
         return "\n".join(lines)
 
@@ -54,6 +55,7 @@ def render_menu(view: CliViewModel) -> str:
         case "in_progress":
             _append_current_question(lines, view)
             _append_feedback(lines, view)
+            _append_coverage_analysis(lines, view)
             _append_actions(lines, ("answer", "follow_up", "repeat_answer", "select_coverage", "end_session", "exit"), actions, DEFAULT_ACTION_LABELS)
         case "pending_report":
             _append_actions(lines, ("view_history", "generate_report", "exit"), actions, DEFAULT_ACTION_LABELS)
@@ -92,6 +94,36 @@ def _append_feedback(lines: list[str], view: CliViewModel) -> None:
         return
     total = score.get("weighted_total")
     lines.append(f"当前分析: 评分 {total}")
+    reference = _object_or_none(feedback.get("reference_answer"), "feedback_summary.reference_answer")
+    if reference is not None:
+        lines.append(f"参考回答: {_required_string(reference, 'full', 'feedback_summary.reference_answer')}")
+
+
+def _append_coverage_analysis(lines: list[str], view: CliViewModel) -> None:
+    panel = _required_object(view.get("coverage_analysis"), "coverage_analysis")
+    status = _required_string(panel, "status", "coverage_analysis")
+    lines.append(f"考点分析: {status}")
+    items = _required_list(panel.get("items"), "coverage_analysis.items")
+    for item in items:
+        data = _required_object(item, "coverage_analysis.items[]")
+        name = _required_string(data, "name", "coverage_analysis.items[]")
+        status_label = _required_string(data, "status_label", "coverage_analysis.items[]")
+        suggestion = _required_string(data, "next_suggestion", "coverage_analysis.items[]")
+        lines.append(f"- {name}: {status_label}; {suggestion}")
+
+
+def _append_conflict_resolution(lines: list[str], view: CliViewModel) -> None:
+    conflict = _object_or_none(view.get("conflict_resolution"), "conflict_resolution")
+    if conflict is None:
+        return
+    lines.append(f"事实冲突: {_required_string(conflict, 'impact_summary', 'conflict_resolution')}")
+    options = _required_list(conflict.get("options"), "conflict_resolution.options")
+    for option in options:
+        data = _required_object(option, "conflict_resolution.options[]")
+        label = _required_string(data, "label", "conflict_resolution.options[]")
+        impact = _required_string(data, "impact", "conflict_resolution.options[]")
+        reason = _required_string(data, "recommendation_reason", "conflict_resolution.options[]")
+        lines.append(f"- {label}: {impact} 推荐理由: {reason}")
 
 
 def _append_report(lines: list[str], view: CliViewModel) -> None:
@@ -201,6 +233,14 @@ def _required_object(value: JsonValue | None, label: str) -> JsonObject:
             return data
         case _:
             raise RenderError(f"{label} must be an object")
+
+
+def _required_list(value: JsonValue | None, label: str) -> list[JsonValue]:
+    match value:  # noqa: MATCH_OK
+        case list() as items:
+            return items
+        case _:
+            raise RenderError(f"{label} must be a list")
 
 
 def _reject_forbidden(value: JsonValue, label: str) -> None:

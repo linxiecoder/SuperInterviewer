@@ -14,22 +14,28 @@ from superinterviewer.runtime.commit import (
     JsonValue,
     commit_domain_event,
 )
+from superinterviewer.runtime.interview_analysis import (
+    conflict_detected_payload,
+    conflict_resolution,
+    coverage_analysis,
+    feedback_payload,
+    feedback_summary,
+    next_actions,
+)
 from superinterviewer.runtime.state_guard import StateDecision, StateGuard
 from superinterviewer.runtime.runtime_support import (
     ReviewDecision,
     RuntimeConfigurationError,
     _actions,
     _answer_submitted_payload,
-    _conflict_detected_payload,
     _conflict_payload,
+    _coverage_payload,
     _decision,
     _event_type,
-    _feedback,
-    _feedback_payload,
     _items,
     _menu_actions,
-    _next,
     _obj,
+    _question_payload,
     _report_payload,
     _session_created_payload,
     _session_ended_payload,
@@ -43,6 +49,7 @@ from superinterviewer.storage.session_store import SessionNotFoundError
 CliViewModel = JsonObject
 AgentDraft = JsonObject
 ReviewResult = JsonObject
+_feedback_payload = feedback_payload
 
 
 class _PayloadWithSourceRefs(dict[str, JsonValue]):
@@ -87,7 +94,8 @@ class SuperInterviewerRuntime:
         if decision is StateDecision.READ_ONLY and self._no_active_session:
             return self._no_active_view()
         if decision in (StateDecision.BLOCKED, StateDecision.READ_ONLY):
-            return self._view(self._state(), decision, None, "runtime_short_circuit")
+            state = self._state()
+            return self._view(state, decision, None, _short_circuit_message(command, state))
         raise RuntimeConfigurationError(f"unsupported state decision: {decision}")
 
     def route_command(self, raw: RawCommand) -> SessionCommand:
@@ -159,26 +167,84 @@ class SuperInterviewerRuntime:
     def _handle_allowed(self, command: SessionCommand) -> CliViewModel:
         role = command["command_role"]
         if role == "create_session_candidate":
+            if _guided_create_payload(command):
+                return self._handle_guided_create_session(command)
             return self._commit_direct(command, "session_created", _session_created_payload(command, self._session_id(command)))
         if role == "submit_answer_candidate":
             return self._handle_submit_answer(command)
         if role == "finish_intent":
             return self._commit_direct(command, "session_ended", _session_ended_payload(command))
+        if role == "question_request_candidate":
+            return self._handle_agent_event(command, None, "WriterAgent", "question_generation_v1", "question")
         if role in ("conflict_resolution_candidate", "report_request_candidate"):
             return self._handle_reviewed_agent(command, None)
-        if role in ("read_only_menu", "exit_or_resume_display"):
+        if role == "exit_or_resume_display":
+            return self._commit_direct(command, "session_ended", _session_ended_payload(command))
+        if role == "read_only_menu":
             raise RuntimeConfigurationError("read-only commands do not commit events")
         raise RuntimeConfigurationError(f"unsupported command_role: {role}")
 
+    def _handle_guided_create_session(self, command: SessionCommand) -> CliViewModel:
+        create_view = self._commit_direct(command, "session_created", _session_created_payload(command, self._session_id(command)))
+        if create_view["state_decision"] != StateDecision.ALLOWED.value:
+            return create_view
+        return self._handle_agent_event(command, None, "WriterAgent", "question_generation_v1", "question")
+
     def _handle_submit_answer(self, command: SessionCommand) -> CliViewModel:
         answer_id = f"answer_{uuid4().hex}"
-        answer_view = self._commit_direct(command, "answer_submitted", _answer_submitted_payload(command, answer_id))
+        answer_view = self._commit_direct(
+            command,
+            "answer_submitted",
+            _answer_submitted_payload(command, answer_id, _current_question_id(self._state())),
+        )
         if answer_view["state_decision"] != StateDecision.ALLOWED.value:
             return answer_view
         feedback_view = self._handle_reviewed_agent(command, answer_id)
         if feedback_view["state_decision"] != StateDecision.ALLOWED.value:
             return feedback_view
         return self._handle_conflict_detect(command, feedback_view)
+
+    def _handle_agent_event(
+        self,
+        command: SessionCommand,
+        answer_id: str | None,
+        agent_id: str,
+        skill_id: str,
+        output_type: str,
+    ) -> CliViewModel:
+        context_id = _string(self.build_context(command), "context_pack_id", "context_001")
+        for retry_count in range(2):
+            task = AgentTask(
+                f"task_{command['raw_intent']}_{output_type}_{retry_count}",
+                self._session_id(command),
+                agent_id,
+                skill_id,
+                output_type,
+                context_id,
+                retry_count,
+            )
+            draft = self.run_agent_task(task)
+            draft_result = self._dependencies.validation_gate.validate_agent_draft(draft)
+            if not draft_result.valid:
+                return self._blocked(draft_result)
+            review = self.review_draft(draft)
+            review_result = self._dependencies.validation_gate.validate_review_result(review)
+            if not review_result.valid:
+                return self._blocked(review_result)
+            decision = _decision(review)
+            if decision is ReviewDecision.ACCEPTED:
+                try:
+                    return self._view(self.commit_domain_event(self._event(draft, task, answer_id)), StateDecision.ALLOWED, draft, None)
+                except CommitRejectedError:
+                    return self._view(self._state(), StateDecision.BLOCKED, draft, "runtime_commit_rejected")
+            if decision is ReviewDecision.RETRYABLE_ERROR:
+                if retry_count == 0:
+                    continue
+                return self._view(self._state(), StateDecision.BLOCKED, draft, "runtime_retry_exhausted")
+            if decision is ReviewDecision.BLOCKING_ERROR:
+                return self._view(self._state(), StateDecision.BLOCKED, draft, "runtime_review_blocked")
+            raise RuntimeConfigurationError("unsupported review decision")
+        return self._view(self._state(), StateDecision.BLOCKED, None, "runtime_retry_exhausted")
 
     def _handle_reviewed_agent(self, command: SessionCommand, answer_id: str | None) -> CliViewModel:
         context_id = _string(self.build_context(command), "context_pack_id", "context_001")
@@ -244,7 +310,8 @@ class SuperInterviewerRuntime:
     def _commit_conflict_detected(self, task: AgentTask, draft: AgentDraft) -> CliViewModel:
         content = _obj(draft, "content")
         review_id = _string(self._accepted_review or {}, "review_id", "")
-        payload = _conflict_detected_payload(content, _string(draft, "draft_id", task.task_id), review_id)
+        payload = conflict_detected_payload(content, _string(draft, "draft_id", task.task_id), review_id)
+        payload["source_refs"] = _items(draft, "source_refs")
         event_payload = _PayloadWithSourceRefs(payload, _items(draft, "source_refs"))
         try:
             return self._view(
@@ -282,7 +349,7 @@ class SuperInterviewerRuntime:
             agent_id, skill_id, output_type = "ConflictAgent", "fact_conflict_v1", "conflict"
         elif role == "report_request_candidate":
             agent_id, skill_id, output_type = "ReportAgent", "report_generation_v1", "report"
-        elif role in ("create_session_candidate", "finish_intent", "read_only_menu", "exit_or_resume_display"):
+        elif role in ("create_session_candidate", "finish_intent", "read_only_menu", "exit_or_resume_display", "question_request_candidate"):
             raise RuntimeConfigurationError(f"{role} does not create AgentTask")
         else:
             raise RuntimeConfigurationError(f"unsupported command_role: {role}")
@@ -295,7 +362,12 @@ class SuperInterviewerRuntime:
         review_id = _string(self._accepted_review or {}, "review_id", "")
         draft_id = _string(draft, "draft_id", task.task_id)
         source_refs = _items(draft, "source_refs")
-        if event_type == "feedback_generated":
+        if event_type == "coverage_plan_generated":
+            payload = _coverage_payload(content, draft_id, review_id, source_refs)
+        elif event_type == "question_created":
+            payload = _question_payload(content, draft_id, review_id)
+            _apply_question_request_payload(payload, self._command())
+        elif event_type == "feedback_generated":
             payload = _feedback_payload(content, draft_id, review_id, answer_id or "")
         elif event_type == "conflict_resolved":
             payload = _conflict_payload(content, review_id)
@@ -310,6 +382,7 @@ class SuperInterviewerRuntime:
 
     def _view(self, state: SessionState, decision: StateDecision, draft: AgentDraft | None, message: str | None) -> CliViewModel:
         refs: list[JsonValue] = _items(draft, "source_refs") if draft is not None else []
+        state_data = _state_data(state)
         story_summary: JsonObject = {"candidate_count": 0, "unreviewed_card_count": 0, "card_paths": []}
         allowed_actions: list[JsonValue] = []
         source_actions = (
@@ -319,18 +392,20 @@ class SuperInterviewerRuntime:
         )
         for action in source_actions:
             allowed_actions.append(dict(action))
-        feedback_summary: JsonObject = dict(_feedback(draft, refs))
-        next_actions: list[JsonValue] = []
-        for action in _next(decision):
-            next_actions.append(dict(action))
+        feedback: JsonObject = dict(feedback_summary(draft, refs))
+        resolved_next_actions: list[JsonValue] = []
+        for action in next_actions(decision, draft, state_data):
+            resolved_next_actions.append(dict(action))
+        display_message = _display_message(message, state_data)
         view: CliViewModel = {
             "schema_version": "cli_view_model.v1", "session_id": self._session_id(self._command()),
             "lifecycle_state": state.lifecycle_state, "blocking_issue": state.blocking_issue,
             "state_decision": decision.value, "allowed_actions": allowed_actions,
-            "current_question": None, "feedback_summary": feedback_summary,
-            "next_actions": next_actions, "report_path": None,
+            "current_question": _current_question(draft) or _current_question_from_state(state_data), "feedback_summary": feedback,
+            "coverage_analysis": coverage_analysis(state_data), "conflict_resolution": conflict_resolution(state_data),
+            "next_actions": resolved_next_actions, "report_path": None,
             "story_deposit_summary": story_summary,
-            "message": message, "source_refs": refs, "privacy_summary": "runtime_privacy_boundary",
+            "message": display_message, "source_refs": refs, "privacy_summary": "runtime_privacy_boundary",
         }
         return view
 
@@ -342,12 +417,14 @@ class SuperInterviewerRuntime:
             {"action": "exit", "label": "exit", "reason": "runtime_no_active_session"},
         ]
         feedback_summary: JsonObject = {"has_feedback": False, "score": None, "reference_answer_available": False, "source_refs": empty_refs}
+        feedback_summary["reference_answer"] = None
         story_summary: JsonObject = {"candidate_count": 0, "unreviewed_card_count": 0, "card_paths": []}
         view: CliViewModel = {
             "schema_version": "cli_view_model.v1", "session_id": None,
             "lifecycle_state": None, "blocking_issue": None,
             "state_decision": StateDecision.READ_ONLY.value, "allowed_actions": allowed_actions,
             "current_question": None, "feedback_summary": feedback_summary,
+            "coverage_analysis": {"status": "需加强", "items": []}, "conflict_resolution": None,
             "next_actions": [], "report_path": None,
             "story_deposit_summary": story_summary,
             "message": "当前没有活跃模拟。", "source_refs": empty_refs, "privacy_summary": "runtime_privacy_boundary",
@@ -371,3 +448,100 @@ class SuperInterviewerRuntime:
         if self._last_state is None:
             raise RuntimeConfigurationError("evaluate_state must run before rendering")
         return self._last_state
+
+
+def _guided_create_payload(command: SessionCommand) -> bool:
+    payload = command.get("normalized_payload")
+    return isinstance(payload, dict) and isinstance(payload.get("material_fragment_cache_path"), str)
+
+
+def _state_data(state: SessionState) -> JsonObject:
+    to_dict = getattr(state, "to_dict", None)
+    if not callable(to_dict):
+        return {
+            "lifecycle_state": state.lifecycle_state,
+            "blocking_issue": state.blocking_issue,
+            "coverage": [],
+            "next_actions": [],
+            "conflict_resolution": None,
+        }
+    data = to_dict()
+    if isinstance(data, dict):
+        return data
+    return {}
+
+
+def _current_question_id(state: SessionState) -> str:
+    to_dict = getattr(state, "to_dict", None)
+    if not callable(to_dict):
+        return "question_pending_v1"
+    data = to_dict()
+    if not isinstance(data, dict):
+        return "question_pending_v1"
+    value = data.get("current_question_id")
+    return value if isinstance(value, str) and value else "question_pending_v1"
+
+
+def _current_question_from_state(state_data: JsonObject) -> JsonObject | None:
+    value = state_data.get("current_question_id")
+    if not isinstance(value, str) or not value:
+        return None
+    return {
+        "question_id": value,
+        "question_text": f"请重新回答同题（{value}）。",
+        "coverage_id": "coverage_current",
+        "coverage_name": "当前考点",
+        "rationale": "恢复时沿用当前问题上下文。",
+        "source_refs": [],
+    }
+
+
+def _display_message(message: str | None, state_data: JsonObject) -> str | None:
+    resume_message = _resume_message(state_data)
+    if resume_message is not None and message == "runtime_short_circuit":
+        return resume_message
+    return message or resume_message
+
+
+def _resume_message(state_data: JsonObject) -> str | None:
+    answer_status = state_data.get("answer_status")
+    if not isinstance(answer_status, dict):
+        return None
+    pending_answer_id = answer_status.get("pending_feedback_answer_id")
+    if isinstance(pending_answer_id, str) and pending_answer_id:
+        return "上次回答已保存但未点评，请重新回答同题；系统不会自动重试点评。"
+    return None
+
+
+def _apply_question_request_payload(payload: JsonObject, command: SessionCommand) -> None:
+    command_payload = command.get("normalized_payload")
+    if not isinstance(command_payload, dict):
+        return
+    coverage_id = command_payload.get("coverage_id")
+    if isinstance(coverage_id, str) and coverage_id:
+        payload["coverage_id"] = coverage_id
+
+
+def _short_circuit_message(command: SessionCommand, state: SessionState) -> str:
+    if command["command_role"] == "report_request_candidate":
+        if state.blocking_issue == "fact_conflict":
+            return "请先处理事实冲突，再生成报告。"
+        if state.lifecycle_state == "completed":
+            return "报告已生成，不能重复生成。"
+    return "runtime_short_circuit"
+
+
+def _current_question(draft: AgentDraft | None) -> JsonObject | None:
+    if draft is None or _string(draft, "output_type", "") != "question":
+        return None
+    content = _obj(draft, "content")
+    refs = _items(draft, "source_refs") or _items(content, "source_refs")
+    coverage_id = _string(content, "coverage_id", "coverage_001")
+    return {
+        "question_id": _string(content, "question_id", _string(draft, "draft_id", "question_pending_v1")),
+        "question_text": _string(content, "question", _string(content, "question_text", "请介绍一个你最有代表性的项目。")),
+        "coverage_id": coverage_id,
+        "coverage_name": _string(content, "coverage_name", coverage_id),
+        "rationale": _string(content, "rationale", "基于所选简历和岗位生成首题。"),
+        "source_refs": refs,
+    }

@@ -115,13 +115,11 @@ class StateGuardContractTests(unittest.TestCase):
                     lifecycle_state=lifecycle_state,
                     blocking_issue=blocking_issue,
                 )
-                for command_role in ("read_only_menu", "exit_or_resume_display"):
-                    with self.subTest(state=state, command_role=command_role):
-                        # Given / When
-                        decision = StateGuard.evaluate(Command(command_role), state)
-
-                        # Then
-                        self.assertIs(StateDecision.READ_ONLY, decision)
+                with self.subTest(state=state, command_role="read_only_menu"):
+                    self.assertIs(StateDecision.READ_ONLY, StateGuard.evaluate(Command("read_only_menu"), state))
+                expected_exit = StateDecision.ALLOWED if lifecycle_state == "in_progress" else StateDecision.READ_ONLY
+                with self.subTest(state=state, command_role="exit_or_resume_display"):
+                    self.assertIs(expected_exit, StateGuard.evaluate(Command("exit_or_resume_display"), state))
 
     def test_fact_conflict_blocks_progress_and_report_when_fixture_loaded(self) -> None:
         # Given
@@ -130,6 +128,7 @@ class StateGuardContractTests(unittest.TestCase):
         cases = (
             ("submit_answer_candidate", StateDecision.BLOCKED),
             ("finish_intent", StateDecision.BLOCKED),
+            ("question_request_candidate", StateDecision.BLOCKED),
             ("report_request_candidate", StateDecision.BLOCKED),
             ("conflict_resolution_candidate", StateDecision.ALLOWED),
         )
@@ -167,6 +166,7 @@ class StateGuardContractTests(unittest.TestCase):
             "submit_answer_candidate",
             "finish_intent",
             "conflict_resolution_candidate",
+            "question_request_candidate",
         )
         for command_role in cases:
             with self.subTest(command_role=command_role):

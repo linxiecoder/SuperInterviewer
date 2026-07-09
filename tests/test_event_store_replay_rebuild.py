@@ -74,6 +74,7 @@ def payload_for(event_type: FixtureEventType) -> JsonObject:
                 "answer_id": "answer_001",
                 "question_id": "question_001",
                 "answer_text": "I used idempotency keys and bounded retries.",
+                "submitted_at": "2026-07-04T02:20:04Z",
             }
         case "feedback_generated":
             return {
@@ -196,6 +197,17 @@ class EventStoreReplayRebuildTests(unittest.TestCase):
             answer_status = object_at(snapshots[0], "answer_status")
             self.assertEqual("answer_001", answer_status["last_answer_id"])
             self.assertIsNone(answer_status["pending_feedback_answer_id"])
+            self.assertEqual(
+                [
+                    {
+                        "answer_id": "answer_001",
+                        "question_id": "question_001",
+                        "answer_text": "I used idempotency keys and bounded retries.",
+                        "submitted_at": "2026-07-04T02:20:04Z",
+                    }
+                ],
+                answer_status["answer_records"],
+            )
             self.assertEqual("question_001", snapshots[0]["current_question_id"])
             self.assertEqual(5, snapshots[0]["last_sequence"])
             self.assertEqual("evt_005", snapshots[0]["last_event_id"])

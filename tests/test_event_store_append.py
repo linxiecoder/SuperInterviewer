@@ -48,6 +48,7 @@ def payload_for(event_type: FixtureEventType) -> JsonObject:
                 "answer_id": "answer_001",
                 "question_id": "question_001",
                 "answer_text": "I improved the payment retry path.",
+                "submitted_at": "2026-07-04T02:10:02Z",
             }
         case "feedback_generated":
             return {
