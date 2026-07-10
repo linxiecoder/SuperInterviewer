@@ -1,1 +1,2 @@
 openai-agents>=0.17.7
+textual>=6.6.0

@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import unittest
 from collections.abc import Iterable
+from io import StringIO
 from pathlib import Path
-from typing import Final
+from typing import Final, Mapping
 
+from superinterviewer.cli.command_panel import build_command_options, render_command_help, render_unknown_command, suggest_command
 from superinterviewer.cli.parser import JsonObject, ParseError, RawCommand, RawIntent, parse_raw_command
 from superinterviewer.cli.renderer import RenderError, render_menu
+from superinterviewer.cli.session_loop import run_session_loop
 from superinterviewer.contracts.cli_view_model_validate import validate_cli_view_model
 from tests.support.cli.fake_runtime import SAMPLE_VIEW_MODELS, SampleName, handle_raw_command, sample_view_model
 
@@ -39,9 +42,11 @@ def assert_raw_command_shape(test_case: unittest.TestCase, command: RawCommand) 
         "menu",
         "done",
         "exit",
-        "resolve_conflict",
-        "generate_report",
-    })
+            "resolve_conflict",
+            "generate_report",
+            "ask_follow_up",
+            "select_coverage",
+        })
     test_case.assertTrue(FORBIDDEN_RAW_FIELDS.isdisjoint(set(command)))
 
 
@@ -89,6 +94,30 @@ class CliParserTests(unittest.TestCase):
         # Given / When / Then
         with self.assertRaisesRegex(ParseError, "unsupported CLI input"):
             parse_raw_command("???")
+
+    def test_conflict_option_ids_when_default_options_are_selected(self) -> None:
+        # Given
+        cases = (
+            ("use_resume_fact", "use_resume_fact"),
+            ("/use_resume_fact", "use_resume_fact"),
+            ("use_current_answer", "use_current_answer"),
+            ("/use_current_answer", "use_current_answer"),
+            ("keep_both_with_context", "keep_both_with_context"),
+            ("/keep_both_with_context", "keep_both_with_context"),
+            ("defer_update", "defer_update"),
+            ("/defer_update", "defer_update"),
+            ("以简历为准", "use_resume_fact"),
+            ("以本次回答为准", "use_current_answer"),
+            ("保留两者并标注场景差异", "keep_both_with_context"),
+            ("暂不更新", "defer_update"),
+        )
+
+        # When
+        commands = [parse_raw_command(raw_text) for raw_text, _expected_choice in cases]
+
+        # Then
+        self.assertEqual(["resolve_conflict"] * len(cases), [command["intent"] for command in commands])
+        self.assertEqual([expected for _raw, expected in cases], [require_payload(self, command)["choice"] for command in commands])
 
     def test_no_files_created_when_read_only_commands_are_parsed(self) -> None:
         # Given
@@ -227,6 +256,90 @@ class CliSmokeTests(unittest.TestCase):
         self.assertIn("处理冲突", outputs[1])
         self.assertIn("查看证据", outputs[2])
         self.assertIn("生成报告", outputs[3])
+
+
+class CliCommandPanelTests(unittest.TestCase):
+    def test_command_options_when_in_progress_use_current_allowed_actions(self) -> None:
+        # Given
+        view = sample_view_model("in_progress")
+
+        # When
+        commands = [option.command for option in build_command_options(view)]
+
+        # Then
+        self.assertIn("/help", commands)
+        self.assertIn("/answer", commands)
+        self.assertIn("/follow_up", commands)
+        self.assertIn("/repeat", commands)
+        self.assertIn("/coverage cov_001", commands)
+        self.assertIn("/coverage cov_002", commands)
+        self.assertIn("/done", commands)
+        self.assertIn("/exit", commands)
+
+    def test_command_options_when_fact_conflict_include_conflict_slash_choices(self) -> None:
+        # Given
+        view = sample_view_model("fact_conflict")
+
+        # When
+        commands = [option.command for option in build_command_options(view)]
+
+        # Then
+        self.assertIn("/use_resume_fact", commands)
+        self.assertIn("/use_current_answer", commands)
+        self.assertIn("/keep_both_with_context", commands)
+        self.assertIn("/defer_update", commands)
+        self.assertIn("/done", commands)
+
+    def test_help_and_unknown_command_messages(self) -> None:
+        # Given
+        options = build_command_options(sample_view_model("in_progress"))
+
+        # When
+        help_text = render_command_help(options)
+        suggestion = suggest_command("/anser", options)
+        unknown = render_unknown_command("/anser", options)
+
+        # Then
+        self.assertIn("/help", help_text)
+        self.assertEqual("/answer", suggestion)
+        self.assertIn("Did you mean /answer", unknown)
+
+    def test_collecting_answer_options_include_send_and_cancel(self) -> None:
+        # Given / When
+        commands = [option.command for option in build_command_options(sample_view_model("in_progress"), collecting_answer=True)]
+
+        # Then
+        self.assertIn("/send", commands)
+        self.assertIn("/cancel", commands)
+
+
+class _LoopFakeRuntime:
+    def handle_raw_command(self, raw: Mapping[str, object]) -> JsonObject:
+        return handle_raw_command(raw)
+
+
+class CliSessionLoopDiscoveryTests(unittest.TestCase):
+    def test_help_command_when_shell_loop_runs(self) -> None:
+        # Given
+        output = StringIO()
+
+        # When
+        run_session_loop(_LoopFakeRuntime(), input_stream=StringIO("/help\n/exit\n"), output_stream=output)
+
+        # Then
+        rendered = output.getvalue()
+        self.assertIn("可用命令", rendered)
+        self.assertIn("输入 / 打开命令面板", rendered)
+
+    def test_unknown_slash_command_when_current_view_has_suggestion(self) -> None:
+        # Given
+        output = StringIO()
+
+        # When
+        run_session_loop(_LoopFakeRuntime(), input_stream=StringIO("resume-001 job-001 backend\n/anser\n/exit\n"), output_stream=output)
+
+        # Then
+        self.assertIn("Did you mean /answer", output.getvalue())
 
 
 class CliBoundaryTests(unittest.TestCase):

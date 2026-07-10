@@ -48,9 +48,21 @@ class _InputKind(StrEnum):
 
 
 _CONFLICT_CHOICES: Final[dict[str, str]] = {
+    "use_resume_fact": "use_resume_fact",
+    "/use_resume_fact": "use_resume_fact",
+    "use_current_answer": "use_current_answer",
+    "/use_current_answer": "use_current_answer",
+    "keep_both_with_context": "keep_both_with_context",
+    "/keep_both_with_context": "keep_both_with_context",
+    "defer_update": "defer_update",
+    "/defer_update": "defer_update",
+    "以简历为准": "use_resume_fact",
+    "以本次回答为准": "use_current_answer",
+    "保留两者并标注场景差异": "keep_both_with_context",
+    "暂不更新": "defer_update",
     "use resume fact": "use_resume_fact",
     "use job fact": "use_job_fact",
-    "use latest answer": "use_latest_answer",
+    "use latest answer": "use_current_answer",
 }
 _REPORT_REQUESTS: Final = frozenset({"generate report", "/report", "report"})
 _FOLLOW_UP_REQUESTS: Final = frozenset({"follow_up", "/follow_up", "follow up", "继续追问"})

@@ -4,9 +4,8 @@ import json
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Final, Literal, TypeAlias, assert_never
+from typing import Final, Literal, Mapping, TypeAlias, assert_never
 
-from superinterviewer.cli.parser import RawCommand
 from superinterviewer.cli.view_model import CliViewModel, JsonObject
 from superinterviewer.contracts.cli_view_model_validate import validate_cli_view_model
 
@@ -25,7 +24,7 @@ class FakeRuntimeError(Exception):
         return self.detail
 
 
-def handle_raw_command(raw: RawCommand) -> CliViewModel:
+def handle_raw_command(raw: Mapping[str, object]) -> CliViewModel:
     """Temporary 7-1 fake for SuperInterviewerRuntime.handle_raw_command(raw)."""
     intent = raw["intent"]
     match intent:
@@ -43,8 +42,8 @@ def handle_raw_command(raw: RawCommand) -> CliViewModel:
             return sample_view_model("in_progress")
         case "generate_report":
             return sample_view_model("pending_report")
-        case unreachable:
-            assert_never(unreachable)
+        case _:
+            raise FakeRuntimeError(f"unexpected intent: {intent}")
 
 
 def sample_view_model(name: SampleName) -> CliViewModel:

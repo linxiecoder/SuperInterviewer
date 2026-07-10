@@ -11,6 +11,7 @@ from superinterviewer.agents.harness import SdkRunner
 from superinterviewer.agents.model_provider import agent_harness_for, reviewer_harness_for
 from superinterviewer.agents.provider_config import LlmProviderConfig, ProviderConfigError, load_provider_config
 from superinterviewer.cli.session_loop import run_session_loop
+from superinterviewer.cli.tui import run_tui_session
 from superinterviewer.context.context_pack_builder import (
     ContextPackBuilder,
     SessionStateSummary,
@@ -135,6 +136,7 @@ def resolve_workspace(workspace_arg: str | None) -> Path:
 def main(argv: Sequence[str] | None = None, *, input_stream: TextIO | None = None, output_stream: TextIO | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m superinterviewer")
     parser.add_argument("--workspace", help="SuperInterviewer workspace path")
+    parser.add_argument("--tui", action="store_true", help="Use the interactive TUI command panel")
     args = parser.parse_args(argv)
 
     output = output_stream or sys.stdout
@@ -151,13 +153,25 @@ def main(argv: Sequence[str] | None = None, *, input_stream: TextIO | None = Non
     if args.workspace is None:
         output.write(f"默认 workspace: 当前目录下 {DEFAULT_WORKSPACE_DIRNAME}\n")
 
-    run_session_loop(
-        build_runtime(workspace, config),
-        input_stream=input_stream or sys.stdin,
-        output_stream=output,
-        workspace_root=workspace,
-        history_reader=SessionHistoryReader(workspace),
-    )
+    runtime = build_runtime(workspace, config)
+    input_data = input_stream or sys.stdin
+    history_reader = SessionHistoryReader(workspace)
+    if args.tui:
+        run_tui_session(
+            runtime,
+            input_stream=input_data,
+            output_stream=output,
+            workspace_root=str(workspace),
+            history_reader=history_reader,
+        )
+    else:
+        run_session_loop(
+            runtime,
+            input_stream=input_data,
+            output_stream=output,
+            workspace_root=workspace,
+            history_reader=history_reader,
+        )
     return 0
 
 
